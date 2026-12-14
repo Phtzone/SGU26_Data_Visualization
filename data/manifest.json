@@ -1,0 +1,31 @@
+{
+  "snapshot": "2026-12-14",
+  "python": "3.14.6",
+  "files": {
+    "owid-co2-data.csv": {
+      "sha256": "300fb68fe6b0d514ed7f5cf773df77d7e24a495438d84b76e2f39eba1584a0f7",
+      "rows": 56269,
+      "columns": 79,
+      "years": [
+        1750,
+        2025
+      ],
+      "url": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv"
+    },
+    "owid-energy-data.csv": {
+      "sha256": "266f2e2baad7975351bc9bb4aa061d22b1da9fe4c47d51d2ac6071e01e171f76",
+      "rows": 23377,
+      "columns": 130,
+      "years": [
+        1900,
+        2025
+      ],
+      "url": "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv"
+    },
+    "worldbank.json": {
+      "sha256": "c9acf3932785191a649cbc04c3056af4cf64a236e5c3b49d49be25ddb0440bce",
+      "url": "https://api.worldbank.org/v2/country?format=json&per_page=400",
+      "rows": 296
+    }
+  }
+}

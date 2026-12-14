@@ -1,0 +1,299 @@
+from __future__ import annotations
+
+import re
+
+import pandas as pd
+import streamlit as st
+
+from src.charts import (
+    build_accessibility_3way_audit,
+    build_annual_vs_cumulative_comparison,
+    build_asean_small_multiples,
+    build_ci_error_bar_chart,
+    build_correlation_matrix_seriated,
+    build_decoupling_bubble_loess,
+    build_decoupling_trajectory,
+    build_distribution_violin_box,
+    build_eda_splom,
+    build_emissions_timeseries_with_forecast,
+    build_emitters_bump_chart,
+    build_forecast_comparison_and_residuals,
+    build_fuel_and_electricity_mix,
+    build_global_choropleth,
+    build_histogram_binwidth_sensitivity,
+    build_kaya_identity_small_multiples,
+    build_missingness_by_income_bar,
+    build_missingness_heatmap,
+    build_parallel_coordinates_multivariate,
+    build_production_vs_consumption_co2,
+    build_renewables_slopegraph,
+    build_top_countries_horizontal_bar,
+    build_univariate_eda_grid,
+)
+from src.eda_utils import (
+    build_data_quality_audit,
+    build_descriptive_stats_table,
+    detect_iqr_outliers,
+)
+from src.data_pipeline import (
+    ASEAN_COUNTRIES,
+    DATA_DICTIONARY,
+    MISSING_EDA_COLUMNS,
+    OWIDDatasetBundle,
+)
+from src.stats_utils import (
+    bootstrap_group_ci,
+    compute_missingness_matrix,
+    run_income_group_hypothesis_tests,
+)
+from src.theme import (
+    INCOME_GROUP_ORDER,
+    get_hsl_palette_table,
+)
+
+from src.insights import vietnam, changes, kaya_check
+from dashboard.filters import DashboardFilters
+
+bootstrap_group_ci = st.cache_data(show_spinner=False)(bootstrap_group_ci)
+build_correlation_matrix_seriated = st.cache_data(show_spinner=False)(build_correlation_matrix_seriated)
+
+
+def plot(figure, **kwargs):
+    heading, _, note = (figure.layout.title.text or "").partition("<br>")
+    st.markdown("**" + re.sub("<[^>]*>", "", heading) + "**")
+    if note:
+        st.caption(re.sub("<[^>]*>", "", note))
+    figure.update_layout(title_text="", margin_t=58)
+    st.plotly_chart(figure, **kwargs)
+
+
+def render(page: int, bundle: OWIDDatasetBundle, filters: DashboardFilters,
+           latest_co2: int, latest_gdp: int, latest_elec: int):
+    clean_df, raw_df = bundle.clean_countries, bundle.raw_countries
+    world_df, income_agg = bundle.world_series, bundle.income_aggregates
+    focus_country, selected_co2_year = filters.country, filters.year
+    year_range, top_n, vision_mode = filters.period, filters.top_n, filters.vision
+    if page == 0:
+        leader = clean_df.query("year == @selected_co2_year").nlargest(1, "co2").iloc[0]
+        st.info(f"{int(leader.year)} · {leader.country} dẫn đầu với {leader.co2:,.0f} Mt CO₂ theo lãnh thổ.")
+        map_metric = st.segmented_control(
+            "Chọn chỉ số bản đồ toàn cầu",
+            options=["co2_per_capita", "renewables_share_elec"],
+            default="co2_per_capita",
+            format_func=lambda m: "CO₂ bình quân đầu người (tấn)" if m == "co2_per_capita" else "Tỷ trọng điện tái tạo (%)",
+        )
+        map_metric = map_metric or "co2_per_capita"
+        map_year = selected_co2_year if map_metric == "co2_per_capita" else min(selected_co2_year, latest_elec)
+
+        col_l, col_r = st.container(), st.container()
+        with col_l:
+            with st.container(border=True):
+                plot(
+                    build_global_choropleth(clean_df, year=map_year, metric=map_metric, focus_country=focus_country, vision_mode=vision_mode),
+                    config={"topojsonURL": "/app/static/"},
+                    width="stretch",
+                )
+        with col_r:
+            with st.container(border=True):
+                plot(
+                    build_top_countries_horizontal_bar(clean_df, year=selected_co2_year, metric="co2", top_n=top_n, focus_country=focus_country, vision_mode=vision_mode),
+                    width="stretch",
+                )
+
+        with st.container(border=True):
+            plot(
+                build_annual_vs_cumulative_comparison(clean_df, year=selected_co2_year, top_n=top_n, vision_mode=vision_mode),
+                width="stretch",
+            )
+
+        with st.container(border=True):
+            fig_ts, _ = build_emissions_timeseries_with_forecast(
+                income_agg,
+                world_df,
+                year_range=year_range,
+                horizon_years=10,
+                vision_mode=vision_mode,
+            )
+            plot(fig_ts, width="stretch")
+
+        c_a, c_b = st.container(), st.container()
+        with c_a:
+            with st.container(border=True):
+                plot(
+                    build_emitters_bump_chart(clean_df, start_year=year_range[0], end_year=year_range[1], top_n=8, vision_mode=vision_mode),
+                    width="stretch",
+                )
+        with c_b:
+            with st.container(border=True):
+                plot(
+                    build_production_vs_consumption_co2(clean_df, vision_mode=vision_mode),
+                    width="stretch",
+                )
+
+
+    elif page == 1:
+        st.caption("Sáu nền kinh tế được chọn. Biểu đồ cơ cấu bên dưới theo quốc gia trong thanh bên.")
+        st.subheader("Case Study: Việt Nam trong 6 nền kinh tế ASEAN (Small Multiples — Common Scale)")
+        st.info(vietnam(clean_df).finding)
+        asean_metric = st.radio(
+            "Chỉ số so sánh ASEAN",
+            options=["co2_per_capita", "renewables_share_elec"],
+            horizontal=True,
+            format_func=lambda m: "CO₂/người (tấn)" if m == "co2_per_capita" else "Tỷ trọng điện tái tạo (%)",
+        )
+        with st.container(border=True):
+            plot(
+                build_asean_small_multiples(clean_df, metric=asean_metric, start_year=2000, vision_mode=vision_mode),
+                width="stretch",
+            )
+
+        col1, col2 = st.container(), st.container()
+        with col1:
+            with st.container(border=True):
+                plot(
+                    build_renewables_slopegraph(clean_df, start_year=2010, end_year=latest_elec, top_n=10, focus_country=focus_country, vision_mode=vision_mode),
+                    width="stretch",
+                )
+        with col2:
+            with st.container(border=True):
+                plot(
+                    build_fuel_and_electricity_mix(clean_df, world_df, focus_country=focus_country, start_year=2000, vision_mode=vision_mode),
+                    width="stretch",
+                )
+
+
+    elif page == 2:
+        st.caption(f"Chỉ tiêu GDP dừng ở {latest_gdp}. Quỹ đạo bình quân đầu người không đủ để kết luận tổng CO₂ giảm.")
+        with st.container(border=True):
+            plot(
+                build_kaya_identity_small_multiples(clean_df, base_year=1995, end_year=latest_gdp, vision_mode=vision_mode),
+                width="stretch",
+            )
+
+        with st.expander("Kiểm chứng tổng GDP và CO₂ · thay đổi 1990–2022 (%)"):
+            st.dataframe(changes(clean_df))
+            st.caption(f"Sai số tái tạo Kaya lớn nhất {kaya_check(clean_df).error_pct.abs().max():.3f}%")
+        m1, m2 = st.container(), st.container()
+        with m1:
+            with st.container(border=True):
+                plot(
+                    build_decoupling_trajectory(clean_df, start_year=1990, end_year=latest_gdp, vision_mode=vision_mode),
+                    width="stretch",
+                )
+        with m2:
+            with st.container(border=True):
+                plot(
+                    build_decoupling_bubble_loess(clean_df, year=latest_gdp, focus_country=focus_country, vision_mode=vision_mode),
+                    width="stretch",
+                )
+
+        p1, p2 = st.container(), st.container()
+        with p1:
+            with st.container(border=True):
+                plot(
+                    build_parallel_coordinates_multivariate(clean_df, year=latest_gdp, vision_mode=vision_mode),
+                    width="stretch",
+                )
+        with p2:
+            with st.container(border=True):
+                plot(
+                    build_correlation_matrix_seriated(clean_df, year=latest_gdp, vision_mode=vision_mode),
+                    width="stretch",
+                )
+
+
+    elif page == 3:
+        st.caption("Mỗi quốc gia có trọng số như nhau. Dự báo toàn cầu dùng chuỗi từ 2000, độc lập với năm so sánh.")
+        with st.container(border=True):
+            fig_fc, comp_table = build_forecast_comparison_and_residuals(world_df, fit_start_year=2000, horizon_years=10, vision_mode=vision_mode)
+            plot(fig_fc, width="stretch")
+            st.dataframe(comp_table, width="stretch", hide_index=True)
+
+        c1, c2 = st.container(), st.container()
+        with c1:
+            with st.container(border=True):
+                plot(
+                    build_distribution_violin_box(clean_df, year=selected_co2_year, metric="co2_per_capita", vision_mode=vision_mode),
+                    width="stretch",
+                )
+        with c2:
+            with st.container(border=True):
+                fig_ci, _ = build_ci_error_bar_chart(clean_df, year=selected_co2_year, metric="co2_per_capita", vision_mode=vision_mode)
+                plot(fig_ci, width="stretch")
+
+        with st.container(border=True):
+            plot(
+                build_histogram_binwidth_sensitivity(clean_df, year=selected_co2_year, metric="co2_per_capita", vision_mode=vision_mode),
+                width="stretch",
+            )
+
+        latest_slice = clean_df[
+            (clean_df["year"] == selected_co2_year) & clean_df["income_group"].isin(INCOME_GROUP_ORDER)
+        ]
+        kw_res, posthoc_df = run_income_group_hypothesis_tests(
+            latest_slice, group_col="income_group", value_col="co2_per_capita", group_order=INCOME_GROUP_ORDER
+        )
+        boot_df = bootstrap_group_ci(latest_slice, group_col="income_group", value_col="co2_per_capita", n_boot=2000)
+
+        t1, t2 = st.columns(2)
+        with t1:
+            st.caption(f"Bootstrap 95% CI (2.000 lần lặp) — Năm {selected_co2_year}")
+            st.dataframe(boot_df.round(2), width="stretch", hide_index=True)
+        with t2:
+            st.caption(f"Kiểm định Kruskal-Wallis: H = {kw_res['kruskal_h']:.2f}, p = {kw_res['kruskal_p']:.2e}")
+            st.dataframe(posthoc_df, width="stretch", hide_index=True)
+
+
+        st.caption(f"ε² = {kw_res['epsilon_squared']:.3f} · Dấu của hệ số rank-biserial dương khi nhóm A có xu hướng cao hơn nhóm B.")
+    else:
+        st.markdown(
+            '<div class="insight-card"><b>Exploratory Data Analysis (EDA):</b> Kiểm toán chất lượng dữ liệu thô, '
+            "thống kê mô tả (Skewness/Kurtosis/IQR), phát hiện ngoại lai Tukey 1.5×IQR, phân bố đơn biến 2×3 và ma trận tán xạ SPLOM.</div>",
+            unsafe_allow_html=True,
+        )
+        e1, e2 = st.columns([1.05, 1.25])
+        with e1:
+            st.subheader("Kiểm toán Chất lượng Dữ liệu")
+            st.dataframe(build_data_quality_audit(raw_df, clean_df), width="stretch", hide_index=True)
+        with e2:
+            out_summary, out_table = detect_iqr_outliers(clean_df, year=selected_co2_year, metric="co2_per_capita", top_n=8)
+            st.subheader(f"Phát hiện Ngoại lai Tukey 1.5×IQR ({out_summary['outlier_count']} nước vượt {out_summary['upper_fence']} tấn/người)")
+            st.dataframe(out_table, width="stretch", hide_index=True)
+
+        st.subheader(f"Thống kê Mô tả 6 Biến Cốt lõi (Năm {latest_gdp})")
+        st.dataframe(build_descriptive_stats_table(clean_df, year=latest_gdp), width="stretch", hide_index=True)
+
+        with st.container(border=True):
+            plot(build_univariate_eda_grid(clean_df, year=latest_gdp, vision_mode=vision_mode), width="stretch")
+        with st.container(border=True):
+            plot(build_eda_splom(clean_df, year=latest_gdp, vision_mode=vision_mode), width="stretch")
+
+        missing_matrix = compute_missingness_matrix(raw_df, columns=MISSING_EDA_COLUMNS, row_group_col="decade")
+        col_m1, col_m2 = st.container(), st.container()
+        with col_m1:
+            with st.container(border=True):
+                plot(build_missingness_heatmap(missing_matrix, vision_mode=vision_mode), width="stretch")
+        with col_m2:
+            with st.container(border=True):
+                plot(
+                    build_missingness_by_income_bar(raw_df, columns=MISSING_EDA_COLUMNS, start_year=1990, vision_mode=vision_mode),
+                    width="stretch",
+                )
+
+        st.subheader("Báo cáo Xử lý Dữ liệu Thiếu & So sánh phân phối (KS-Test)")
+        st.dataframe(bundle.imputation_report, width="stretch", hide_index=True)
+
+        st.subheader("Kiểm chứng Hệ màu HSL — 3 Chế độ Thị giác (Mục 2.1)")
+        with st.container(border=True):
+            plot(
+                build_accessibility_3way_audit(clean_df, year=selected_co2_year, metric="co2_per_capita"),
+                width="stretch",
+            )
+        st.dataframe(pd.DataFrame(get_hsl_palette_table()), width="stretch", hide_index=True)
+
+        with st.expander("Từ điển dữ liệu (Phân loại 5 nhóm thang đo — Mục 1.1)"):
+            st.dataframe(pd.DataFrame(DATA_DICTIONARY), width="stretch", hide_index=True)
+
+        st.caption("Các mẫu trước và sau nội suy trùng nhau phần lớn. KS chỉ mô tả, không chứng minh tương đương.")
+        with st.expander("Độ phủ theo nhóm và năm"):
+            st.dataframe(bundle.coverage)

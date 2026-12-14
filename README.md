@@ -1,65 +1,53 @@
-# SGU26 — Trực quan hóa Dữ liệu: Global Energy & CO₂ Transition (Our World in Data)
+# SGU26 · Chuyển dịch năng lượng và phát thải CO₂
 
-Đồ án học phần **Trực quan hóa Dữ liệu** phân tích chuyên sâu về phát thải CO₂ toàn cầu, chuyển dịch năng lượng tái tạo, phương trình **Kaya Identity**, **Decoupling**, **Case Study Việt Nam – ASEAN** và chất lượng dữ liệu khí hậu từ nguồn mở chính thống **Our World in Data (OWID)** (`owid-co2-data.csv` & `owid-energy-data.csv`, **56.269 dòng dữ liệu thô**, 220+ quốc gia, 1900–2025).
+**Điện sạch hơn có đi cùng CO₂ thấp hơn?** Tại Việt Nam, điện tái tạo tăng từ 31,20% lên 42,28% sản lượng điện trong 2010–2024. Cùng kỳ, tổng CO₂ theo lãnh thổ tăng từ 141 lên 357 triệu tấn. Hai chỉ tiêu đo hai phạm vi khác nhau.
 
-Thiết kế bám sát 100% yêu cầu trong [Final Project.docx](Final%20Project.docx) và kết hợp hai nền tảng học thuật:
-- ***Storytelling with Data*** (Cole Nussbaumer Knaflic): *Big Idea*, *Declutter* & 6 nguyên lý Gestalt, thuộc tính tiền chú ý (*Preattentive Attributes*), hệ màu **HSL** kiểm chứng 3 chế độ thị giác (*HSL Chuẩn / Mù màu Deuteranopia / In trắng đen Grayscale*), *Action Titles* và cấu trúc kể chuyện 3 hồi.
-- ***Handbook of Data Visualization*** (Chen, Härdle, Unwin): Độ nhạy `binwidth` (*Unwin II.2*), *Trellis / Small Multiples Common Scale*, *Parallel Coordinates 6D*, *Seriated Correlation & Missingness Matrix*, làm mượt **LOESS**, **Bootstrap 95% CI**, kiểm định phi tham số (*Kruskal-Wallis + Mann-Whitney U Bonferroni*) và so sánh 2 mô hình dự báo (*Backtesting + Residual Diagnostics + 95% PI*).
+[Notebook tương tác offline](notebooks/SGU26_Global_Energy_CO2_Visualization.html) · [Mã notebook](notebooks/SGU26_Global_Energy_CO2_Visualization.ipynb) · [Kịch bản 5 phút](demo/README.md) · [25 câu phản biện](demo/QA.md)
 
----
+## Bàn giao
 
-## Hai sản phẩm song hành
+| Giai đoạn | Báo cáo | Trình chiếu |
+|---|---|---|
+| Giữa kỳ | [DOCX](reports/midterm/midterm.docx) · [PDF 15 trang](reports/midterm/midterm.pdf) | [PPTX](slides/midterm.pptx) · [PDF 12 slide](slides/midterm.pdf) |
+| Cuối kỳ | [DOCX](reports/final/final.docx) · [PDF 33 trang](reports/final/final.pdf) | [PPTX](slides/final.pptx) · [PDF 16 slide](slides/final.pdf) |
 
-1. **File Đồ án Chính (Jupyter Notebook đã thực thi 8 phần, 26 biểu đồ Plotly tương tác — có mục EDA toàn diện ở Phần 2)**:
-   `notebooks/SGU26_Global_Energy_CO2_Visualization.ipynb`
-2. **Dashboard Điều hành Tương tác kiểu Power BI (Streamlit + Plotly — 5 Tabs gồm Tab 0: Khám phá Dữ liệu EDA)**:
-   `app.py` — Có bộ lọc tương tác (*Slicers*), Linked Highlighting theo quốc gia, chuyển đổi tức thì 3 chế độ thị giác (*HSL / Mù màu Deuteranopia / Trắng đen*), và nút tải CSV sạch để mở trực tiếp trong **Power BI Desktop** khi cần.
+- [Đề bài](Final%20Project.docx) và [ma trận đối chiếu](docs/project_blueprint.md).
+- [Wireframe](docs/wireframe.pdf), [26 biểu đồ](docs/figures) và [ảnh demo](demo).
+- [Từ điển](docs/dictionary.md) · [CSV](docs/dictionary.csv) · [Độ phủ theo nhóm và năm](docs/coverage.csv) · [Kiểm thử](docs/verification.md).
+- [Power BI bổ trợ](powerbi/POWERBI_GUIDE.md) gồm sáu bảng CSV, theme JSON và DAX. Không cần Power BI để chạy dự án.
 
----
+## Chạy nhanh trên Windows
 
-## Cấu trúc dự án
-
-```text
-SGU26_Data_Visualization/
-├── app.py                                            # Dashboard BI tương tác (Streamlit + Plotly)
-├── notebooks/
-│   └── SGU26_Global_Energy_CO2_Visualization.ipynb   # File đồ án chính (7 phần, 38 cells, ~24 biểu đồ)
-├── src/
-│   ├── data_pipeline.py                              # Tải, gộp, phân loại 5 nhóm biến & kiểm định KS-test
-│   ├── eda_utils.py                                  # Kiểm toán chất lượng, thống kê mô tả & ngoại lai Tukey IQR
-│   ├── stats_utils.py                                # Bootstrap 95% CI, Kruskal-Wallis, Backtest, LOESS, Seriation
-│   ├── theme.py                                      # Hệ màu HSL, mô phỏng Deuteranopia & Grayscale Rec. 709
-│   ├── charts.py                                     # Thư viện biểu đồ cốt lõi chuẩn SWD
-│   └── charts_advanced.py                            # 12 biểu đồ OWID & đa biến nâng cao
-├── scripts/
-│   ├── fetch_owid_data.py                            # Tải trực tiếp CSV chính thống từ GitHub OWID
-│   └── build_notebook.py                             # Sinh lại file notebook chuẩn nbformat v4
-├── docs/
-│   └── project_blueprint.md                          # Khung báo cáo Giữa kỳ & Cuối kỳ theo Final Project.docx
-├── tests/
-│   └── test_project.py                               # Bộ unit test tự động toàn diện
-└── requirements.txt
-```
-
----
-
-## Hướng dẫn cài đặt & chạy nhanh
+Bản HTML mở trực tiếp bằng Chrome hoặc Edge sau khi tải về, có sẵn Plotly và bản đồ. Để chạy Streamlit, dùng Python 3.14.6 và PowerShell tại thư mục gốc. Lần cài thư viện cần mạng.
 
 ```powershell
-# 1. Tạo môi trường ảo và cài thư viện
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-
-# 2. Tải dữ liệu thật từ Our World in Data (tự động lưu vào data/raw/)
-python scripts/fetch_owid_data.py
-
-# 3. Chạy kiểm thử tự động
-python -m unittest discover -s tests -v
-
-# 4. Mở Dashboard BI tương tác kiểu Power BI trên trình duyệt
-streamlit run app.py
-
-# 5. Hoặc mở File Đồ án Chính bằng VS Code / Jupyter
-# notebooks/SGU26_Global_Energy_CO2_Visualization.ipynb
+.venv/Scripts/python -m pip install -r requirements-lock.txt
+.venv/Scripts/python -m src.data_quality --restore
+.venv/Scripts/python -m unittest discover -s tests -v
+.venv/Scripts/python -m streamlit run app.py
 ```
+
+Lệnh restore giải nén hai CSV từ bản lưu và kiểm tra SHA-256. Nếu đã có CSV khác phiên bản, sao lưu riêng trước khi khôi phục. Dữ liệu tải thử từ scripts/fetch_owid_data.py nằm trong .tmp/latest-owid. Cập nhật nguồn cần tạo snapshot mới và đánh giá lại các kết luận.
+
+## Tạo lại sản phẩm phân tích
+
+```powershell
+.venv/Scripts/python scripts/build_notebook.py
+.venv/Scripts/python -m nbconvert --to notebook --execute --inplace notebooks/SGU26_Global_Energy_CO2_Visualization.ipynb --ExecutePreprocessor.timeout=180
+.venv/Scripts/python scripts/export_html.py
+.venv/Scripts/python scripts/export_powerbi_dataset.py
+```
+
+Notebook có 69 ô, gồm 37 ô mã và 32 ô Markdown, chia thành phần tóm tắt và 14 phần nội dung. Bản HTML có mục lục tương tác và 26 biểu đồ. Tệp sinh notebook là nguồn chỉnh sửa chính. Lệnh đầu ghi lại notebook chưa thực thi, cần chạy đủ các lệnh trước khi kiểm thử. Báo cáo và slide dùng nội dung đã biên tập cho bản lưu 14/12/2026, không tự cập nhật khi thay dữ liệu. Script xuất Word dùng python-docx và Pillow. Script PPTX dùng Node với @oai/artifact-tool. Các tệp Office và PDF đã có sẵn, không cần các công cụ xuất bản để chạy phân tích.
+
+## Dữ liệu và cách đọc
+
+[OWID CO₂](https://github.com/owid/co2-data) gồm 56.269 dòng, [OWID Energy](https://github.com/owid/energy-data) gồm 23.377 dòng. Mẫu phân tích có 8.028 dòng, 223 mã quốc gia và vùng lãnh thổ trong 1990–2025. Nguồn, đơn vị và nhà cung cấp từng biến nằm trong hai codebook tại data/reference. Xem [manifest](data/manifest.json).
+
+- Phân nhóm theo [World Bank API](https://api.worldbank.org/v2/country?format=json&per_page=400) tại ngày lưu, áp dụng cùng tập thành viên cho lịch sử. Có 17 mã chưa phân nhóm. World là chuỗi riêng.
+- Chọn năm theo độ phủ, CO₂ năm 2025, điện năm 2024 và GDP năm 2022. So sánh ASEAN chỉ gồm sáu nền kinh tế. Thay năm CO₂ không thay kỳ GDP.
+- Dự báo 2026–2035 dựa trên chuỗi toàn cầu từ 2000. Kiểm tra cuốn chiếu 1, 3 và 6 năm. MAE bậc hai 1.216 Mt, giữ nguyên 1.315 Mt, tuyến tính 2.237 Mt. Thay năm bắt đầu có thể thay mô hình.
+- Bảng EDA giữ riêng số liệu gốc và cờ nội suy. Kết quả KS trên hai mẫu chồng lấp chỉ dùng mô tả. Số liệu về trung bình quốc gia khác kết quả chia tổng lượng cho tổng dân số.
+
+![Trang tổng quan](demo/overview-1366.png)

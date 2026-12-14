@@ -99,17 +99,17 @@ def export_powerbi_tables(output_dir: Path = POWERBI_DATA_DIR) -> dict[str, Path
     world_actual["pi_high"] = pd.NA
 
     comp = compare_forecast_models(world, fit_start_year=2000, backtest_years=6, horizon_years=10)
-    quad_fc = comp["quadratic"]["forecast_df"].copy()
-    quad_fc = quad_fc.rename(columns={"forecast": "co2"})
-    quad_fc["income_group"] = "Toàn cầu (Dự báo Bậc 2 — 95% PI)"
-    quad_fc["co2_per_capita"] = pd.NA
-    quad_fc["series_type"] = "Forecast"
+    forecast = comp[comp["selected"]]["forecast_df"].copy()
+    forecast = forecast.rename(columns={"forecast": "co2"})
+    forecast["income_group"] = "Toàn cầu (World)"
+    forecast["co2_per_capita"] = pd.NA
+    forecast["series_type"] = "Forecast"
 
     fact_income_forecast = pd.concat(
         [
             inc_actual[["income_group", "year", "series_type", "co2", "co2_per_capita", "pi_low", "pi_high"]],
             world_actual[["income_group", "year", "series_type", "co2", "co2_per_capita", "pi_low", "pi_high"]],
-            quad_fc[["income_group", "year", "series_type", "co2", "co2_per_capita", "pi_low", "pi_high"]],
+            forecast[["income_group", "year", "series_type", "co2", "co2_per_capita", "pi_low", "pi_high"]],
         ],
         ignore_index=True,
     )

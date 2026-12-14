@@ -11,3 +11,4 @@ __pycache__/
 .streamlit/secrets.toml
 data/raw/*.csv
 data/processed/*.parquet
+slides/*.inspect.ndjson

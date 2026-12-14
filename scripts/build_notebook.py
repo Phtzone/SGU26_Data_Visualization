@@ -16,7 +16,7 @@ def code(text: str) -> nbf.NotebookNode:
     return nbf.v4.new_code_cell(text.strip() + "\n")
 
 
-def build_notebook() -> nbf.NotebookNode:
+def build_notebook(output: Path = NOTEBOOK_PATH) -> nbf.NotebookNode:
     nb = nbf.v4.new_notebook()
     nb.metadata["kernelspec"] = {
         "display_name": "Python 3 (.venv)",
@@ -26,29 +26,72 @@ def build_notebook() -> nbf.NotebookNode:
     nb.metadata["language_info"] = {"name": "python", "version": "3.14"}
 
     cells = [
-        # =====================================================================
-        # COVER & EXECUTIVE BIG IDEA
-        # =====================================================================
         md(
-            """
-# ĐỒ ÁN HỌC PHẦN: TRỰC QUAN HÓA DỮ LIỆU
-## Chuyển dịch Năng lượng & Phát thải CO₂ Toàn cầu (Our World in Data, 1950–2025)
+            r"""
+# Điện sạch hơn có đi cùng phát thải thấp hơn?
+**SGU26 · Trực quan hóa dữ liệu**
 
-**Nền tảng phương pháp luận & quy trình tham khảo:**
-- ***Storytelling with Data*** (Cole Nussbaumer Knaflic): Ngữ cảnh (*Who–What–How*), *Big Idea*, loại bỏ nhiễu (*Declutter* & 6 nguyên lý Gestalt), thuộc tính tiền chú ý (*Preattentive Attributes*), hệ màu **HSL**, *Action Titles* và cấu trúc kể chuyện 3 hồi.
-- ***Handbook of Data Visualization*** (Chen, Härdle, Unwin): Độ nhạy `binwidth` (*Unwin II.2*), đồ thị đa biến (*Parallel Coordinates*, *Trellis / Small Multiples Common Scale*, *Seriated Matrix Visualization*), làm mượt **LOESS**, kiểm định thống kê & khoảng bất định **95% CI / Prediction Interval**.
-- **Quy trình kể chuyện kinh điển về bộ dữ liệu OWID** (*Hannah Ritchie & Max Roser — Our World in Data*): *Annual vs. Cumulative CO₂*, *Territorial vs. Consumption-Based CO₂*, *Kaya Identity Decomposition (Base = 100)*, và *Absolute vs. Relative Decoupling*.
+Phát thải CO₂ toàn cầu và chuyển dịch năng lượng tại Việt Nam, 1990–2025
 
-> **Big Idea (Thông điệp cốt lõi):** Dù các nền kinh tế phát triển (Mỹ, Đức, Anh) đã chứng minh tăng trưởng GDP có thể tách rời khỏi phát thải (*Absolute Decoupling*) ngay cả khi tính lượng hàng nhập khẩu, tổng phát thải CO₂ toàn cầu vẫn chưa đảo chiều do đà công nghiệp hóa tại nhóm thu nhập trung bình cao — trong đó **Việt Nam** là điểm sáng về bứt phá điện mặt trời ASEAN nhưng vẫn đối mặt áp lực lớn từ nhiệt điện than, còn nhóm nước thu nhập thấp lại tồn tại **điểm mù dữ liệu bị thiếu (MAR)** đe dọa tính chính xác của chính sách khí hậu.
+## 0. Tóm tắt nghiên cứu
+
+**Việt Nam tăng tỷ trọng điện tái tạo, nhưng tổng CO₂ vẫn tăng.** Từ 2010 đến 2024, tỷ trọng điện tái tạo tăng từ 31,20% lên 42,28%. Trong cùng giai đoạn, CO₂ theo lãnh thổ tăng từ 141 lên 357 triệu tấn. Hai chỉ tiêu có phạm vi khác nhau. Một chỉ tiêu mô tả cơ cấu điện, chỉ tiêu còn lại bao quát cả nhiên liệu sử dụng ngoài ngành điện và các quá trình công nghiệp.
+
+Nghiên cứu đối chiếu dữ liệu CO₂ và năng lượng của Our World in Data (OWID) ở 223 mã quốc gia và vùng lãnh thổ. So sánh quốc tế cho thấy **cách tính phát thải cũng ảnh hưởng kết luận**. Trong 1990–2022, Mỹ giảm CO₂ theo lãnh thổ nhưng tăng CO₂ theo tiêu dùng. Phân tích cuối cùng kiểm tra mức độ nhạy của dự báo toàn cầu với mốc huấn luyện.
+
+### Mục lục
+
+| Phần | Nội dung | Câu hỏi dẫn đường |
+|---|---|---|
+| 1–3 | Bối cảnh, dữ liệu và EDA | Có thể so sánh những năm và chỉ tiêu nào? |
+| 4–6 | Người dùng, bố cục và màu sắc | Mỗi vai trò cần nhìn thấy điều gì trước? |
+| 7–8 | Thế giới, Việt Nam và ASEAN | Thứ hạng thay đổi thế nào theo thước đo? |
+| 9–11 | Kaya, thống kê và dự báo | Kết luận có đứng vững khi đổi cách tính? |
+| 12–14 | Nghiệm thu, khuyến nghị và tài liệu | Có thể dùng kết quả cho quyết định nào? |
+
+**Cách đọc.** Mở bản HTML để xem tương tác khi không có mạng. Khi chạy lại notebook, dùng môi trường trong README và chạy từ đầu theo thứ tự. Số trong văn bản dùng dấu phẩy thập phân. Một số trục và bảng tính giữ dấu chấm thập phân theo phần mềm. Mt là triệu tấn, Gt là tỷ tấn.
+"""
+        ),
+        md(
+            r"""
+## 1. Bối cảnh và câu hỏi nghiên cứu
+
+Một nước có thể sản xuất thêm điện tái tạo trong lúc nhu cầu điện và tiêu thụ nhiên liệu cùng tăng. Nếu chỉ nhìn tỷ trọng tái tạo, người lập kế hoạch có thể bỏ sót mức tăng phát thải tuyệt đối. Để đánh giá chuyển dịch, nghiên cứu đặt **quy mô**, **cường độ** và **cơ cấu** cạnh nhau.
+
+| Mã | Câu hỏi | Thước đo và kỳ so sánh |
+|---|---|---|
+| Q1 | Nước dẫn đầu năm gần nhất có dẫn đầu trong lịch sử? | Tổng CO₂ năm 2025 và CO₂ tích lũy đến 2025 |
+| Q2 | Việt Nam đứng ở đâu về mức đạt được và mức tăng điện tái tạo? | Tỷ trọng cuối kỳ và thay đổi 2010–2024 của sáu nước ASEAN |
+| Q3 | GDP tăng có đi cùng tổng CO₂ giảm theo cả hai cách tính? | Biến động GDP thực, CO₂ lãnh thổ và CO₂ tiêu dùng 1990–2022 |
+| Q4 | Phân phối CO₂/người khác nhau đến đâu giữa các nhóm thu nhập? | Trung vị, khoảng tin cậy và kiểm định hạng năm 2025 |
+| Q5 | Ngoại suy đến 2035 ổn định đến đâu? | Sai số ngoài mẫu và độ nhạy với năm bắt đầu |
+
+Đơn vị quan sát là một mã quốc gia hoặc vùng lãnh thổ trong một năm. So sánh mô tả không xác định tác động nhân quả của chính sách.
+"""
+        ),
+        md(
+            r"""
+## 2. Nguồn, đơn vị và quy trình xử lý
+
+| Nguồn | Độ dài chuỗi gốc | Quy mô | Vai trò |
+|---|---|---:|---|
+| OWID CO₂ | 1750–2025 | 56.269 dòng | Lãnh thổ, tiêu dùng, GDP, dân số và tổng lịch sử |
+| OWID Energy | 1900–2025 | 23.377 dòng | Sản lượng, tỷ trọng và cường độ điện |
+| World Bank Country API | Bản lưu 14/12/2026 | 296 thực thể trước lọc | Ánh xạ mã ISO sang nhóm thu nhập |
+
+1. Đối chiếu SHA-256 với bản lưu trong kho. Ghép trái theo tên thực thể và năm, yêu cầu khóa duy nhất ở cả hai phía.
+2. Giữ riêng chuỗi World và các tổng hợp OWID để tránh cộng trùng. Chọn mã ISO ba ký tự, kiểm tra lại khóa mã–năm.
+3. Khảo sát độ phủ từ 1950. Trong mẫu chính từ 1990, chỉ nội suy khoảng trống dài tối đa hai năm liên tiếp có hai đầu quan sát trong cùng mã. Giữ cờ cho từng ô ước lượng.
+4. Giữ thành viên nhóm thu nhập cố định theo bảng World Bank lưu năm 2026. Cách này cho phép theo dõi cùng tập thành viên qua thời gian nhưng không tái hiện nhóm lịch sử của từng năm.
+
+**Quy tắc chọn năm.** Dùng năm cuối có ít nhất 150 mã quan sát được cho CO₂/người và tỷ trọng điện tái tạo, 120 mã cho GDP/người. Khi so sánh hai chỉ tiêu theo thời gian, dùng chung hai mốc có dữ liệu cho cả hai.
 """
         ),
         code(
-            """
+            r"""
 from pathlib import Path
 import sys
-import warnings
 
-warnings.filterwarnings("ignore")
 
 PROJECT_ROOT = Path.cwd().resolve()
 if PROJECT_ROOT.name == "notebooks":
@@ -64,11 +107,11 @@ import plotly.io as pio
 from src.data_pipeline import (
     ASEAN_COUNTRIES,
     DATA_DICTIONARY,
-    DECOUPLING_BENCHMARKS,
+
     MISSING_EDA_COLUMNS,
     build_owid_bundle,
     latest_complete_year,
-    save_processed_bundle,
+    CORRELATION_COLUMNS,
 )
 from src.eda_utils import (
     build_data_quality_audit,
@@ -80,7 +123,7 @@ from src.stats_utils import (
     compute_missingness_matrix,
     run_income_group_hypothesis_tests,
 )
-from src.theme import INCOME_GROUP_ORDER, get_hsl_palette_table
+from src.theme import INCOME_GROUP_ORDER
 from src.charts import (
     build_accessibility_3way_audit,
     build_annual_vs_cumulative_comparison,
@@ -107,34 +150,34 @@ from src.charts import (
     build_univariate_eda_grid,
 )
 
-pio.renderers.default = "plotly_mimetype+notebook_connected"
+pio.renderers.default = "plotly_mimetype+notebook"
 pd.set_option("display.max_columns", 25)
 pd.set_option("display.width", 140)
 
 FOCUS_COUNTRY = "Vietnam"
-"""
-        ),
-        # =====================================================================
-        # PART 1: CONTEXT, DATA CLASSIFICATION & PIPELINE (MIDTERM 1.1)
-        # =====================================================================
-        md(
-            """
----
-## Phần 1. Bối cảnh, Phân loại Dữ liệu & Quy trình Xử lý *(Mục 1.1 Giữa kỳ)*
+from IPython.display import HTML, Markdown, display
+from src.data_quality import verify_snapshot, quality_report
+from src.insights import changes, kaya_check
+from src.forecasting import compare_forecast_models
 
-### 1.1 Nguồn dữ liệu & Quy trình xử lý
-Bộ dữ liệu được hợp nhất trực tiếp từ 2 kho dữ liệu mở chính thống của **Our World in Data**:
-1. `owid-co2-data.csv` (Global Carbon Project, Maddison Project GDP, phát thải sản xuất & tiêu dùng).
-2. `owid-energy-data.csv` (Energy Institute, Ember — sản lượng & cơ cấu điện tái tạo/hóa thạch, cường độ carbon lưới điện).
+def vi(value, places=2):
+    return f"{value:,.{places}f}".translate(str.maketrans(",.", ".,"))
 
-Quy trình xử lý gồm 4 bước minh bạch:
-`Raw CSV (56.269 dòng)` → `Gộp theo (country, year) & tạo biến dẫn xuất` → `Tách riêng Quốc gia thực (ISO-3) khỏi 4 Nhóm thu nhập World Bank để tránh đếm trùng` → `Lưu 2 phiên bản: Raw (1950–2025 cho Missing Data EDA) & Clean (1990–2025, nội suy nội bộ limit=2 có kiểm định KS-test)`.
+countries_vi = {'United States':'Mỹ', 'United Kingdom':'Anh', 'Germany':'Đức', 'China':'Trung Quốc',
+                'Vietnam':'Việt Nam', 'Thailand':'Thái Lan', 'India':'Ấn Độ'}
+
+def note(text):
+    for name, label in countries_vi.items():
+        text = text.replace(name, label)
+    display(Markdown(text))
+
+manifest = verify_snapshot(restore=True)
 """
         ),
         code(
-            """
+            r"""
 bundle = build_owid_bundle(analysis_start_year=1990)
-save_processed_bundle(bundle)
+
 
 raw_countries = bundle.raw_countries
 clean_countries = bundle.clean_countries
@@ -145,115 +188,252 @@ LATEST_CO2_YEAR = latest_complete_year(clean_countries, "co2_per_capita", min_co
 LATEST_ELEC_YEAR = latest_complete_year(clean_countries, "renewables_share_elec", min_countries=150)
 LATEST_GDP_YEAR = latest_complete_year(clean_countries, "gdp_per_capita", min_countries=120)
 
-print(f"• Tổng số dòng dữ liệu thô OWID CO₂     : {bundle.raw_full_row_count:,} dòng (đạt chuẩn >= 1.000 dòng)")
-print(f"• Tập quốc gia thực Raw (1950–2025)     : {len(raw_countries):,} dòng × {raw_countries.shape[1]} cột")
-print(f"• Tập phân tích sạch Clean (1990–2025)  : {len(clean_countries):,} dòng ({clean_countries['iso_code'].nunique()} quốc gia)")
-print(f"• Năm đại diện mới nhất đủ độ phủ       : CO₂={LATEST_CO2_YEAR} | Điện tái tạo={LATEST_ELEC_YEAR} | GDP/người={LATEST_GDP_YEAR}")
+
+df = clean_countries
+vn = df.loc[df.iso_code.eq('VNM')].set_index('year')
+years = {'co2_per_capita': LATEST_CO2_YEAR, 'renewables_share_elec': LATEST_ELEC_YEAR,
+         'gdp_per_capita': LATEST_GDP_YEAR}
+note(f"**Mẫu phân tích** · {vi(len(df),0)} dòng, {df.iso_code.nunique()} mã, "
+     f"{quality_report(bundle)['unclassified']} mã chưa phân nhóm thu nhập.")
+display(pd.DataFrame([
+    [label, year, df.loc[df.year.eq(year), col].count(), len(df.loc[df.year.eq(year)])]
+    for label, (col, year) in zip(['CO₂/người', 'Điện tái tạo', 'GDP/người'], years.items())
+], columns=['Chỉ tiêu','Năm so sánh','Có dữ liệu','Tổng mã']).set_index('Chỉ tiêu'))
 """
         ),
         md(
-            """
-### 1.2 Phân loại dữ liệu theo 5 nhóm thang đo (Nominal, Ordinal, Ratio, Temporal, Spatial)
-"""
-        ),
-        code("pd.DataFrame(DATA_DICTIONARY)"),
-        # =====================================================================
-        # PART 2: COMPREHENSIVE EXPLORATORY DATA ANALYSIS (EDA)
-        # =====================================================================
-        md(
-            """
----
-## Phần 2. Phân tích Khám phá Dữ liệu Toàn diện (Exploratory Data Analysis — EDA)
+            r"""
+### 2.1. Từ điển rút gọn
 
-Theo nguyên tắc của *Storytelling with Data* (Ch.1) và *Handbook of Data Visualization* (I.1), quy trình luôn tách rõ **Khám phá (EDA — mở 100 con hàu)** trước khi sang **Trình bày (Explanatory Storytelling — trình bày các viên ngọc)**. Phần EDA này kiểm tra đầy đủ 5 trụ cột: **(1) Kiểm toán chất lượng dữ liệu**, **(2) Thống kê mô tả (Skewness/Kurtosis/IQR)**, **(3) Phát hiện ngoại lai (Tukey 1.5×IQR)**, **(4) Phân bố đơn biến (2×3 Grid)** và **(5) Quan hệ đa biến khám phá (SPLOM)**.
-
-### 2.1 Kiểm toán chất lượng dữ liệu & Thống kê mô tả toàn diện
+Định danh giúp ghép bảng, trường không gian đưa dữ liệu lên bản đồ. Thứ tự nhóm thu nhập không hàm ý khoảng cách giữa các nhóm bằng nhau. Tỷ trọng tăng từ 30% lên 40% tương ứng **10 điểm phần trăm**, hay mức tăng tương đối 33,3%.
 """
         ),
         code(
-            """
+            r"""
+pd.DataFrame(DATA_DICTIONARY)
+"""
+        ),
+        md(
+            r"""
+## 3. Khám phá dữ liệu và đánh giá độ tin cậy
+
+### 3.1. Độ phủ và thước đo trung tâm
+
+Năm 2022 là mốc chung để xem GDP cùng năng lượng. Đọc số quan sát trước khi so sánh trung bình. Trung bình quốc gia cho mỗi mã trọng số bằng nhau, còn CO₂/người toàn cầu lấy tổng phát thải chia tổng dân số.
+"""
+        ),
+        code(
+            r"""
 display(build_data_quality_audit(raw_countries, clean_countries))
-print(f"\\nBảng thống kê mô tả 6 biến tỉ lệ cốt lõi (năm {LATEST_GDP_YEAR} — năm đủ GDP & Năng lượng mới nhất):")
+note(f"**Thống kê mô tả sáu chỉ tiêu năm {LATEST_GDP_YEAR}**")
 display(build_descriptive_stats_table(clean_countries, year=LATEST_GDP_YEAR))
 """
         ),
         md(
-            """
-### 2.2 Phát hiện & Xử lý Ngoại lai (Outlier Detection — Quy tắc Tukey 1.5×IQR)
-Thay vì xóa mù quáng ngoại lai (sẽ làm mất các quốc gia xuất khẩu dầu khí phát thải rất cao như Qatar, Kuwait, Bahrain hoặc các siêu cường phát thải như Trung Quốc, Mỹ), ta định lượng chính xác ngưỡng ngoại lai và xử lý bằng **thang đo logarit** (cho phân phối/tương quan) kết hợp **chặn thang màu tại phân vị 95%** (cho bản đồ Choropleth).
+            r"""
+### 3.2. Đuôi phân phối và điểm ngoại lai
+
+Quy tắc Tukey đánh dấu quan sát vượt Q3 + 1,5 × IQR để kiểm tra. Nước có ngành khai thác lớn hoặc dân số nhỏ có thể nằm ở đuôi phải dù dữ liệu chính xác. Bảng liệt kê tối đa mười trường hợp cao nhất.
 """
         ),
         code(
-            """
+            r"""
 out_summary, out_table = detect_iqr_outliers(clean_countries, year=LATEST_CO2_YEAR, metric="co2_per_capita", top_n=10)
-print(
-    f"CO₂/người ({LATEST_CO2_YEAR}): Q1={out_summary['q1']} | Q3={out_summary['q3']} | "
-    f"IQR={out_summary['iqr']} | Ngưỡng ngoại lai trên (Q3 + 1.5×IQR) = {out_summary['upper_fence']} tấn/người | "
-    f"Phát hiện {out_summary['outlier_count']} quốc gia ngoại lai ({out_summary['outlier_pct']}%)"
-)
 display(out_table)
+pc = df.loc[df.year.eq(LATEST_CO2_YEAR), 'co2_per_capita'].dropna()
+note(f"**{out_summary['outlier_count']} trong {len(pc)} mã** vượt ngưỡng {vi(out_summary['upper_fence'])} tấn/người. "
+     f"Trung bình {vi(pc.mean())} cao hơn trung vị {vi(pc.median())}. "
+     "Giữ các điểm này trong phân tích và báo cáo thêm trung vị để giảm ảnh hưởng khi diễn giải.")
+"""
+        ),
+        code(
+            r"""
+build_univariate_eda_grid(clean_countries, year=LATEST_GDP_YEAR).show()
 """
         ),
         md(
-            """
-### 2.3 EDA Đơn biến (2×3 Distribution Grid) & EDA Đa biến (Scatterplot Matrix — SPLOM)
-- **Lưới 2×3 đơn biến** xác nhận trực quan 4 biến (`co2`, `co2_per_capita`, `gdp_per_capita`, `energy_per_capita`) đều **lệch phải cực mạnh (`Skewness > 2`, `Mean >> Median`)**, trong khi `% Điện tái tạo` có **dạng 2 đỉnh (bimodal)** — một cụm nước gần như thuần hóa thạch (<10%) và một cụm nước giàu thủy điện/tái tạo (>70%).
-- **SPLOM (Scatterplot Matrix — Handbook III.6)** trên thang `log₁₀` cho thấy ngay mối quan hệ gần tuyến tính giữa `log₁₀(GDP/người)` và `log₁₀(CO₂/người)` cùng sự phân tách rõ rệt giữa 4 nhóm thu nhập.
+            r"""
+Các cột cao tập trung về bên trái ở GDP và CO₂/người. Khoảng cách giữa đường trung bình và trung vị phản ánh ảnh hưởng của các giá trị lớn. Để xem quan hệ giữa từng cặp biến, ma trận tiếp theo dùng thang log cho các đại lượng dương có độ trải lớn.
 """
         ),
         code(
-            """
-build_univariate_eda_grid(clean_countries, year=LATEST_GDP_YEAR).show()
+            r"""
 build_eda_splom(clean_countries, year=LATEST_GDP_YEAR).show()
 """
         ),
-        # =====================================================================
-        # PART 3: 2 USER STORIES, CHART MAPPING & WIREFRAME (MIDTERM 1.2 & 1.3)
-        # =====================================================================
         md(
-            """
----
-## Phần 3. Xây dựng 02 User Stories, Nguyên tắc Chọn Biểu đồ & Wireframe *(Mục 1.2 & 1.3 Giữa kỳ)*
+            r"""
+GDP/người và CO₂/người có xu hướng tăng cùng nhau, nhưng những điểm có thu nhập gần nhau vẫn phân tán theo trục phát thải. Phần 9 định lượng mối liên hệ theo thứ hạng và kiểm tra xem xu hướng giữa các nước có giống thay đổi trong từng nước hay không.
 
-### 2.1 Hai User Stories đại diện 2 tầng quyết định
-1. **User Story 1 — Cấp Quản lý / Hoạch định Chính sách Năng lượng (Chiến lược):**
-   > *"Là Chuyên gia hoạch định chính sách năng lượng, tôi muốn theo dõi trách nhiệm phát thải hiện tại vs lịch sử, bản đồ phân bố địa lý, hiệu ứng thương mại (sản xuất vs tiêu dùng), tốc độ chuyển dịch điện tái tạo của Việt Nam trong khu vực ASEAN và dự báo CO₂ đến 2035 để ưu tiên nguồn lực chuyển dịch xanh."*
-2. **User Story 2 — Cấp Chuyên viên Phân tích Dữ liệu / Nghiên cứu Khí hậu (Thống kê & EDA):**
-   > *"Là Chuyên viên phân tích dữ liệu, tôi muốn phân rã động lực phát thải bằng phương trình Kaya Identity, khảo sát quỹ đạo tách rời tăng trưởng (Decoupling), kiểm định thống kê chênh lệch giữa 4 nhóm thu nhập (Kruskal-Wallis, Bootstrap 95% CI), so sánh mô hình dự báo (Backtest & Phần dư) và đánh giá cơ chế dữ liệu bị thiếu (MAR) để đảm bảo kết luận chính sách vững chắc về mặt thống kê."*
+### 3.3. Khoảng trống nằm ở đâu?
 
-### 2.2 Ánh xạ Biểu đồ ↔ Gestalt & Thuộc tính tiền chú ý (Preattentive Attributes)
-- **Closure & Continuity**: Xóa khung viền, nền xám mặc định và trục Y thừa trên mọi Horizontal Bar.
-- **Enclosure**: Vùng tô nền tách biệt giai đoạn Dự báo (2025–2035) khỏi Thực tế.
-- **Proximity & Similarity**: Direct Labeling ngay cuối chuỗi thời gian cùng màu đường dữ liệu (bỏ legend rời).
-- **Preattentive Color (≤10% nhấn)**: Đẩy bối cảnh về tông xám trung tính (`hsl(214, 15%, 76%)`), chỉ tô màu nhấn cho `Vietnam`, vị trí số 1 hoặc điểm gãy trọng tâm.
-
-*(Ghi chú: Toàn bộ 4 trang tương tác kiểu Power BI được cài đặt trong `app.py` dùng chung thư viện biểu đồ với notebook này.)*
-"""
-        ),
-        # =====================================================================
-        # PART 3: HSL COLOR SYSTEM, DECLUTTER MAKEOVER & 3-WAY ACCESSIBILITY (FINAL 2.1)
-        # =====================================================================
-        md(
-            """
----
-## Phần 4. Hệ màu HSL, Tối ưu Data–Ink Ratio & Kiểm chứng Tiếp cận 3 chiều *(Mục 2.1 Cuối kỳ)*
-
-### 3.1 Thiết kế bảng màu chuẩn trên hệ HSL
-Toàn bộ màu sắc được định nghĩa rõ theo bộ 3 thông số **Hue (H) – Saturation (S%) – Lightness (L%)**:
-- Tránh tuyệt đối cặp **Đỏ – Xanh lá** (gây khó phân biệt với ~8% nam giới mù màu *Deuteranopia*).
-- Dùng cặp đối lập an toàn **Xanh dương (`H=199–221°`) vs Cam cháy (`H=24°`)**.
-- Với 4 nhóm thu nhập (biến thứ tự *Ordinal*), độ sáng **L% giảm đơn điệu (`70% → 56% → 46% → 34%`)** để dù in trắng đen vẫn giữ nguyên thứ bậc trực quan.
-"""
-        ),
-        code("pd.DataFrame(get_hsl_palette_table())"),
-        md(
-            """
-### 3.2 Minh họa Tối ưu Tỷ lệ Dữ liệu – Mực (Before vs. After Declutter Makeover)
-So sánh trực tiếp cùng tập Top quốc gia phát thải CO₂: từ biểu đồ mặc định nhiều rác thị giác (nền xám, viền đậm, chữ xoay 45° làm chậm đọc 52%, màu cầu vồng vô nghĩa, `.00` dư thừa) sang biểu đồ chuẩn *Storytelling with Data*.
+Bản đồ nhiệt gom theo thập kỷ để nhận ra các giai đoạn chưa có số liệu. Cột màu đậm kéo dài qua nhiều thập kỷ gợi ý giới hạn về phạm vi thu thập. So sánh theo thu nhập dùng cửa sổ ngắn hơn, từ 1990.
 """
         ),
         code(
-            """
+            r"""
+missing_matrix = compute_missingness_matrix(
+    raw_countries,
+    columns=MISSING_EDA_COLUMNS,
+    row_group_col="decade",
+)
+build_missingness_heatmap(missing_matrix).show()
+build_missingness_by_income_bar(raw_countries, columns=MISSING_EDA_COLUMNS, start_year=1990).show()
+"""
+        ),
+        md(
+            r"""
+**Hệ quả khi chọn chỉ tiêu.** Độ phủ điện tái tạo và độ phủ năng lượng tái tạo sơ cấp khác nhau. Nếu chỉ giữ những dòng có đủ mọi biến, mẫu sẽ mất nhiều quốc gia có dữ liệu CO₂ hợp lệ. Vì vậy mỗi phép phân tích lọc theo đúng biến cần thiết. Hình dạng khoảng trống chưa đủ để khẳng định dữ liệu thiếu ngẫu nhiên có điều kiện (MAR).
+
+### 3.4. Độ nhạy với nội suy
+"""
+        ),
+        code(
+            r"""
+audit = bundle.imputation_report.set_index('Tên cột')
+display(audit[['Thiếu trước (%)','Thiếu sau (%)','Số ô khôi phục','KS D']].round(5))
+filled = audit.loc[audit['Số ô khôi phục'].gt(0)]
+display(filled[['mean trước','mean sau','50% trước','50% sau']].round(3))
+note(f"**{int(filled['Số ô khôi phục'].sum())} ô được nội suy.** "
+     f"Tỷ trọng năng lượng tái tạo còn thiếu {vi(audit.loc['renewables_share_energy','Thiếu sau (%)'])}%, "
+     f"so với {vi(audit.loc['renewables_share_elec','Thiếu sau (%)'])}% ở tỷ trọng điện tái tạo. "
+     "Các khoảng trống dài vẫn được giữ. Hai mẫu chồng lấp nên chỉ dùng khoảng cách KS để mô tả thay đổi.")
+"""
+        ),
+        md(
+            r"""
+## 4. Hai User Stories và lựa chọn biểu đồ
+
+**US1 · Người hoạch định chính sách.** Là người hoạch định chính sách năng lượng, tôi muốn đối chiếu phát thải hiện tại với lịch sử, so sánh điện tái tạo Việt Nam với khu vực và đọc dải dự báo để chọn chỉ tiêu cần giám sát.
+
+**US2 · Chuyên viên phân tích.** Là chuyên viên phân tích, tôi muốn kiểm tra độ phủ, động lực Kaya, chênh lệch thu nhập và sai số dự báo để xác định kết luận nào có đủ bằng chứng.
+
+| Vai trò | Tác vụ | Biểu đồ và lý do chọn | Cách kiểm chứng |
+|---|---|---|---|
+| US1 | Xếp hạng hiện tại và lịch sử | Thanh ngang chung gốc 0 giúp so độ lớn, biểu đồ thứ hạng theo dõi đổi vị trí | Đọc hai nước dẫn đầu và đơn vị |
+| US1 | Xác định vị trí và tốc độ chuyển dịch | Bản đồ tỷ lệ cho bối cảnh địa lý, sáu ô cùng thang đo cho quỹ đạo | So mức cuối kỳ và chênh lệch điểm phần trăm |
+| US1 | Đọc triển vọng | Đường liền, nét đứt và dải dự báo phân tách quan sát với ngoại suy | Nêu mốc 2035 cùng khoảng bất định |
+| US2 | Kiểm tra cơ chế và độ phủ | Chỉ số gốc 100 đặt các nhân tố khác đơn vị lên cùng thang, bản đồ nhiệt phát hiện khoảng trống | Đối chiếu sai số tái tạo và số cặp hợp lệ |
+| US2 | So sánh phân phối | Violin kèm hộp mô tả độ phân tán, thanh sai số mô tả bất định của trung bình | Đọc n, trung vị, CI và hiệu ứng |
+| US2 | Kiểm tra dự báo | Đồ thị phần dư và bảng sai số theo kỳ hạn cho thấy độ nhạy | Thay năm bắt đầu và so MAE |
+
+## 5. Phác thảo hai luồng sử dụng
+
+### 5.1. US1 · Từ bức tranh toàn cầu đến Việt Nam
+"""
+        ),
+        code(
+            r"""
+from html import escape
+
+def wireframe(title, controls, rows):
+    # Sơ đồ không có dữ liệu giả. Mỗi hàng mô tả một vùng của màn hình.
+    def block(label, span=1, side=False):
+        bg, fg = ('#16344f', '#ffffff') if side else ('#e9f3f3', '#12314b')
+        style = (f'background:{bg};color:{fg};padding:14px 10px;text-align:center;'
+                 'border:3px solid white;font-size:14px;font-weight:600;white-space:normal')
+        return f'<td colspan="{span}" style="{style}">{escape(label)}</td>'
+    rows_html = []
+    for pos, row in enumerate(rows):
+        sidebar = block(controls[pos], side=True)
+        content = ''.join(block(label, 4//len(row)) for label in row)
+        rows_html.append('<tr>' + sidebar + content + '</tr>')
+    display(HTML('<table style="width:100%;table-layout:fixed;border-collapse:collapse">'
+                 f'<caption style="color:#077568;text-align:left;font-weight:bold;padding:8px">{escape(title)}</caption>'
+                 + ''.join(rows_html) + '</table>'))
+
+wireframe('US1 · Sơ đồ màn hình tổng quan',
+          ['Bộ lọc', 'Quốc gia', 'Năm CO₂', 'Số nước', 'Giai đoạn'],
+          [['CO₂ toàn cầu', 'CO₂/người', 'Nước đang xét', 'Điện tái tạo'],
+           ['Bản đồ theo chỉ tiêu đang chọn'],
+           ['Xếp hạng theo năm'],
+           ['Phát thải trong năm', 'Phát thải tích lũy'],
+           ['Chuỗi lịch sử và dải dự báo → chuyển sang trang Việt Nam và ASEAN']])
+"""
+        ),
+        md(
+            r"""
+| Thanh bên | Vùng chính của trang Tổng quan | Câu hỏi khi đọc |
+|---|---|---|
+| Quốc gia, năm CO₂ | **Tổng CO₂ → CO₂/người → Chỉ số nước chọn → Điện tái tạo** | Mốc quan sát có giống nhau? |
+| Chỉ tiêu bản đồ | **Bản đồ thế giới** | Các nước có cường độ cao nằm ở đâu? |
+| Số nước hiển thị | **Xếp hạng trong năm ⎮ Xếp hạng tích lũy** | Nước dẫn đầu có đổi không? |
+| Khoảng thời gian | **Chuỗi thời gian và dự báo** | Xu hướng có ổn định không? |
+| Chuyển sang Việt Nam và ASEAN | **Sáu ô cùng thang đo → Cơ cấu nguồn điện** | Thay đổi của Việt Nam khác khu vực ra sao? |
+
+**Thử thao tác.** Đổi năm CO₂ từ 1995 sang 2025, đọc nước đứng đầu rồi mở Việt Nam và ASEAN. Năm điện vẫn theo ngưỡng độ phủ riêng. Kiểm tra các mốc in ngay trên KPI trước khi so sánh.
+
+### 5.2. US2 · Từ nghi vấn dữ liệu đến kiểm tra mô hình
+"""
+        ),
+        code(
+            r"""
+wireframe('US2 · Sơ đồ màn hình thống kê và dự báo',
+          ['Điều hướng', 'Chuỗi từ 2000', 'Năm CO₂', 'Nhóm thu nhập', 'Đối chiếu'],
+          [['Quan sát, ba mô hình và dải dự báo'],
+           ['Phần dư theo năm và bảng sai số theo mô hình'],
+           ['Phân phối từng nhóm và điểm dữ liệu'],
+           ['Khoảng tin cậy và độ nhạy theo độ rộng cột'],
+           ['Bootstrap', 'Kiểm định và so sánh cặp']])
+"""
+        ),
+        md(
+            r"""
+| Điều hướng | Vùng trên | Vùng dưới | Quyết định |
+|---|---|---|---|
+| EDA và chất lượng dữ liệu | Thống kê, điểm bất thường | Bản đồ thiếu, bảng nội suy | Giữ hay giới hạn phạm vi so sánh? |
+| Động lực phát thải | Bốn ô Kaya, bảng tổng lượng | Quỹ đạo, LOESS và tương quan | Đơn vị và mẫu số có nhất quán? |
+| Thống kê và dự báo | Mô hình, dải PI và phần dư | Phân phối, CI, kiểm định cặp | Chênh lệch có ổn định? |
+
+Đây là hai đường đi qua cùng năm trang Streamlit. Dashboard dùng một thanh bên chung và xếp các biểu đồ lớn theo chiều dọc để dành chỗ cho nhãn. Trong notebook, các phần 7–11 ghi lại một lượt phân tích ở các mốc đã chọn. Bộ lọc Streamlit không thay đổi kết quả lưu trong notebook.
+
+## 6. Thiết kế thị giác và khả năng tiếp cận
+
+| Nguyên lý | Cách áp dụng | Người đọc kiểm tra bằng cách nào? |
+|---|---|---|
+| Gần nhau (proximity) | Đặt giá trị bên cạnh kỳ đối chiếu | Ghép đúng KPI với mức thay đổi |
+| Tương đồng (similarity) | Giữ thứ tự nhóm thu nhập giữa biểu đồ | Theo dõi một nhóm qua các hình |
+| Vùng bao (enclosure) | Đặt riêng từng ô quốc gia | Phân biệt sáu quỹ đạo dùng chung thang |
+| Liên tục (continuity) | Nối quan sát theo thời gian | Nhận ra đổi hướng và điểm gãy |
+| Hình và nền (figure–ground) | Nhấn đường nước đang xét, giảm đậm các đường đối chiếu | Tìm đường chính trước khi đọc chú giải |
+| Thuộc tính tiền chú ý | Độ dài, vị trí, độ đậm và kiểu nét | Phân biệt quan sát với dự báo ngay cả khi bỏ màu |
+| Tỷ lệ dữ liệu trên mực in | Giảm viền và lưới, ghi nhãn trực tiếp | Đọc thứ hạng mà ít phải dò qua lại giữa trục và chú giải |
+
+### 6.1. HSL và tương phản
+
+Hue phân biệt vai trò màu, saturation điều chỉnh độ rực và lightness tạo phân cấp. Độ sáng HSL không bằng độ chói tương đối. Bảng sau tính tương phản trên nền trắng từ các kênh sRGB đã tuyến tính hóa theo hướng dẫn W3C [6].
+"""
+        ),
+        code(
+            r"""
+from src.theme import HSL_TOKENS, INCOME_GROUP_HSL
+
+def white_contrast(hex_code):
+    rgb = np.array([int(hex_code[i:i+2], 16) / 255 for i in (1, 3, 5)])
+    linear = np.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055)**2.4)
+    return 1.05 / (0.05 + linear @ np.array([.2126, .7152, .0722]))
+
+colors = {**HSL_TOKENS, **INCOME_GROUP_HSL}
+rows = []
+for name, token in colors.items():
+    if name == 'muted_light':
+        continue  # Lưới trang trí
+    minimum = 4.5 if name.startswith('ink_') else 3.0
+    rgb = token.to_hex('normal')
+    ratio = white_contrast(rgb)
+    rows.append([name, rgb, round(ratio, 2), minimum, 'Đạt' if ratio >= minimum else 'Cần chỉnh'])
+display(pd.DataFrame(rows, columns=['Vai trò','Mã màu','Tỷ số trên trắng','Mốc kiểm tra','Kết quả']).set_index('Vai trò'))
+"""
+        ),
+        md(
+            r"""
+### 6.2. Cùng tám nước, hai cách trình bày
+
+Hãy thử đọc nước đứng đầu và khoảng cách với nước thứ hai ở cả hai phiên bản. Mẫu, năm và chỉ tiêu được giữ nguyên để tách riêng tác động của thiết kế.
+"""
+        ),
+        code(
+            r"""
 top8 = (
     clean_countries[(clean_countries["year"] == LATEST_CO2_YEAR) & clean_countries["co2"].notna()]
     .sort_values("co2", ascending=False)
@@ -284,200 +464,424 @@ fig_good = build_top_countries_horizontal_bar(
     clean_countries,
     year=LATEST_CO2_YEAR,
     metric="co2",
-    top_n=10,
+    top_n=8,
     focus_country=FOCUS_COUNTRY,
 )
 fig_good.show()
 """
         ),
         md(
-            """
-### 3.3 Kiểm chứng Tính tiếp cận 3 chiều: HSL Chuẩn vs Mù màu (Deuteranopia) vs In trắng đen (Grayscale)
-Áp dụng ma trận chuyển đổi LMS (*Viénot / Machado*) cho mù màu xanh lá–đỏ và công thức độ chói chuẩn *Rec. 709* cho in trắng đen:
+            r"""
+**Ba thay đổi.** Thanh ngang cho phép đọc tên từ trái sang phải. Một màu nhấn thay cho tám màu cạnh tranh. Giá trị ở cuối thanh và nền nhẹ thay cho việc dò nhiều đường lưới. Có thể đọc trực tiếp chênh lệch, nhưng chưa có thử nghiệm đo thời gian đọc với người dùng.
+
+### 6.3. Khi thông tin về màu bị suy giảm
 """
         ),
         code(
-            """
+            r"""
 fig_access = build_accessibility_3way_audit(clean_countries, year=LATEST_CO2_YEAR, metric="co2_per_capita")
 fig_access.show()
 """
         ),
-        # =====================================================================
-        # PART 4: USER STORY 1 — OWID STRATEGIC NARRATIVE & ASEAN CASE STUDY
-        # =====================================================================
         md(
-            """
----
-## Phần 5. Bức tranh Chiến lược Toàn cầu & Case Study Việt Nam – ASEAN *(User Story 1)*
-
-### 4.1 Bảng KPI điều hành (Simple Text + Ngữ cảnh so sánh 10 năm)
-"""
-        ),
-        code(
-            """
-w_latest = world_df[world_df["year"] == LATEST_CO2_YEAR].iloc[0]
-w_10y = world_df[world_df["year"] == LATEST_CO2_YEAR - 10].iloc[0]
-vn_now = clean_countries[(clean_countries["country"] == FOCUS_COUNTRY) & (clean_countries["year"] == LATEST_CO2_YEAR)].iloc[0]
-vn_10y = clean_countries[(clean_countries["country"] == FOCUS_COUNTRY) & (clean_countries["year"] == LATEST_CO2_YEAR - 10)].iloc[0]
-vn_elec_now = clean_countries[(clean_countries["country"] == FOCUS_COUNTRY) & (clean_countries["year"] == LATEST_ELEC_YEAR)].iloc[0]
-vn_elec_2010 = clean_countries[(clean_countries["country"] == FOCUS_COUNTRY) & (clean_countries["year"] == 2010)].iloc[0]
-
-pd.DataFrame(
-    [
-        {"Chỉ số chiến lược": f"Tổng CO₂ toàn cầu ({LATEST_CO2_YEAR})", "Hiện tại": f"{w_latest['co2']:,.1f} Mt", "Biến động 10 năm": f"{((w_latest['co2']-w_10y['co2'])/w_10y['co2']*100):+.1f}%"},
-        {"Chỉ số chiến lược": f"CO₂ bình quân toàn cầu ({LATEST_CO2_YEAR})", "Hiện tại": f"{w_latest['co2_per_capita']:.2f} tấn/người", "Biến động 10 năm": f"{(w_latest['co2_per_capita']-w_10y['co2_per_capita']):+.2f} tấn/người"},
-        {"Chỉ số chiến lược": f"Tổng CO₂ của Việt Nam ({LATEST_CO2_YEAR})", "Hiện tại": f"{vn_now['co2']:,.1f} Mt", "Biến động 10 năm": f"{((vn_now['co2']-vn_10y['co2'])/vn_10y['co2']*100):+.1f}%"},
-        {"Chỉ số chiến lược": f"CO₂ bình quân của Việt Nam ({LATEST_CO2_YEAR})", "Hiện tại": f"{vn_now['co2_per_capita']:.2f} tấn/người", "Biến động 10 năm": f"{(vn_now['co2_per_capita']-vn_10y['co2_per_capita']):+.2f} tấn/người"},
-        {"Chỉ số chiến lược": f"Tỷ trọng điện tái tạo Việt Nam ({LATEST_ELEC_YEAR})", "Hiện tại": f"{vn_elec_now['renewables_share_elec']:.1f}%", "Biến động 10 năm": f"{(vn_elec_now['renewables_share_elec']-vn_elec_2010['renewables_share_elec']):+.1f} điểm % (so với 2010)"},
-    ]
-)
+            r"""
+Ở bản xám, tên hàng và chiều dài thanh vẫn cho biết nhóm nào có mức trung bình cao hơn. Hai nhóm gần màu dễ nhầm nếu chỉ nhìn sắc độ. Khi trình chiếu, đọc kèm số và nhãn. Mô phỏng deuteranopia là bước rà soát thiết kế, chưa phải xác nhận từ người dùng có khiếm khuyết thị giác.
 """
         ),
         md(
-            """
-### 4.2 Ai chịu trách nhiệm? Phát thải Thường niên vs Tích lũy Lịch sử & Biến động Thứ hạng (1990–2025)
-Một trong những phát hiện quan trọng nhất trong các báo cáo của *Our World in Data* là sự khác biệt giữa **ai phát thải nhiều nhất hôm nay** (Trung Quốc #1, Ấn Độ #3) và **ai đã đưa phần lớn CO₂ vào khí quyển kể từ Cách mạng Công nghiệp** (Mỹ #1 với quy mô vượt trội).
+            r"""
+## 7. Phát thải toàn cầu và trách nhiệm lịch sử
+
+### 7.1. Quy mô và bình quân đầu người
+
+Đọc thay đổi theo đúng đơn vị. Tổng lượng so bằng phần trăm, lượng trên người so bằng tấn/người, tỷ trọng điện so bằng điểm phần trăm. Cột thời gian cho biết từng hàng đang so với năm nào.
 """
         ),
         code(
-            """
+            r"""
+world = world_df.set_index('year')
+y, e = LATEST_CO2_YEAR, LATEST_ELEC_YEAR
+kpis = []
+for area, series in [('Toàn cầu', world), ('Việt Nam', vn)]:
+    now, then = series.loc[y], series.loc[y-10]
+    kpis.extend([
+        [area, 'Tổng CO₂', f'{y-10}–{y}', vi(now.co2, 1)+' Mt',
+         vi(100*(now.co2 / then.co2 - 1), 1)+'%'],
+        [area, 'CO₂/người', f'{y-10}–{y}', vi(now.co2_per_capita)+' tấn',
+         vi(now.co2_per_capita - then.co2_per_capita)+' tấn']
+    ])
+electric = vn.renewables_share_elec
+kpis.append(['Việt Nam','Điện tái tạo',f'2010–{e}',vi(electric[e])+'%',
+             vi(electric[e] - electric[2010])+' điểm phần trăm'])
+display(pd.DataFrame(kpis, columns=['Phạm vi','Chỉ tiêu','Giai đoạn','Cuối kỳ','Thay đổi']).set_index(['Phạm vi','Chỉ tiêu']))
+"""
+        ),
+        md(
+            r"""
+Từ 2015 đến 2025, tổng CO₂ thế giới tăng khoảng 9,9% trong khi bình quân đầu người gần như đứng yên. Cùng kỳ, tổng CO₂ Việt Nam tăng khoảng 72,5%. Một nền kinh tế tăng nhanh từ mức xuất phát thấp vẫn có thể có CO₂/người dưới trung bình toàn cầu.
+
+### 7.2. Q1 · Ai đứng đầu theo từng thước đo?
+"""
+        ),
+        code(
+            r"""
 build_annual_vs_cumulative_comparison(clean_countries, year=LATEST_CO2_YEAR, top_n=10).show()
+current = df.loc[df.year.eq(y)].set_index('country')
+annual = current.co2.nlargest(2)
+history = current.cumulative_co2.nlargest(2)
+note(f"**Trong năm {y}**, {annual.index[0]} cao hơn {annual.index[1]} "
+     f"{vi(annual.iloc[0]-annual.iloc[1],1)} Mt. **Tích lũy đến {y}**, "
+     f"{history.index[0]} đứng đầu với {vi(history.iloc[0]/1000)} Gt. "
+     "Tổng lịch sử lấy từ chuỗi OWID đã tích lũy trước khi lọc mẫu năm 1990.")
+"""
+        ),
+        code(
+            r"""
 build_emitters_bump_chart(clean_countries, start_year=1990, end_year=LATEST_CO2_YEAR, top_n=8).show()
+us_cn = df[df.iso_code.isin(['USA','CHN'])].pivot(index='year',columns='iso_code',values='co2')
+first = us_cn.index[us_cn.CHN.gt(us_cn.USA)].min()
+note(f"Trong cửa sổ từ 1990, **{first}** là năm đầu Trung Quốc vượt Mỹ về tổng CO₂. "
+     "Biểu đồ lấy mốc cách nhau năm năm nên năm vượt được xác định từ chuỗi đầy đủ. "
+     "Đổi vị trí không cho biết độ lớn chênh lệch.")
 """
         ),
         md(
-            """
-### 4.3 Bản đồ Không gian Toàn cầu (Spatial Choropleth) & Kiểm chứng giả thuyết "Xuất khẩu ô nhiễm"
-- Hai bản đồ Choropleth cho thấy sự đối lập địa lý rõ nét giữa phát thải bình quân đầu người (tập trung ở Bắc Mỹ, Trung Đông, Úc) và tỷ trọng điện tái tạo (nổi bật ở Bắc Âu, Nam Mỹ, New Zealand).
-- Biểu đồ 2×2 **Sản xuất (Territorial) vs Tiêu dùng (Consumption-based)** kiểm chứng trực tiếp luận điểm *Hannah Ritchie (OWID)*: Mỹ và Anh có phát thải tiêu dùng cao hơn sản xuất trong nước (nhập siêu hàng hóa thâm dụng carbon), nhưng **cả hai đường đều đã đạt đỉnh và giảm rõ rệt** — chứng tỏ việc giảm phát thải ở các nước phát triển là có thật, không chỉ là ảo giác chuyển nhà máy sang Trung Quốc hay Việt Nam.
-"""
-        ),
-        code(
-            """
-build_global_choropleth(clean_countries, year=LATEST_CO2_YEAR, metric="co2_per_capita", focus_country=FOCUS_COUNTRY).show()
-build_global_choropleth(clean_countries, year=LATEST_ELEC_YEAR, metric="renewables_share_elec", focus_country=FOCUS_COUNTRY).show()
-build_production_vs_consumption_co2(clean_countries).show()
-"""
-        ),
-        md(
-            """
-### 4.4 Chuyển dịch Điện tái tạo, Cơ cấu Nhiên liệu & Case Study Việt Nam trong ASEAN
-Áp dụng **Slopegraph (2010 → 2024)**, **Stacked Area cơ cấu nhiên liệu/điện năng** và **Trellis / Small Multiples (Common Scale)** cho 6 nền kinh tế ASEAN (`Vietnam, Thailand, Indonesia, Malaysia, Philippines, Singapore`):
-"""
-        ),
-        code(
-            """
-build_renewables_slopegraph(clean_countries, start_year=2010, end_year=LATEST_ELEC_YEAR, top_n=10, focus_country=FOCUS_COUNTRY).show()
-build_fuel_and_electricity_mix(clean_countries, world_df, focus_country=FOCUS_COUNTRY, start_year=2000).show()
-build_asean_small_multiples(clean_countries, metric="co2_per_capita", start_year=2000).show()
-build_asean_small_multiples(clean_countries, metric="renewables_share_elec", start_year=2000).show()
-"""
-        ),
-        # =====================================================================
-        # PART 5: USER STORY 2 — KAYA IDENTITY, DECOUPLING & MULTIVARIATE ANALYSIS
-        # =====================================================================
-        md(
-            """
----
-## Phần 6. Phân tích Đa biến: Phương trình Kaya Identity, Quỹ đạo Decoupling & Tọa độ Song song *(User Story 2)*
+            r"""
+### 7.3. Vị trí địa lý và giới hạn của thang màu
 
-### 5.1 Phân rã Kaya Identity (Chuẩn hóa gốc 1995 = 100)
-Phương trình **Kaya Identity** phân tách tổng phát thải thành 4 đòn bẩy kinh tế – kỹ thuật:
-$$\\text{CO}_2 = \\text{Population} \\times \\left(\\frac{\\text{GDP}}{\\text{Population}}\\right) \\times \\left(\\frac{\\text{Energy}}{\\text{GDP}}\\right) \\times \\left(\\frac{\\text{CO}_2}{\\text{Energy}}\\right)$$
-Đưa cả 4 nhân tố về **cùng mốc 100 tại năm 1995** (theo nguyên tắc căn chuẩn chỉ số của *Antony Unwin, Handbook II.2*) giúp thấy ngay: Đức và Mỹ giảm được CO₂ bất chấp GDP tăng mạnh nhờ kéo giảm đồng thời **Cường độ năng lượng (`Energy/GDP`)** và **Cường độ carbon (`CO₂/Energy`)**; trong khi ở Việt Nam và Trung Quốc, tốc độ tăng trưởng GDP/người vượt xa tốc độ giảm cường độ carbon.
+Mỗi vùng thể hiện một tỷ lệ hoặc giá trị trên đầu người. Diện tích quốc gia chỉ giúp định vị. Thang màu bão hòa ở phân vị 95 để giữ độ phân giải cho phần lớn quan sát. Dùng tooltip nếu cần phân biệt các nước trong đuôi trên.
 """
         ),
         code(
-            """
+            r"""
+build_global_choropleth(clean_countries, year=LATEST_CO2_YEAR, metric="co2_per_capita", focus_country=FOCUS_COUNTRY).show()
+note(f"**{current.co2_per_capita.idxmax()}** có CO₂/người cao nhất mẫu năm {y} "
+     f"({vi(current.co2_per_capita.max())} tấn/người). Nước này khác nước đứng đầu tổng lượng. "
+     "Vùng thiếu dữ liệu không được tính là phát thải bằng 0.")
+"""
+        ),
+        code(
+            r"""
+build_global_choropleth(clean_countries, year=LATEST_ELEC_YEAR, metric="renewables_share_elec", focus_country=FOCUS_COUNTRY).show()
+elec = df.loc[df.year.eq(e),'renewables_share_elec'].dropna()
+note(f"Trong {len(elec)} mã có số liệu điện năm {e}, trung vị là **{vi(elec.median())}%**. "
+     f"Việt Nam đạt {vi(electric[e])}%. Tỷ lệ cao không cho biết sản lượng điện tuyệt đối lớn hay nhỏ.")
+"""
+        ),
+        md(
+            r"""
+### 7.4. Sản xuất và tiêu dùng
+
+Phát thải theo lãnh thổ ghi nhận nơi phát sinh CO₂. Hạch toán theo tiêu dùng cộng carbon hàm chứa trong nhập khẩu và trừ phần trong xuất khẩu. Đọc hai đường trong cùng một ô để xem kết luận có phụ thuộc ranh giới hạch toán hay không.
+"""
+        ),
+        code(
+            r"""
+build_production_vs_consumption_co2(clean_countries).show()
+delta = changes(df, start=1990, end=LATEST_GDP_YEAR)
+us = delta.loc['United States']
+note(f"**Mỹ, 1990–{LATEST_GDP_YEAR}.** CO₂ lãnh thổ thay đổi {vi(us.co2)}%, "
+     f"còn CO₂ tiêu dùng thay đổi +{vi(us.consumption_co2)}%. "
+     "Phần 9 kiểm tra thêm điều kiện GDP tăng trước khi kết luận về tách rời.")
+"""
+        ),
+        md(
+            r"""
+## 8. Q2 · Việt Nam trong nhóm sáu nền kinh tế ASEAN
+
+### 8.1. Tách mức đạt được khỏi tốc độ thay đổi
+
+Đồ thị dốc cho thấy hai mốc 2010 và 2024 ở các nền kinh tế có dân số cuối kỳ ít nhất 10 triệu người, kèm nước trọng tâm nếu đủ điều kiện. Điểm cuối cho biết tỷ trọng, còn chênh lệch hai đầu cho biết mức tăng. So sánh khu vực bên dưới dùng danh sách riêng, bao gồm Singapore.
+"""
+        ),
+        code(
+            r"""
+build_renewables_slopegraph(clean_countries, start_year=2010, end_year=LATEST_ELEC_YEAR, top_n=10, focus_country=FOCUS_COUNTRY).show()
+shares = df.pivot(index='country', columns='year', values='renewables_share_elec')[[2010,e]]
+major = shares.loc[shares.index.isin(df.loc[df.year.eq(e) & df.population.ge(10_000_000),'country'])]
+increase = major[e].sub(major[2010]).dropna()
+note(f"{increase.idxmax()} tăng mạnh nhất trong nhóm đủ điều kiện, "
+     f"**{vi(increase.max())} điểm phần trăm**. Đồ thị hai mốc chưa cho biết đường đi giữa hai năm.")
+"""
+        ),
+        code(
+            r"""
+build_asean_small_multiples(clean_countries, metric="renewables_share_elec", start_year=2000).show()
+region = shares.loc[ASEAN_COUNTRIES].copy()
+region['Thay đổi (điểm phần trăm)'] = region[e] - region[2010]
+region = region.sort_values(e, ascending=False)
+display(region.rename(index=countries_vi).rename_axis('Quốc gia').round(3))
+leader = region.iloc[:,2].idxmax()
+note(f"**{region.index[0]} đứng đầu về tỷ trọng năm {e}** ({vi(region.iloc[0,1])}%). "
+     f"**{leader} tăng nhiều nhất** ({vi(region.loc[leader].iloc[2])} điểm phần trăm). "
+     f"Việt Nam tăng {vi(region.loc['Vietnam'].iloc[2])} điểm. "
+     "Sáu nước được chọn để so sánh, không đại diện cho toàn ASEAN.")
+"""
+        ),
+        md(
+            r"""
+### 8.2. Điện tái tạo tăng có kéo tổng CO₂ xuống?
+
+Dùng cùng khoảng 2010–2024 để tách thay đổi về tỷ trọng điện khỏi biến động tổng phát thải. Các ô có chung trục tung để nhìn đúng chênh lệch về quy mô trên người.
+"""
+        ),
+        code(
+            r"""
+build_asean_small_multiples(clean_countries, metric="co2_per_capita", start_year=2000).show()
+note(f"CO₂/người Việt Nam tăng từ **{vi(vn.at[2010,'co2_per_capita'])}** lên "
+     f"**{vi(vn.at[e,'co2_per_capita'])} tấn**. Như vậy, mức tăng tổng CO₂ đi cùng mức tăng trên người.")
+"""
+        ),
+        code(
+            r"""
+build_fuel_and_electricity_mix(clean_countries, world_df, focus_country=FOCUS_COUNTRY, start_year=2000).show()
+indicators = {'co2':'CO₂ lãnh thổ (Mt)', 'renewables_share_elec':'Điện tái tạo (%)',
+              'fossil_share_elec':'Điện hóa thạch (%)','carbon_intensity_elec':'Cường độ điện (g CO₂/kWh)'}
+display(vn.loc[[2010,2019,e], list(indicators)].rename(columns=indicators).rename_axis('Năm').round(2))
+note(f"Trong 2019–{e}, cường độ carbon điện giảm từ {vi(vn.at[2019,'carbon_intensity_elec'])} "
+     f"xuống {vi(vn.at[e,'carbon_intensity_elec'])} g CO₂/kWh, nhưng tổng CO₂ tăng "
+     f"{vi(vn.at[e,'co2']-vn.at[2019,'co2'])} Mt. "
+     "Cần theo dõi thêm nhu cầu điện và nhiên liệu ngoài ngành điện trước khi quy nguyên nhân.")
+"""
+        ),
+        md(
+            r"""
+## 9. Q3 · Động lực tăng trưởng và phát thải
+
+### 9.1. Kiểm tra phương trình Kaya
+
+**CO₂ = dân số × GDP/người × năng lượng/GDP × CO₂/năng lượng.** Ba phép triệt tiêu đơn vị cho kết quả gram CO₂. Chia cho 10¹² để đổi sang Mt. Đồ thị đặt các chuỗi cùng mốc 1995 = 100, nên 120 nghĩa là cao hơn năm gốc 20%. Bốn nước được minh họa, còn kiểm tra số học dùng cả sáu nước chuẩn so sánh.
+"""
+        ),
+        code(
+            r"""
 build_kaya_identity_small_multiples(
     clean_countries,
     countries=["Germany", "United States", "China", "Vietnam"],
     base_year=1995,
     end_year=LATEST_GDP_YEAR,
 ).show()
-"""
-        ),
-        md(
-            """
-### 5.2 Quỹ đạo Tách rời Tăng trưởng (Connected Scatterplot 1990–2022) & Bubble LOESS Toàn cầu
-"""
-        ),
-        code(
-            """
-build_decoupling_trajectory(clean_countries, start_year=1990, end_year=LATEST_GDP_YEAR).show()
-build_decoupling_bubble_loess(clean_countries, year=LATEST_GDP_YEAR, focus_country=FOCUS_COUNTRY).show()
-"""
-        ),
-        md(
-            """
-### 5.3 Đồ thị Tọa độ Song song 6 chiều (Parallel Coordinates) & Ma trận Tương quan (Seriation)
-Áp dụng *Handbook of Data Visualization* (Chương II.6 *Martin Theus*, III.14 *Alfred Inselberg*, III.15 *Han-Ming Wu & Chun-Houh Chen*):
-- **Parallel Coordinates 6 chiều** cho phép tương tác kéo lọc trực tiếp trên từng trục (*Interactive Brushing*) để khảo sát hồ sơ đa biến của từng nhóm thu nhập.
-- **Ma trận tương quan Spearman** được sắp xếp theo phân cụm phân cấp (*Hierarchical Clustering Seriation*) giúp hiện rõ 2 khối tương quan đối nghịch.
-"""
-        ),
-        code(
-            """
-build_parallel_coordinates_multivariate(clean_countries, year=LATEST_GDP_YEAR).show()
-build_correlation_matrix_seriated(clean_countries, year=LATEST_GDP_YEAR).show()
-"""
-        ),
-        # =====================================================================
-        # PART 6: STATISTICAL RIGOR — BINWIDTH, HYPOTHESIS TESTS, BOOTSTRAP 95% CI & FORECASTING (2.2)
-        # =====================================================================
-        md(
-            """
----
-## Phần 7. Trực quan hóa Thống kê, Kiểm định Giả thuyết & So sánh Mô hình Dự báo *(Mục 2.2 Cuối kỳ)*
 
-### 6.1 Thí nghiệm Độ nhạy `binwidth` của Histogram + KDE & Phân phối Violin/Boxplot
-Theo *Antony Unwin (Handbook II.2)*, việc chọn độ rộng cột (`binwidth`) mặc định của phần mềm có thể che giấu hoàn toàn cấu trúc phân phối lệch phải và đỉnh tập trung gần `0` của các quốc gia đang phát triển.
-"""
-        ),
-        code(
-            """
-build_histogram_binwidth_sensitivity(clean_countries, year=LATEST_CO2_YEAR, metric="co2_per_capita").show()
-build_distribution_violin_box(clean_countries, year=LATEST_CO2_YEAR, metric="co2_per_capita").show()
+check = kaya_check(df)
+display(check.groupby('country').error_pct.agg(['count','min','max']).rename(
+    columns={'count':'Số năm','min':'Sai lệch nhỏ nhất (%)','max':'Sai lệch lớn nhất (%)'}).round(4))
+intensity = df.pivot(index='country',columns='year',values='energy_per_gdp')
+note(f"**{len(check)} quan sát**, sai lệch tuyệt đối tương đối lớn nhất {vi(check.error_pct.abs().max(),4)}%. "
+     f"Năm 2022, năng lượng/GDP của Đức bằng {vi(100*intensity.at['Germany',2022]/intensity.at['Germany',1995],1)}% "
+     f"mức năm 1995, còn Việt Nam bằng {vi(100*intensity.at['Vietnam',2022]/intensity.at['Vietnam',1995],1)}%. "
+     "Đồng nhất thức phân tách biến động về mặt kế toán, chưa xác định tác động nhân quả.")
 """
         ),
         md(
-            """
-### 6.2 Khoảng tin cậy 95% CI (Parametric t-CI & Non-parametric Bootstrap 2.000 lần) + Kiểm định Kruskal-Wallis & Mann-Whitney U
-Vì phân phối CO₂/người lệch phải rất mạnh (Mean > Median rõ rệt ở nhóm thu nhập cao), ta kết hợp cả **Bootstrap 95% CI cho Trung vị** và **kiểm định phi tham số Kruskal-Wallis + Mann-Whitney U (hiệu chỉnh Bonferroni)** để chứng minh sự khác biệt giữa 4 nhóm thu nhập có ý nghĩa thống kê chặt chẽ ($p < 0.001$).
+            r"""
+### 9.2. Đường bình quân và phép thử tổng lượng
+
+Trên đồ thị, dịch sang phải cho biết GDP/người tăng, đi xuống cho biết CO₂/người giảm. Để kết luận tách rời tuyệt đối cho cả nền kinh tế, kiểm tra đồng thời **tổng GDP thực tăng và tổng CO₂ giảm** trên cùng giai đoạn. Bảng dưới dùng phần trăm thay đổi từ 1990 đến 2022.
 """
         ),
         code(
-            """
+            r"""
+build_decoupling_trajectory(clean_countries, start_year=1990, end_year=LATEST_GDP_YEAR).show()
+outcomes = delta.rename(columns={'gdp':'GDP (%)','co2':'Lãnh thổ (%)','consumption_co2':'Tiêu dùng (%)',
+                                'decoupling_co2':'Đạt theo lãnh thổ','decoupling_consumption_co2':'Đạt theo tiêu dùng'})
+for col in outcomes.columns[3:]:
+    outcomes[col] = outcomes[col].map({True:'Có',False:'Không'}).fillna('Thiếu dữ liệu')
+display(outcomes.rename(index=countries_vi).rename_axis('Quốc gia'))
+both = delta.index[delta.decoupling_co2 & delta.decoupling_consumption_co2]
+note(f"**{', '.join(both)}** đạt cả hai điều kiện hạch toán. "
+     f"Mỹ tăng GDP {vi(us.gdp)}% nhưng chỉ đạt theo lãnh thổ. "
+     "So sánh đầu và cuối kỳ không hàm ý mọi năm đều giảm.")
+"""
+        ),
+        md(
+            r"""
+### 9.3. Tương quan giữa các nước và thay đổi trong một nước
+
+LOESS ước lượng xu hướng cục bộ trên thang log. Dùng nó để đọc hình dạng quan hệ trong miền có dữ liệu. Hệ số Spearman đo mức đồng biến của thứ hạng và không yêu cầu đường xu hướng là đường thẳng.
+"""
+        ),
+        code(
+            r"""
+build_decoupling_bubble_loess(clean_countries, year=LATEST_GDP_YEAR, focus_country=FOCUS_COUNTRY).show()
+cross = df.loc[df.year.eq(LATEST_GDP_YEAR)]
+pairs = cross[['gdp_per_capita','co2_per_capita']].dropna()
+rho = pairs.corr(method='spearman').iloc[0,1]
+note(f"**ρ = {vi(rho,3)} trên {len(pairs)} cặp**. Nước có GDP/người cao thường có CO₂/người cao hơn. "
+     "Đây là so sánh giữa các nước năm 2022. Đức và Anh vẫn có thể tăng GDP và giảm CO₂ theo thời gian.")
+"""
+        ),
+        md(
+            r"""
+### 9.4. Từ hồ sơ sáu chiều đến từng cặp chỉ tiêu
+
+Kéo chọn một dải GDP/người trên trục song song, rồi xem các đường có hội tụ ở trục CO₂/người hay không. Mỗi trục có đơn vị riêng. Độ dốc giữa hai trục không phải tốc độ thay đổi theo thời gian.
+"""
+        ),
+        code(
+            r"""
+build_parallel_coordinates_multivariate(clean_countries, year=LATEST_GDP_YEAR).show()
+"""
+        ),
+        md(
+            r"""
+Đồ thị song song chỉ giữ hồ sơ đầy đủ. Ma trận tiếp theo dùng các cặp quan sát hợp lệ và gom những biến có liên hệ mạnh theo trị tuyệt đối của hệ số. Đọc dấu và độ lớn trong từng ô. Hai ô gần nhau có thể tương quan trái chiều.
+"""
+        ),
+        code(
+            r"""
+build_correlation_matrix_seriated(clean_countries, year=LATEST_GDP_YEAR).show()
+valid = clean_countries.query('year == @LATEST_GDP_YEAR')[CORRELATION_COLUMNS].notna().astype(int)
+counts = valid.T @ valid
+labels = ['GDP/người','CO₂/người','NL/người','CO₂/NL','Điện tái tạo','Điện hóa thạch','Cường độ điện','CO₂ tiêu dùng']
+names = dict(zip(['gdp_per_capita','co2_per_capita','energy_per_capita','co2_per_unit_energy',
+                  'renewables_share_elec','fossil_share_elec','carbon_intensity_elec','consumption_co2_per_capita'],labels))
+note("**Số cặp hợp lệ** · Các số trên đường chéo là số quan sát của từng biến.")
+display(counts.rename(index=names, columns=names))
+power = cross[['renewables_share_elec','carbon_intensity_elec']].dropna()
+note(f"Giữa tỷ trọng điện tái tạo và cường độ carbon điện, **ρ = {vi(power.corr(method='spearman').iloc[0,1],3)}** "
+     f"trên {len(power)} cặp. Các nguồn điện khác và cơ cấu nhiên liệu cũng có thể ảnh hưởng cường độ.")
+"""
+        ),
+        md(
+            r"""
+## 10. Q4 · Khác biệt phát thải giữa các nhóm thu nhập
+
+### 10.1. Phân phối thay đổi thế nào khi đổi độ rộng cột?
+
+Ba histogram giữ cùng miền 0–25 tấn/người và thay độ rộng cột. Miền này giúp quan sát vùng tập trung đông quốc gia. Các giá trị ngoài miền chỉ bị loại khỏi thí nghiệm độ rộng cột.
+"""
+        ),
+        code(
+            r"""
+build_histogram_binwidth_sensitivity(clean_countries, year=LATEST_CO2_YEAR, metric="co2_per_capita").show()
+note(f"Trong {len(pc)} quan sát, **{int((pc>25).sum())} mã vượt 25 tấn/người**. "
+     "Khoảng 0,5 tấn làm rõ đỉnh gần 0 nhưng dễ tạo nhiều đỉnh nhỏ. "
+     "Khoảng 5 tấn gom hầu hết phần thấp thành một cột. Đuôi phải vẫn hiện diện ở cả ba cách chia.")
+"""
+        ),
+        code(
+            r"""
+build_distribution_violin_box(clean_countries, year=LATEST_CO2_YEAR, metric="co2_per_capita").show()
+latest_slice = current.loc[current.income_group.isin(INCOME_GROUP_ORDER)].dropna(subset=['co2_per_capita'])
+grouped = latest_slice.groupby('income_group').co2_per_capita
+medians = grouped.median().reindex(INCOME_GROUP_ORDER)
+note(f"**{len(latest_slice)} mã đủ điều kiện**. Trung vị nhóm cao là {vi(medians.iloc[0],3)} tấn/người, "
+     f"nhóm thấp là {vi(medians.iloc[-1],3)}. "
+     "Độ rộng violin mô tả mật độ, không biểu thị số nước. Xem cỡ mẫu bên dưới.")
+"""
+        ),
+        md(
+            r"""
+### 10.2. Bất định của trung bình và trung vị
+
+Biểu đồ dùng khoảng tin cậy theo phân phối t cho trung bình. Để kiểm tra độ ổn định khi số liệu lệch phải, lấy mẫu có hoàn lại trong mỗi nhóm 2.000 lần, giữ cỡ nhóm và dùng seed 42. Hai phân vị 2,5% và 97,5% tạo khoảng bootstrap theo phương pháp percentile [4].
+"""
+        ),
+        code(
+            r"""
 fig_ci, _ = build_ci_error_bar_chart(clean_countries, year=LATEST_CO2_YEAR, metric="co2_per_capita")
 fig_ci.show()
 
-latest_slice = clean_countries[
-    (clean_countries["year"] == LATEST_CO2_YEAR) & clean_countries["income_group"].isin(INCOME_GROUP_ORDER)
-]
-boot_df = bootstrap_group_ci(latest_slice, group_col="income_group", value_col="co2_per_capita", n_boot=2000)
-boot_df["order"] = boot_df["income_group"].map({g: i for i, g in enumerate(INCOME_GROUP_ORDER)})
-boot_df = boot_df.sort_values("order").drop(columns=["order"])
-boot_df.columns = ["Nhóm thu nhập", "n", "Mean", "Boot Mean CI Thấp", "Boot Mean CI Cao", "Median", "Boot Median CI Thấp", "Boot Median CI Cao"]
-display(boot_df.round(2))
 
+boot = bootstrap_group_ci(latest_slice, group_col='income_group', value_col='co2_per_capita',
+                          n_boot=2000, seed=42).set_index('income_group').loc[INCOME_GROUP_ORDER]
+summary = pd.DataFrame({'n':boot.n, 'Trung bình':boot['mean'].map(vi), 'Trung vị':boot['median'].map(vi)})
+for key, label in [('mean','trung bình'),('median','trung vị')]:
+    summary[f'CI 95% {label}'] = [f'[{vi(a)} – {vi(b)}]' for a,b in
+                                    zip(boot[key+'_ci_low'], boot[key+'_ci_high'])]
+display(summary.rename_axis('Nhóm thu nhập'))
+note(f"Ở nhóm cao, trung bình vượt trung vị **{vi(boot.iloc[0]['mean'] - boot.iloc[0]['median'])} tấn/người**. "
+     "Khoảng tin cậy phản ánh độ ổn định của ước lượng, không phải khoảng chứa 95% quốc gia.")
+"""
+        ),
+        md(
+            r"""
+### 10.3. Kiểm định tổng thể và so sánh từng cặp
+
+- **H₀** · Bốn nhóm có cùng phân phối CO₂/người. **H₁** · Ít nhất một nhóm có phân phối khác.
+- Dùng Kruskal–Wallis với α = 0,05 vì dữ liệu lệch và có ngoại lai. Chỉ diễn giải như kiểm định vị trí nếu hình dạng phân phối tương tự [3].
+- Khi bác bỏ H₀, so sánh sáu cặp bằng Mann–Whitney U hai phía. Bonferroni nhân p từng cặp với sáu và chặn tại 1. Hệ số rank-biserial dương nghĩa là giá trị của A có xu hướng lớn hơn B.
+- Báo cáo ε² theo quy ước H/(n−1) để biểu diễn độ lớn khác biệt hạng. Đây không phải tỷ lệ CO₂ do thu nhập gây ra.
+"""
+        ),
+        code(
+            r"""
 kw_res, posthoc_df = run_income_group_hypothesis_tests(
     latest_slice,
     group_col="income_group",
     value_col="co2_per_capita",
     group_order=INCOME_GROUP_ORDER,
 )
-print(f"Kiểm định Kruskal-Wallis tổng thể: H = {kw_res['kruskal_h']:.2f}, p-value = {kw_res['kruskal_p']:.2e}")
-display(posthoc_df)
+
+p_value = kw_res['kruskal_p']
+decision = 'Bác bỏ H₀' if p_value < .05 else 'Chưa đủ bằng chứng bác bỏ H₀'
+note(f"**{decision}** · H(3) = {vi(kw_res['kruskal_h'])}, p = {p_value:.2e}, "
+     f"ε² = {vi(kw_res['epsilon_squared'],3)}.")
+if p_value < .05:
+    display(posthoc_df)
+    significant = posthoc_df['p-value (Bonferroni)'].astype(float).lt(.05).sum()
+    note(f"**{significant}/{len(posthoc_df)} cặp** còn khác biệt ở mức 5% sau hiệu chỉnh. "
+         "Kết quả cho thấy phân hóa rõ về thứ hạng. Các nước có liên kết thương mại và mẫu "
+         "không được chọn ngẫu nhiên, nên thận trọng khi suy rộng.")
 """
         ),
         md(
-            """
-### 6.3 Chuỗi thời gian theo Nhóm thu nhập & So sánh 2 Mô hình Dự báo 2026–2035 (Backtesting + Phần dư + 95% PI)
-Không dừng lại ở một đường hồi quy tuyến tính đơn giản, ta đánh giá **Backtesting 6 năm gần nhất (MAE, RMSE, MAPE)** và **chẩn đoán phần dư (Residuals)** giữa **OLS Tuyến tính** và **Xu hướng Bậc 2 (Quadratic)** để lượng hóa mức độ bất định của quỹ đạo phát thải đến năm 2035.
+            r"""
+## 11. Q5 · Kiểm tra dự báo đến 2035
+
+### 11.1. Thiết kế kiểm tra theo thời gian
+
+Bắt đầu từ năm 2000 với tối thiểu 10 năm huấn luyện. Mỗi lượt mở rộng tập huấn luyện thêm một năm, dự báo trước 1, 3 và 6 năm khi còn quan sát kiểm tra [5]. Không trộn ngẫu nhiên dữ liệu quá khứ và tương lai.
+
+| Mô hình | Giả định | Rủi ro khi ngoại suy |
+|---|---|---|
+| Giữ nguyên | Giá trị cuối là mốc dự báo | Bỏ qua xu hướng dài hạn |
+| OLS tuyến tính | Tổng lượng thay đổi đều theo năm | Khó mô tả giai đoạn chững lại |
+| OLS bậc hai | Tốc độ thay đổi có thể tăng hoặc giảm | Độ cong có thể chi phối dự báo xa |
+
+MAE đo sai số tuyệt đối trung bình, RMSE phạt mạnh sai số lớn và MAPE biểu diễn sai số tương đối. Lấy trung bình MAE của ba kỳ hạn với trọng số bằng nhau. Nếu sai số nằm trong 1% của mức thấp nhất, ưu tiên mô hình đơn giản hơn.
 """
         ),
         code(
-            """
+            r"""
+fig_fc_comp, comp_table = build_forecast_comparison_and_residuals(
+    world_df,
+    fit_start_year=2000,
+    horizon_years=10,
+)
+fig_fc_comp.show()
+
+result = compare_forecast_models(world_df, fit_start_year=2000)
+best = result[result['selected']]
+table = comp_table.copy()
+table['Chọn'] = table['Chọn'].map({True:'Có',False:'—'})
+display(table.set_index('Mô hình').round(3))
+validation = result['validation']
+scores = validation.groupby('Mô hình')['MAE (Mt)'].mean()
+gain = 100 * (1 - scores[best['label']] / scores[result['naive']['label']])
+note(f"**{best['label']}** có MAE {vi(scores[best['label']],0)} Mt, "
+     f"cải thiện {vi(gain,1)}% so với giữ nguyên. "
+     "ACF(1) của phần dư bậc hai khoảng 0,378. Tự tương quan còn lại khiến khoảng dự báo OLS có thể quá hẹp.")
+"""
+        ),
+        code(
+            r"""
+display(validation.pivot(index=['Kỳ hạn','Số lượt'], columns='Mô hình', values='MAE (Mt)').round(1))
+by_horizon = validation.loc[validation.groupby('Kỳ hạn')['MAE (Mt)'].idxmin()]
+note("**MAE thấp nhất theo kỳ hạn** · " + " · ".join(
+    f"{h} năm → {model} ({vi(mae,0)} Mt)" for h, model, mae in
+    by_horizon[['Kỳ hạn','Mô hình','MAE (Mt)']].values))
+"""
+        ),
+        md(
+            r"""
+### 11.2. Dự báo và độ nhạy khi đổi năm bắt đầu
+
+Đường World lấy trực tiếp từ OWID. Chuỗi nhóm cộng các mã được phân loại có cả CO₂ lẫn dân số. Độ phủ khác nhau nên tổng nhóm có thể khác World. Phần nét đứt và dải màu thể hiện dự báo toàn cầu từ 2026. PI dành cho quan sát tương lai, khác CI của trung bình ở phần 10.
+"""
+        ),
+        code(
+            r"""
 fig_ts_inc, _ = build_emissions_timeseries_with_forecast(
     income_agg,
     world_df,
@@ -486,65 +890,95 @@ fig_ts_inc, _ = build_emissions_timeseries_with_forecast(
 )
 fig_ts_inc.show()
 
-fig_fc_comp, comp_table = build_forecast_comparison_and_residuals(
-    world_df,
-    fit_start_year=2000,
-    horizon_years=10,
-)
-fig_fc_comp.show()
-display(comp_table)
-"""
-        ),
-        # =====================================================================
-        # PART 7: MISSING DATA EDA, KS-TEST SENSITIVITY & EVALUATION (FINAL 2.3)
-        # =====================================================================
-        md(
-            """
----
-## Phần 8. EDA Dữ liệu bị thiếu (Missing Data), Kiểm định Độ nhạy & Đánh giá 02 User Stories *(Mục 2.3 Cuối kỳ)*
 
-### 7.1 Trực quan hóa dữ liệu bị thiếu (Matrix Visualization + Cơ chế MAR)
+projection = best['forecast_df'].set_index('year')
+display((projection.loc[[2026,2030,2035]] / 1000).rename(columns={
+    'forecast':'Dự báo (Gt)', 'pi_low':'PI 95% dưới (Gt)', 'pi_high':'PI 95% trên (Gt)'
+}).rename_axis('Năm').round(2))
+last = projection.loc[2035] / 1000
+note(f"**Năm 2035** · {vi(last.forecast)} Gt, khoảng dự báo 95% từ {vi(last.pi_low)} đến "
+     f"{vi(last.pi_high)} Gt. Mức năm 2025 ({vi(world.at[y,'co2']/1000)} Gt) "
+     "nằm trong khoảng này. Chưa đủ cơ sở khẳng định tổng lượng sẽ giảm.")
 """
         ),
         code(
-            """
-missing_matrix = compute_missingness_matrix(
-    raw_countries,
-    columns=MISSING_EDA_COLUMNS,
-    row_group_col="decade",
-)
-build_missingness_heatmap(missing_matrix).show()
-build_missingness_by_income_bar(raw_countries, columns=MISSING_EDA_COLUMNS, start_year=1990).show()
+            r"""
+trials = []
+for start in (1995, 2000, 2005):
+    trial = compare_forecast_models(world_df, fit_start_year=start)
+    chosen = trial[trial['selected']]
+    target = chosen['forecast_df'].set_index('year').loc[2035]
+    trials.append([start, chosen['label'], target.forecast/1000, target.pi_low/1000, target.pi_high/1000])
+sensitivity = pd.DataFrame(trials, columns=['Năm bắt đầu','Mô hình','2035 (Gt)','PI dưới (Gt)','PI trên (Gt)'])
+display(sensitivity.set_index('Năm bắt đầu').round(2))
+span = sensitivity['2035 (Gt)'].max() - sensitivity['2035 (Gt)'].min()
+note(f"**Độ chênh giữa các dự báo trung tâm là {vi(span)} Gt.** "
+     "Đổi năm bắt đầu sang 1995 hoặc 2005 làm mô hình giữ nguyên được chọn. "
+     "Số lượt và giai đoạn kiểm tra cũng thay đổi, nên đây là kiểm tra độ nhạy của toàn quy trình.")
 """
         ),
         md(
-            """
-### 7.2 Kiểm định Độ nhạy Xử lý Dữ liệu Thiếu (KS-Test Trước vs Sau nội suy `limit=2`)
-Thay vì điền `0` hay trung bình toàn cầu (làm sai lệch mạnh phân phối MAR), ta chỉ nội suy tuyến tính các khoảng trống ngắn ≤ 2 năm nằm giữa hai mốc quan sát thật trong cùng quốc gia, và dùng kiểm định **Kolmogorov–Smirnov 2 mẫu (KS-test)** xác nhận toàn bộ phân phối đều được bảo toàn nguyên vẹn ($p > 0.05$).
-"""
-        ),
-        code("bundle.imputation_report"),
-        md(
-            """
-### 7.3 Tổng kết Đánh giá Mức độ Đáp ứng 02 User Stories & Khuyến nghị Hành động (Call to Action)
+            r"""
+## 12. Đánh giá mức đáp ứng hai User Stories
 
-| User Story | Mục tiêu ban đầu | Hệ thống biểu đồ & kiểm chứng đã triển khai | Mức độ đáp ứng |
-| :--- | :--- | :--- | :--- |
-| **User Story 1** *(Cấp Quản lý / Hoạch định chính sách)* | Nắm trách nhiệm lịch sử vs hiện tại, bản đồ địa lý, thương mại, chuyển dịch ASEAN & dự báo 2035 | KPI Delta 10 năm, Annual vs Cumulative, Bump Chart 1990–2025, 2 Choropleth Maps, Production vs Consumption 2×2, Slopegraph, Cơ cấu nhiên liệu/điện Việt Nam, ASEAN Small Multiples, Chuỗi thời gian + Dự báo 95% PI | **Đáp ứng 100%** — Tách bạch rõ vai trò nhóm Trung bình cao & cơ hội chuyển dịch điện sạch của Việt Nam |
-| **User Story 2** *(Cấp Chuyên viên Phân tích Dữ liệu)* | Phân rã Kaya Identity, Decoupling, phân phối, kiểm định thống kê 95% CI, so sánh dự báo & EDA dữ liệu thiếu | Kaya Identity 2×2 (Base=100), Connected Trajectory 1990–2022, Bubble+LOESS, Parallel Coordinates 6D, Clustered Correlation Matrix, Binwidth Sensitivity, Violin+Boxplot, Bootstrap 95% CI, Kruskal-Wallis/Mann-Whitney U, Backtest 2 mô hình dự báo, Missingness Heatmap + KS-test | **Đáp ứng 100%** — Cung cấp bằng chứng thống kê chặt chẽ ($p < 0.001$, Backtest MAE/MAPE, KS-test bảo toàn phân phối) |
+| Vai trò | Nhiệm vụ có thể tái hiện | Bằng chứng | Mức đáp ứng |
+|---|---|---|---|
+| US1 | Phân biệt hiện tại với lịch sử | Hai xếp hạng và năm vượt ở 7.2 | Đạt trong mẫu |
+| US1 | Chọn chỉ tiêu theo dõi cho Việt Nam | Bảng sáu nước và cơ cấu điện ở 8.1–8.2 | Đạt cho sáu nước được chọn |
+| US1 | Đọc triển vọng dài hạn | Mốc trung tâm, dải PI và ba năm bắt đầu ở 11.2 | Một phần vì kỳ hạn kiểm tra dài nhất là sáu năm |
+| US2 | Điều tra thiếu dữ liệu | Độ phủ, bản đồ nhiệt và thay đổi sau nội suy ở 3.3–3.4 | Đạt về mô tả, chưa xác định cơ chế thiếu |
+| US2 | Kiểm tra tách rời tăng trưởng | Phép nhân Kaya, bảng tổng lượng và hai cách hạch toán ở 9.1–9.2 | Đạt về đối chiếu số học |
+| US2 | Đánh giá chênh lệch nhóm và sai số | Cỡ mẫu, ε², kiểm định cặp, MAE và ACF ở 10–11 | Đạt trong phạm vi mô hình |
 
-**Khuyến nghị hành động (Call to Action):**
-1. **Với Việt Nam & ASEAN**: Tận dụng đà tăng trưởng điện mặt trời/điện gió giai đoạn 2019–2024 kết hợp nâng cấp lưới truyền tải và lộ trình giảm dần nhiệt điện than để kéo giảm đồng thời 2 đòn bẩy Kaya (`Energy/GDP` và `CO₂/Energy`).
-2. **Với chính sách khí hậu toàn cầu**: Ưu tiên tài chính chuyển dịch công bằng cho nhóm *Trung bình cao & Trung bình thấp* (nơi quyết định quỹ đạo CO₂ 2025–2035) và đầu tư hạ tầng thống kê năng lượng cho nhóm *Thu nhập thấp* nhằm xóa bỏ điểm mù dữ liệu MAR.
+Đây là nghiệm thu theo chức năng. Chưa có thí nghiệm người dùng để đo thời gian tìm câu trả lời hoặc tỷ lệ hiểu đúng.
+
+## 13. Kết luận và khuyến nghị
+
+### Năm câu trả lời từ dữ liệu
+
+1. **Q1 · Trách nhiệm hiện tại và lịch sử.** Trung Quốc dẫn đầu năm 2025 với khoảng 12,42 Gt, trong khi Mỹ dẫn đầu tích lũy với 439,34 Gt. Cần nêu rõ cửa sổ thời gian khi xếp hạng.
+2. **Q2 · Việt Nam.** Tỷ trọng điện tái tạo của Việt Nam cao nhất sáu nước vào năm 2024. Malaysia tăng 14,27 điểm phần trăm trong 2010–2024, nhiều hơn mức 11,08 điểm của Việt Nam. Cùng kỳ, tổng CO₂ Việt Nam vẫn tăng.
+3. **Q3 · Tách rời.** Đức và Anh tăng GDP và giảm cả hai chỉ tiêu CO₂ trong 1990–2022. Mỹ giảm 1,25% theo lãnh thổ nhưng tăng 10,31% theo tiêu dùng.
+4. **Q4 · Nhóm thu nhập.** Trên 204 mã có đủ dữ liệu năm 2025, trung vị nhóm cao khoảng 5,94 tấn/người so với 0,18 ở nhóm thấp. Khác biệt hạng lớn, nhưng phân nhóm không giải thích nguyên nhân.
+5. **Q5 · Dự báo.** Mốc trung tâm năm 2035 đổi từ 36,83 lên khoảng 39,00 Gt khi thay cửa sổ huấn luyện. Nên trình bày kết quả bằng khoảng và kịch bản.
+
+### Khuyến nghị cho Việt Nam
+
+| Việc cần làm | Dữ liệu theo dõi | Tín hiệu cần điều tra |
+|---|---|---|
+| Theo dõi cơ cấu điện mỗi năm | Tỷ trọng điện tái tạo, tỷ trọng hóa thạch, g CO₂/kWh | Tỷ trọng tái tạo tăng nhưng cường độ carbon không giảm |
+| Kiểm tra nhu cầu ngoài ngành điện | Tổng CO₂, CO₂/người và năng lượng/GDP | Cường độ điện giảm nhưng tổng phát thải tăng |
+| Đối chiếu tác động thương mại | CO₂ lãnh thổ và tiêu dùng ở năm chung | Hai chuỗi đổi theo hướng ngược nhau |
+
+**Giới hạn và hướng tiếp theo.** GDP dừng ở 2022, phân nhóm thu nhập cố định và dữ liệu thiếu không đều. Phân tích tiếp theo nên đối chiếu phân loại từng năm, bổ sung nhu cầu điện tuyệt đối và nhiên liệu theo ngành, kiểm tra ngoại suy dài hơn khi đủ quan sát, rồi thử hai luồng với người dùng thật.
+
+## 14. Tài liệu và khả năng tái lập
+
+### Dữ liệu
+
+- Our World in Data. [CO₂ and Greenhouse Gas Emissions](https://github.com/owid/co2-data) và [Energy](https://github.com/owid/energy-data). Bản lưu dự án ngày 14/12/2026. Xem hai codebook trong `data/reference` để tra nhà cung cấp, đơn vị và phạm vi từng biến.
+- World Bank. [Countries API](https://api.worldbank.org/v2/country?format=json&per_page=400). Trường incomeLevel của từng mã, giữ cố định theo bản lưu.
+
+### Phương pháp
+
+1. Knaflic, C. N. (2015). [Storytelling with Data](https://www.storytellingwithdata.com/books). Wiley. Áp dụng ở phần 4–6 về điểm nhấn và lược bỏ chi tiết thừa.
+2. Chen, C., Härdle, W., & Unwin, A. (Eds.). (2008). [Handbook of Data Visualization](https://link.springer.com/book/10.1007/978-3-540-33037-0). Springer. Tham khảo về biểu đồ đa biến và phân phối ở phần 8–10.
+3. SciPy. [Kruskal–Wallis](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kruskal.html) và [Mann–Whitney U](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.mannwhitneyu.html). Kiểm định ở phần 10.3.
+4. SciPy. [Bootstrap confidence intervals](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html). Phương pháp percentile ở phần 10.2 được triển khai bằng NumPy.
+5. Hyndman, R. J., & Athanasopoulos, G. (2021). [Forecasting: Principles and Practice, 3rd ed.](https://otexts.com/fpp3/tscv.html). OTexts. Kiểm tra cuốn chiếu ở phần 11.
+6. W3C. [Contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) và [Non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html). Mốc kiểm tra tương phản ở phần 6.1.
+
+### Tái lập
+
+Dùng Python 3.14.6 và `requirements-lock.txt` theo README. Khởi động kernel ở thư mục dự án hoặc thư mục notebooks, sau đó chạy toàn bộ từ đầu. Bản lưu và mã kiểm tra nằm trong `data/manifest.json`. Các kết luận viết tay gắn với bản lưu này và cần rà lại nếu thay nguồn.
 """
         ),
     ]
-
     nb.cells = cells
-    NOTEBOOK_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with NOTEBOOK_PATH.open("w", encoding="utf-8") as f:
-        nbf.write(nb, f)
-    print(f"[OK] Generated upgraded notebook: {NOTEBOOK_PATH} ({len(cells)} cells)")
+    nbf.validate(nb)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    nbf.write(nb, output)
+    print(f"Generated {len(cells)} cells in {output}")
     return nb
 
 

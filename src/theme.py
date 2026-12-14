@@ -77,21 +77,21 @@ class HSLColor:
 HSL_TOKENS: dict[str, HSLColor] = {
     "ink_primary": HSLColor(222, 47, 15),      # Deep slate for titles & primary text
     "ink_secondary": HSLColor(215, 16, 42),    # Muted slate for subtitles & axis labels
-    "muted_context": HSLColor(214, 15, 76),    # Neutral gray for background context series
+    "muted_context": HSLColor(214, 15, 53),    # Neutral gray for background context series
     "muted_light": HSLColor(214, 20, 88),      # Very light gray for subtle bands / grids
-    "accent_primary": HSLColor(221, 83, 53),   # Vivid cobalt blue (primary focus / Vietnam)
-    "accent_clean": HSLColor(199, 89, 38),     # Deep ocean cyan-blue (renewables / positive)
-    "accent_warning": HSLColor(24, 92, 48),    # Burnt orange (high emissions / risk — colorblind-safe vs blue)
+    "accent_primary": HSLColor(26, 100, 37),   # Deep orange (primary focus / Vietnam)
+    "accent_clean": HSLColor(174, 90, 26),     # Teal (renewables / positive)
+    "accent_warning": HSLColor(8, 65, 36),    # Brick red (high emissions / risk — colorblind-safe vs blue)
     "accent_purple": HSLColor(262, 58, 48),    # Distinct violet for secondary highlight
-    "accent_amber": HSLColor(42, 92, 50),      # Warm amber for solar / secondary contrast
+    "accent_amber": HSLColor(42, 92, 34),      # Warm amber for solar / secondary contrast
 }
 
-# Ordered income groups with monotonically decreasing Lightness (L: 70 -> 56 -> 46 -> 34)
+# Ordered income groups with monotonically decreasing Lightness (L: 54 -> 35 -> 32 -> 24)
 INCOME_GROUP_HSL: dict[str, HSLColor] = {
-    "Thu nhập thấp (Low)": HSLColor(210, 22, 70),
-    "Trung bình thấp (Lower-middle)": HSLColor(36, 85, 56),
-    "Trung bình cao (Upper-middle)": HSLColor(24, 90, 46),
-    "Thu nhập cao (High)": HSLColor(221, 80, 34),
+    "Thu nhập thấp (Low)": HSLColor(210, 22, 54),
+    "Trung bình thấp (Lower-middle)": HSLColor(36, 85, 35),
+    "Trung bình cao (Upper-middle)": HSLColor(24, 90, 32),
+    "Thu nhập cao (High)": HSLColor(221, 80, 24),
 }
 
 INCOME_GROUP_ORDER: list[str] = [
@@ -241,8 +241,8 @@ def apply_swd_layout(
         showlegend=show_legend,
         legend=dict(
             orientation="h",
-            yanchor="bottom",
-            y=1.01,
+            yanchor="top",
+            y=-0.18,
             xanchor="left",
             x=0.0,
             title=None,

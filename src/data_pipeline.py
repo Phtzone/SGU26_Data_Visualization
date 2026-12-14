@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import json
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -104,7 +105,7 @@ COLUMN_LABELS_VI: dict[str, str] = {
     "consumption_co2": "CO₂ theo tiêu dùng (Mt)",
     "consumption_co2_per_capita": "CO₂ tiêu dùng/người (tấn)",
     "co2_per_capita": "CO₂ bình quân đầu người (tấn/người)",
-    "co2_per_unit_energy": "Cường độ carbon năng lượng (kgCO₂/kWh)",
+    "co2_per_unit_energy": "Cường độ carbon năng lượng (gCO₂/kWh)",
     "energy_per_gdp": "Cường độ năng lượng GDP (kWh/$)",
     "gdp": "GDP (USD chuẩn hóa)",
     "gdp_per_capita": "GDP bình quân đầu người (USD)",
@@ -133,7 +134,7 @@ DATA_DICTIONARY: list[dict[str, str]] = [
     {"Biến / Trường": "consumption_co2", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "Triệu tấn CO₂ (Mt)", "Ý nghĩa phân tích": "Phát thải điều chỉnh thương mại (xuất/nhập khẩu)"},
     {"Biến / Trường": "co2_per_capita", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "Tấn CO₂ / người", "Ý nghĩa phân tích": "Đo lường công bằng phát thải bình quân"},
     {"Biến / Trường": "gdp_per_capita", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "USD quốc tế / người", "Ý nghĩa phân tích": "Phân tích tách rời tăng trưởng (Decoupling)"},
-    {"Biến / Trường": "energy_per_gdp & co2_per_unit_energy", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "kWh/$ & kgCO₂/kWh", "Ý nghĩa phân tích": "2 đòn bẩy cốt lõi trong phương trình Kaya Identity"},
+    {"Biến / Trường": "energy_per_gdp & co2_per_unit_energy", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "kWh/$ & gCO₂/kWh", "Ý nghĩa phân tích": "2 đòn bẩy cốt lõi trong phương trình Kaya Identity"},
     {"Biến / Trường": "renewables_share_elec", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "% sản lượng điện (0–100%)", "Ý nghĩa phân tích": "Tốc độ chuyển dịch năng lượng sạch"},
     {"Biến / Trường": "carbon_intensity_elec", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "gCO₂ / kWh", "Ý nghĩa phân tích": "Mức độ sạch của lưới điện quốc gia"},
 ]
@@ -147,6 +148,8 @@ class OWIDDatasetBundle:
     income_aggregates: pd.DataFrame
     world_series: pd.DataFrame
     imputation_report: pd.DataFrame
+    owid_aggregates: pd.DataFrame
+    coverage: pd.DataFrame
 
 
 def _read_selected_csv(path: Path, desired_columns: list[str]) -> pd.DataFrame:
@@ -155,27 +158,23 @@ def _read_selected_csv(path: Path, desired_columns: list[str]) -> pd.DataFrame:
     return pd.read_csv(path, usecols=cols, low_memory=False)
 
 
-def _assign_income_group_from_gdp(df: pd.DataFrame) -> pd.Series:
-    latest_gdp = (
-        df.dropna(subset=["gdp_per_capita"])
-        .sort_values("year")
-        .groupby("iso_code")["gdp_per_capita"]
-        .last()
-    )
+def income_lookup():
+    source = PROJECT_ROOT / "data/reference/worldbank.json"
+    records = json.loads(source.read_bytes())[1]
+    labels = dict(zip(["HIC", "UMC", "LMC", "LIC"], INCOME_GROUP_ORDER))
+    return {item["id"]: labels[item["incomeLevel"]["id"]] for item in records
+            if item["region"]["id"] != "NA" and item["incomeLevel"]["id"] in labels}
 
-    def classify(value: float) -> str:
-        if pd.isna(value):
-            return "Chưa phân loại"
-        if value >= 22000:
-            return "Thu nhập cao (High)"
-        if value >= 9500:
-            return "Trung bình cao (Upper-middle)"
-        if value >= 3200:
-            return "Trung bình thấp (Lower-middle)"
-        return "Thu nhập thấp (Low)"
 
-    mapping = latest_gdp.map(classify).to_dict()
-    return df["iso_code"].map(mapping).fillna("Chưa phân loại")
+def fill_short_gaps(values, blocks):
+    """Interpolate only complete interior gaps in consecutive country-year blocks."""
+    previous = values.groupby(blocks).ffill(limit=2)
+    following = values.groupby(blocks).bfill(limit=2)
+    groups = [blocks, values.notna().cumsum()]
+    gap = values.isna().groupby(groups)
+    length = gap.transform("sum")
+    estimate = previous + (following - previous) * gap.cumsum() / (length + 1)
+    return values.mask(values.isna() & (length <= 2), estimate)
 
 
 def _add_decade_label(years: pd.Series) -> pd.Series:
@@ -201,9 +200,12 @@ def build_owid_bundle(
     if not co2_path.exists() or not energy_path.exists():
         raise FileNotFoundError(
             f"Không tìm thấy dữ liệu OWID tại {raw_dir}. "
-            "Hãy chạy: python scripts/fetch_owid_data.py"
+            "Hãy chạy: python -m src.data_quality --restore"
         )
 
+    if raw_dir.resolve() == RAW_DATA_DIR.resolve():
+        from src.data_quality import verify_snapshot
+        verify_snapshot()
     co2_df = _read_selected_csv(co2_path, CO2_COLUMNS)
     energy_df = _read_selected_csv(energy_path, ENERGY_COLUMNS)
 
@@ -213,7 +215,7 @@ def build_owid_bundle(
     merged = co2_df.merge(
         energy_df[["country", "year"] + energy_extra_cols],
         on=["country", "year"],
-        how="left",
+        how="left", validate="one_to_one",
     )
 
     merged["gdp_per_capita"] = np.where(
@@ -232,10 +234,12 @@ def build_owid_bundle(
     iso_str = merged["iso_code"].fillna("").astype(str)
     is_real_country = iso_str.str.match(r"^[A-Z]{3}$")
     raw_countries = merged[is_real_country & (merged["year"] >= 1950)].copy()
-    raw_countries["income_group"] = _assign_income_group_from_gdp(raw_countries)
+    raw_countries["income_group"] = raw_countries["iso_code"].map(income_lookup()).fillna("Chưa phân loại")
     raw_countries = raw_countries.sort_values(["country", "year"]).reset_index(drop=True)
 
     clean_countries = raw_countries[raw_countries["year"] >= analysis_start_year].copy()
+    if raw_countries.duplicated(["iso_code", "year"]).any():
+        raise ValueError("Trùng khóa ISO và năm")
     impute_cols = [
         "co2",
         "co2_per_capita",
@@ -249,19 +253,18 @@ def build_owid_bundle(
         "carbon_intensity_elec",
     ]
     imputation_rows: list[dict[str, Any]] = []
+    blocks = clean_countries.groupby("iso_code").year.diff().ne(1).cumsum()
     for col in impute_cols:
         if col not in clean_countries.columns:
             continue
         before_series = clean_countries[col].dropna()
         missing_before = int(clean_countries[col].isna().sum())
         total_rows = len(clean_countries)
-        clean_countries[col] = (
-            clean_countries.groupby("iso_code")[col]
-            .transform(lambda s: s.interpolate(method="linear", limit=2, limit_area="inside"))
-        )
+        clean_countries[col] = fill_short_gaps(clean_countries[col], blocks)
         after_series = clean_countries[col].dropna()
         missing_after = int(clean_countries[col].isna().sum())
         filled = missing_before - missing_after
+        clean_countries[col + "_imputed"] = clean_countries[col].notna() & raw_countries.loc[clean_countries.index, col].isna()
         ks_p = (
             float(stats.ks_2samp(before_series, after_series).pvalue)
             if len(before_series) > 5 and len(after_series) > 5
@@ -275,17 +278,28 @@ def build_owid_bundle(
                 "Thiếu sau (%)": round(missing_after / total_rows * 100.0, 2) if total_rows else 0.0,
                 "Số ô khôi phục": filled,
                 "KS-test p-value": round(ks_p, 4),
-                "Kết luận phân phối": "Bảo toàn phân phối (p > 0.05)" if ks_p > 0.05 else "Cần lưu ý sai khác",
+                "KS D": stats.ks_2samp(before_series, after_series).statistic if len(before_series) else np.nan,
+                "Nội suy (%)": 100 * filled / total_rows if total_rows else 0,
+                **{f"{name} {stage}": value for stage, values in [("trước", before_series), ("sau", after_series)]
+                   for name, value in values.describe().items()},
+                "Ghi chú": "Mẫu chồng lấp, chỉ mô tả" if filled else "Không thay đổi",
             }
         )
 
     imputation_report = pd.DataFrame(imputation_rows)
 
+    keys = ["income_group", "year"]
+    classified = clean_countries[clean_countries.income_group.isin(INCOME_GROUP_ORDER)]
+    grouped = classified.dropna(subset=["co2", "population"]).groupby(keys)
+    totals = grouped[["co2", "population"]].sum(min_count=1).reset_index()
+    totals["co2_per_capita"] = totals.co2 * 1e6 / totals.population.where(totals.population > 0)
+    coverage = clean_countries.groupby(keys)[impute_cols].count()
+    coverage["n"] = clean_countries.groupby(keys).size()
     return OWIDDatasetBundle(
         raw_full_row_count=raw_full_row_count,
         raw_countries=raw_countries,
         clean_countries=clean_countries,
-        income_aggregates=income_agg,
+        income_aggregates=totals, owid_aggregates=income_agg, coverage=coverage.reset_index(),
         world_series=world_series,
         imputation_report=imputation_report,
     )

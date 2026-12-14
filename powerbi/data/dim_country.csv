@@ -2,91 +2,91 @@
 AFG,Afghanistan,Thu nhập thấp (Low),4,False,False
 ALB,Albania,Trung bình cao (Upper-middle),2,False,False
 DZA,Algeria,Trung bình cao (Upper-middle),2,False,False
-AND,Andorra,Chưa phân loại,99,False,False
+AND,Andorra,Thu nhập cao (High),1,False,False
 AGO,Angola,Trung bình thấp (Lower-middle),3,False,False
 AIA,Anguilla,Chưa phân loại,99,False,False
 ATA,Antarctica,Chưa phân loại,99,False,False
-ATG,Antigua and Barbuda,Chưa phân loại,99,False,False
+ATG,Antigua and Barbuda,Thu nhập cao (High),1,False,False
 ARG,Argentina,Trung bình cao (Upper-middle),2,False,False
 ARM,Armenia,Trung bình cao (Upper-middle),2,False,False
-ABW,Aruba,Chưa phân loại,99,False,False
+ABW,Aruba,Thu nhập cao (High),1,False,False
 AUS,Australia,Thu nhập cao (High),1,False,False
 AUT,Austria,Thu nhập cao (High),1,False,False
 AZE,Azerbaijan,Trung bình cao (Upper-middle),2,False,False
-BHS,Bahamas,Chưa phân loại,99,False,False
+BHS,Bahamas,Thu nhập cao (High),1,False,False
 BHR,Bahrain,Thu nhập cao (High),1,False,False
 BGD,Bangladesh,Trung bình thấp (Lower-middle),3,False,False
-BRB,Barbados,Trung bình cao (Upper-middle),2,False,False
+BRB,Barbados,Thu nhập cao (High),1,False,False
 BLR,Belarus,Trung bình cao (Upper-middle),2,False,False
 BEL,Belgium,Thu nhập cao (High),1,False,False
-BLZ,Belize,Chưa phân loại,99,False,False
-BEN,Benin,Thu nhập thấp (Low),4,False,False
-BMU,Bermuda,Chưa phân loại,99,False,False
-BTN,Bhutan,Chưa phân loại,99,False,False
+BLZ,Belize,Trung bình cao (Upper-middle),2,False,False
+BEN,Benin,Trung bình thấp (Lower-middle),3,False,False
+BMU,Bermuda,Thu nhập cao (High),1,False,False
+BTN,Bhutan,Trung bình thấp (Lower-middle),3,False,False
 BOL,Bolivia,Trung bình thấp (Lower-middle),3,False,False
 BES,Bonaire Sint Eustatius and Saba,Chưa phân loại,99,False,False
 BIH,Bosnia and Herzegovina,Trung bình cao (Upper-middle),2,False,False
 BWA,Botswana,Trung bình cao (Upper-middle),2,False,False
 BRA,Brazil,Trung bình cao (Upper-middle),2,False,False
-VGB,British Virgin Islands,Chưa phân loại,99,False,False
-BRN,Brunei,Chưa phân loại,99,False,False
-BGR,Bulgaria,Trung bình cao (Upper-middle),2,False,False
+VGB,British Virgin Islands,Thu nhập cao (High),1,False,False
+BRN,Brunei,Thu nhập cao (High),1,False,False
+BGR,Bulgaria,Thu nhập cao (High),1,False,False
 BFA,Burkina Faso,Thu nhập thấp (Low),4,False,False
 BDI,Burundi,Thu nhập thấp (Low),4,False,False
 KHM,Cambodia,Trung bình thấp (Lower-middle),3,False,False
-CMR,Cameroon,Thu nhập thấp (Low),4,False,False
+CMR,Cameroon,Trung bình thấp (Lower-middle),3,False,False
 CAN,Canada,Thu nhập cao (High),1,False,False
-CPV,Cape Verde,Trung bình thấp (Lower-middle),3,False,False
+CPV,Cape Verde,Trung bình cao (Upper-middle),2,False,False
 CAF,Central African Republic,Thu nhập thấp (Low),4,False,False
 TCD,Chad,Thu nhập thấp (Low),4,False,False
 CHL,Chile,Thu nhập cao (High),1,False,False
 CHN,China,Trung bình cao (Upper-middle),2,False,True
 CXR,Christmas Island,Chưa phân loại,99,False,False
 COL,Colombia,Trung bình cao (Upper-middle),2,False,False
-COM,Comoros,Thu nhập thấp (Low),4,False,False
+COM,Comoros,Trung bình thấp (Lower-middle),3,False,False
 COG,Congo,Trung bình thấp (Lower-middle),3,False,False
 COK,Cook Islands,Chưa phân loại,99,False,False
-CRI,Costa Rica,Trung bình cao (Upper-middle),2,False,False
+CRI,Costa Rica,Thu nhập cao (High),1,False,False
 CIV,Cote d'Ivoire,Trung bình thấp (Lower-middle),3,False,False
 HRV,Croatia,Thu nhập cao (High),1,False,False
-CUB,Cuba,Trung bình thấp (Lower-middle),3,False,False
-CUW,Curacao,Chưa phân loại,99,False,False
+CUB,Cuba,Trung bình cao (Upper-middle),2,False,False
+CUW,Curacao,Thu nhập cao (High),1,False,False
 CYP,Cyprus,Thu nhập cao (High),1,False,False
 CZE,Czechia,Thu nhập cao (High),1,False,False
 COD,Democratic Republic of Congo,Thu nhập thấp (Low),4,False,False
 DNK,Denmark,Thu nhập cao (High),1,False,False
-DJI,Djibouti,Thu nhập thấp (Low),4,False,False
+DJI,Djibouti,Trung bình thấp (Lower-middle),3,False,False
 DMA,Dominica,Trung bình cao (Upper-middle),2,False,False
 DOM,Dominican Republic,Trung bình cao (Upper-middle),2,False,False
-TLS,East Timor,Chưa phân loại,99,False,False
+TLS,East Timor,Trung bình thấp (Lower-middle),3,False,False
 ECU,Ecuador,Trung bình cao (Upper-middle),2,False,False
-EGY,Egypt,Trung bình cao (Upper-middle),2,False,False
-SLV,El Salvador,Trung bình thấp (Lower-middle),3,False,False
+EGY,Egypt,Trung bình thấp (Lower-middle),3,False,False
+SLV,El Salvador,Trung bình cao (Upper-middle),2,False,False
 GNQ,Equatorial Guinea,Trung bình cao (Upper-middle),2,False,False
-ERI,Eritrea,Chưa phân loại,99,False,False
+ERI,Eritrea,Thu nhập thấp (Low),4,False,False
 EST,Estonia,Thu nhập cao (High),1,False,False
 SWZ,Eswatini,Trung bình thấp (Lower-middle),3,False,False
 ETH,Ethiopia,Thu nhập thấp (Low),4,False,False
-FRO,Faroe Islands,Chưa phân loại,99,False,False
-FJI,Fiji,Chưa phân loại,99,False,False
+FRO,Faroe Islands,Thu nhập cao (High),1,False,False
+FJI,Fiji,Trung bình cao (Upper-middle),2,False,False
 FIN,Finland,Thu nhập cao (High),1,False,False
 FRA,France,Thu nhập cao (High),1,False,False
 GUF,French Guiana,Chưa phân loại,99,False,False
-PYF,French Polynesia,Chưa phân loại,99,False,False
+PYF,French Polynesia,Thu nhập cao (High),1,False,False
 GAB,Gabon,Trung bình cao (Upper-middle),2,False,False
 GMB,Gambia,Thu nhập thấp (Low),4,False,False
 GEO,Georgia,Trung bình cao (Upper-middle),2,False,False
 DEU,Germany,Thu nhập cao (High),1,False,True
 GHA,Ghana,Trung bình thấp (Lower-middle),3,False,False
 GRC,Greece,Thu nhập cao (High),1,False,False
-GRL,Greenland,Chưa phân loại,99,False,False
-GRD,Grenada,Chưa phân loại,99,False,False
+GRL,Greenland,Thu nhập cao (High),1,False,False
+GRD,Grenada,Trung bình cao (Upper-middle),2,False,False
 GLP,Guadeloupe,Chưa phân loại,99,False,False
-GTM,Guatemala,Trung bình thấp (Lower-middle),3,False,False
-GIN,Guinea,Thu nhập thấp (Low),4,False,False
+GTM,Guatemala,Trung bình cao (Upper-middle),2,False,False
+GIN,Guinea,Trung bình thấp (Lower-middle),3,False,False
 GNB,Guinea-Bissau,Thu nhập thấp (Low),4,False,False
-GUY,Guyana,Chưa phân loại,99,False,False
-HTI,Haiti,Thu nhập thấp (Low),4,False,False
+GUY,Guyana,Thu nhập cao (High),1,False,False
+HTI,Haiti,Trung bình thấp (Lower-middle),3,False,False
 HND,Honduras,Trung bình thấp (Lower-middle),3,False,False
 HKG,Hong Kong,Thu nhập cao (High),1,False,False
 HUN,Hungary,Thu nhập cao (High),1,False,False
@@ -98,39 +98,39 @@ IRQ,Iraq,Trung bình cao (Upper-middle),2,False,False
 IRL,Ireland,Thu nhập cao (High),1,False,False
 ISR,Israel,Thu nhập cao (High),1,False,False
 ITA,Italy,Thu nhập cao (High),1,False,False
-JAM,Jamaica,Trung bình thấp (Lower-middle),3,False,False
+JAM,Jamaica,Trung bình cao (Upper-middle),2,False,False
 JPN,Japan,Thu nhập cao (High),1,False,False
-JOR,Jordan,Trung bình thấp (Lower-middle),3,False,False
-KAZ,Kazakhstan,Thu nhập cao (High),1,False,False
+JOR,Jordan,Trung bình cao (Upper-middle),2,False,False
+KAZ,Kazakhstan,Trung bình cao (Upper-middle),2,False,False
 KEN,Kenya,Trung bình thấp (Lower-middle),3,False,False
-KIR,Kiribati,Chưa phân loại,99,False,False
+KIR,Kiribati,Trung bình thấp (Lower-middle),3,False,False
 KWT,Kuwait,Thu nhập cao (High),1,False,False
 KGZ,Kyrgyzstan,Trung bình thấp (Lower-middle),3,False,False
 LAO,Laos,Trung bình thấp (Lower-middle),3,False,False
 LVA,Latvia,Thu nhập cao (High),1,False,False
 LBN,Lebanon,Trung bình thấp (Lower-middle),3,False,False
-LSO,Lesotho,Thu nhập thấp (Low),4,False,False
+LSO,Lesotho,Trung bình thấp (Lower-middle),3,False,False
 LBR,Liberia,Thu nhập thấp (Low),4,False,False
 LBY,Libya,Trung bình cao (Upper-middle),2,False,False
-LIE,Liechtenstein,Chưa phân loại,99,False,False
+LIE,Liechtenstein,Thu nhập cao (High),1,False,False
 LTU,Lithuania,Thu nhập cao (High),1,False,False
 LUX,Luxembourg,Thu nhập cao (High),1,False,False
-MAC,Macao,Chưa phân loại,99,False,False
+MAC,Macao,Thu nhập cao (High),1,False,False
 MDG,Madagascar,Thu nhập thấp (Low),4,False,False
 MWI,Malawi,Thu nhập thấp (Low),4,False,False
-MYS,Malaysia,Thu nhập cao (High),1,True,False
-MDV,Maldives,Chưa phân loại,99,False,False
+MYS,Malaysia,Trung bình cao (Upper-middle),2,True,False
+MDV,Maldives,Trung bình cao (Upper-middle),2,False,False
 MLI,Mali,Thu nhập thấp (Low),4,False,False
 MLT,Malta,Thu nhập cao (High),1,False,False
-MHL,Marshall Islands,Chưa phân loại,99,False,False
+MHL,Marshall Islands,Trung bình cao (Upper-middle),2,False,False
 MTQ,Martinique,Chưa phân loại,99,False,False
 MRT,Mauritania,Trung bình thấp (Lower-middle),3,False,False
 MUS,Mauritius,Trung bình cao (Upper-middle),2,False,False
 MYT,Mayotte,Chưa phân loại,99,False,False
 MEX,Mexico,Trung bình cao (Upper-middle),2,False,False
-FSM,Micronesia (country),Chưa phân loại,99,False,False
-MDA,Moldova,Trung bình thấp (Lower-middle),3,False,False
-MCO,Monaco,Chưa phân loại,99,False,False
+FSM,Micronesia (country),Trung bình cao (Upper-middle),2,False,False
+MDA,Moldova,Trung bình cao (Upper-middle),2,False,False
+MCO,Monaco,Thu nhập cao (High),1,False,False
 MNG,Mongolia,Trung bình cao (Upper-middle),2,False,False
 MNE,Montenegro,Trung bình cao (Upper-middle),2,False,False
 MSR,Montserrat,Chưa phân loại,99,False,False
@@ -138,10 +138,10 @@ MAR,Morocco,Trung bình thấp (Lower-middle),3,False,False
 MOZ,Mozambique,Thu nhập thấp (Low),4,False,False
 MMR,Myanmar,Trung bình thấp (Lower-middle),3,False,False
 NAM,Namibia,Trung bình thấp (Lower-middle),3,False,False
-NRU,Nauru,Chưa phân loại,99,False,False
+NRU,Nauru,Thu nhập cao (High),1,False,False
 NPL,Nepal,Trung bình thấp (Lower-middle),3,False,False
 NLD,Netherlands,Thu nhập cao (High),1,False,False
-NCL,New Caledonia,Chưa phân loại,99,False,False
+NCL,New Caledonia,Thu nhập cao (High),1,False,False
 NZL,New Zealand,Thu nhập cao (High),1,False,False
 NIC,Nicaragua,Trung bình thấp (Lower-middle),3,False,False
 NER,Niger,Thu nhập thấp (Low),4,False,False
@@ -152,13 +152,13 @@ MKD,North Macedonia,Trung bình cao (Upper-middle),2,False,False
 NOR,Norway,Thu nhập cao (High),1,False,False
 OMN,Oman,Thu nhập cao (High),1,False,False
 PAK,Pakistan,Trung bình thấp (Lower-middle),3,False,False
-PLW,Palau,Chưa phân loại,99,False,False
+PLW,Palau,Thu nhập cao (High),1,False,False
 PSE,Palestine,Trung bình thấp (Lower-middle),3,False,False
-PAN,Panama,Trung bình cao (Upper-middle),2,False,False
-PNG,Papua New Guinea,Chưa phân loại,99,False,False
+PAN,Panama,Thu nhập cao (High),1,False,False
+PNG,Papua New Guinea,Trung bình thấp (Lower-middle),3,False,False
 PRY,Paraguay,Trung bình cao (Upper-middle),2,False,False
 PER,Peru,Trung bình cao (Upper-middle),2,False,False
-PHL,Philippines,Trung bình thấp (Lower-middle),3,True,False
+PHL,Philippines,Trung bình cao (Upper-middle),2,True,False
 POL,Poland,Thu nhập cao (High),1,False,False
 PRT,Portugal,Thu nhập cao (High),1,False,False
 QAT,Qatar,Thu nhập cao (High),1,False,False
@@ -167,58 +167,58 @@ ROU,Romania,Thu nhập cao (High),1,False,False
 RUS,Russia,Thu nhập cao (High),1,False,False
 RWA,Rwanda,Thu nhập thấp (Low),4,False,False
 SHN,Saint Helena,Chưa phân loại,99,False,False
-KNA,Saint Kitts and Nevis,Chưa phân loại,99,False,False
+KNA,Saint Kitts and Nevis,Thu nhập cao (High),1,False,False
 LCA,Saint Lucia,Trung bình cao (Upper-middle),2,False,False
 SPM,Saint Pierre and Miquelon,Chưa phân loại,99,False,False
-VCT,Saint Vincent and the Grenadines,Chưa phân loại,99,False,False
-WSM,Samoa,Chưa phân loại,99,False,False
-SMR,San Marino,Chưa phân loại,99,False,False
+VCT,Saint Vincent and the Grenadines,Trung bình cao (Upper-middle),2,False,False
+WSM,Samoa,Trung bình cao (Upper-middle),2,False,False
+SMR,San Marino,Thu nhập cao (High),1,False,False
 STP,Sao Tome and Principe,Trung bình thấp (Lower-middle),3,False,False
 SAU,Saudi Arabia,Thu nhập cao (High),1,False,False
-SEN,Senegal,Thu nhập thấp (Low),4,False,False
+SEN,Senegal,Trung bình thấp (Lower-middle),3,False,False
 SRB,Serbia,Trung bình cao (Upper-middle),2,False,False
 SYC,Seychelles,Thu nhập cao (High),1,False,False
 SLE,Sierra Leone,Thu nhập thấp (Low),4,False,False
 SGP,Singapore,Thu nhập cao (High),1,True,False
-SXM,Sint Maarten (Dutch part),Chưa phân loại,99,False,False
+SXM,Sint Maarten (Dutch part),Thu nhập cao (High),1,False,False
 SVK,Slovakia,Thu nhập cao (High),1,False,False
 SVN,Slovenia,Thu nhập cao (High),1,False,False
-SLB,Solomon Islands,Chưa phân loại,99,False,False
-SOM,Somalia,Chưa phân loại,99,False,False
+SLB,Solomon Islands,Trung bình thấp (Lower-middle),3,False,False
+SOM,Somalia,Thu nhập thấp (Low),4,False,False
 ZAF,South Africa,Trung bình cao (Upper-middle),2,False,False
 KOR,South Korea,Thu nhập cao (High),1,False,False
-SSD,South Sudan,Chưa phân loại,99,False,False
+SSD,South Sudan,Thu nhập thấp (Low),4,False,False
 ESP,Spain,Thu nhập cao (High),1,False,False
 LKA,Sri Lanka,Trung bình cao (Upper-middle),2,False,False
-SDN,Sudan,Chưa phân loại,99,False,False
-SUR,Suriname,Chưa phân loại,99,False,False
+SDN,Sudan,Thu nhập thấp (Low),4,False,False
+SUR,Suriname,Trung bình cao (Upper-middle),2,False,False
 SWE,Sweden,Thu nhập cao (High),1,False,False
 CHE,Switzerland,Thu nhập cao (High),1,False,False
 SYR,Syria,Thu nhập thấp (Low),4,False,False
-TWN,Taiwan,Thu nhập cao (High),1,False,False
+TWN,Taiwan,Chưa phân loại,99,False,False
 TJK,Tajikistan,Trung bình thấp (Lower-middle),3,False,False
-TZA,Tanzania,Thu nhập thấp (Low),4,False,False
+TZA,Tanzania,Trung bình thấp (Lower-middle),3,False,False
 THA,Thailand,Trung bình cao (Upper-middle),2,True,False
-TGO,Togo,Thu nhập thấp (Low),4,False,False
-TON,Tonga,Chưa phân loại,99,False,False
+TGO,Togo,Trung bình thấp (Lower-middle),3,False,False
+TON,Tonga,Trung bình cao (Upper-middle),2,False,False
 TTO,Trinidad and Tobago,Thu nhập cao (High),1,False,False
-TUN,Tunisia,Trung bình cao (Upper-middle),2,False,False
-TUR,Turkey,Thu nhập cao (High),1,False,False
+TUN,Tunisia,Trung bình thấp (Lower-middle),3,False,False
+TUR,Turkey,Trung bình cao (Upper-middle),2,False,False
 TKM,Turkmenistan,Trung bình cao (Upper-middle),2,False,False
-TCA,Turks and Caicos Islands,Chưa phân loại,99,False,False
-TUV,Tuvalu,Chưa phân loại,99,False,False
+TCA,Turks and Caicos Islands,Thu nhập cao (High),1,False,False
+TUV,Tuvalu,Trung bình cao (Upper-middle),2,False,False
 UGA,Uganda,Thu nhập thấp (Low),4,False,False
-UKR,Ukraine,Trung bình thấp (Lower-middle),3,False,False
+UKR,Ukraine,Trung bình cao (Upper-middle),2,False,False
 ARE,United Arab Emirates,Thu nhập cao (High),1,False,False
 GBR,United Kingdom,Thu nhập cao (High),1,False,True
 USA,United States,Thu nhập cao (High),1,False,True
-URY,Uruguay,Trung bình cao (Upper-middle),2,False,False
-UZB,Uzbekistan,Trung bình cao (Upper-middle),2,False,False
-VUT,Vanuatu,Chưa phân loại,99,False,False
+URY,Uruguay,Thu nhập cao (High),1,False,False
+UZB,Uzbekistan,Trung bình thấp (Lower-middle),3,False,False
+VUT,Vanuatu,Trung bình thấp (Lower-middle),3,False,False
 VAT,Vatican,Chưa phân loại,99,False,False
 VEN,Venezuela,Trung bình thấp (Lower-middle),3,False,False
-VNM,Vietnam,Trung bình thấp (Lower-middle),3,True,True
+VNM,Vietnam,Trung bình cao (Upper-middle),2,True,True
 WLF,Wallis and Futuna,Chưa phân loại,99,False,False
 YEM,Yemen,Thu nhập thấp (Low),4,False,False
 ZMB,Zambia,Trung bình thấp (Lower-middle),3,False,False
-ZWE,Zimbabwe,Thu nhập thấp (Low),4,False,False
+ZWE,Zimbabwe,Trung bình thấp (Lower-middle),3,False,False

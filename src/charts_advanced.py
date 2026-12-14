@@ -101,8 +101,8 @@ def build_annual_vs_cumulative_comparison(
 
     fig = apply_swd_layout(
         fig,
-        title="Trung Quốc dẫn đầu phát thải hôm nay, nhưng Mỹ vẫn là nước chịu trách nhiệm tích lũy lớn nhất lịch sử",
-        subtitle="So sánh Top 10 phát thải thường niên vs Tích lũy từ năm 1750 | Cam = Trung Quốc, Xanh = Mỹ, Xám = Các nước khác",
+        title=f"{year} · {top_ann.country.iloc[0]} dẫn đầu năm, {top_cum.country.iloc[0]} dẫn đầu tích lũy" if len(top_ann) and len(top_cum) else f"{year} · Thiếu dữ liệu xếp hạng",
+        subtitle=f"Top {top_n} • CO₂ theo lãnh thổ trong năm và tích lũy đến {year}",
         height=440,
         show_legend=False,
         vision_mode=mode,
@@ -175,7 +175,7 @@ def build_emitters_bump_chart(
 
     fig = apply_swd_layout(
         fig,
-        title="Dịch chuyển quyền lực phát thải 1990–2025: Trung Quốc vượt Mỹ (2006), Ấn Độ vươn lên vị trí #3",
+        title=f"{start_year}–{end_year} · {top_latest[0] if top_latest else 'Chưa có dữ liệu'} đứng đầu cuối kỳ",
         subtitle="Bump Chart theo dõi thứ hạng tổng phát thải CO₂ (Hạng #1 ở trên cùng)",
         height=440,
         show_legend=False,
@@ -185,7 +185,7 @@ def build_emitters_bump_chart(
         x_grid=True,
         y_grid=False,
     )
-    fig.update_yaxes(autorange="reversed", tickvals=list(range(1, top_n + 3)), range=[top_n + 2.5, 0.5])
+    fig.update_yaxes(autorange=False, tickvals=list(range(1, top_n + 3)), range=[top_n + 2.5, 0.5])
     fig.update_xaxes(range=[start_year - 1, end_year + 5])
     fig.update_layout(margin=dict(l=58, r=135, t=88, b=58))
     return fig
@@ -247,8 +247,8 @@ def build_production_vs_consumption_co2(
 
     fig = apply_swd_layout(
         fig,
-        title="Kiểm chứng giả thuyết 'xuất khẩu ô nhiễm': Mỹ & Anh vẫn giảm phát thải ngay cả khi tính hàng nhập khẩu",
-        subtitle="So sánh CO₂ sản xuất trong nước (nét liền xanh) vs CO₂ theo tiêu dùng đã điều chỉnh thương mại (nét đứt cam)",
+        title="CO₂ theo lãnh thổ và tiêu dùng thay đổi khác nhau ra sao?",
+        subtitle="So sánh CO₂ sản xuất trong nước (nét liền) vs CO₂ theo tiêu dùng đã điều chỉnh thương mại (nét đứt)",
         height=500,
         show_legend=True,
         vision_mode=mode,
@@ -270,7 +270,8 @@ def build_fuel_and_electricity_mix(
     """2-panel Stacked Area: Fossil fuel CO2 breakdown & Electricity generation mix for Focus Country vs World."""
     mode = resolve_vision_mode(vision_mode, grayscale)
     vn = df_countries[(df_countries["country"] == focus_country) & (df_countries["year"] >= start_year)].sort_values("year")
-    w = world_df[world_df["year"] >= start_year].sort_values("year")
+    if vn.empty or not vn[["coal_co2", "oil_co2", "gas_co2", "fossil_share_elec"]].notna().any().any():
+        return apply_swd_layout(go.Figure(), title=f"{focus_country} · Không có dữ liệu cơ cấu", vision_mode=mode)
 
     fig = make_subplots(
         rows=1,
@@ -289,11 +290,11 @@ def build_fuel_and_electricity_mix(
         ("cement_co2", "Xi măng (Cement)"),
     ]
     for col, label in fuel_map:
-        if col in vn.columns:
+        if col in vn.columns and vn[col].notna().any():
             fig.add_trace(
                 go.Scatter(
                     x=vn["year"],
-                    y=vn[col].fillna(0.0),
+                    y=vn[col],
                     mode="lines",
                     stackgroup="fuel",
                     name=label,
@@ -314,11 +315,11 @@ def build_fuel_and_electricity_mix(
     ]
     vn_elec = vn.dropna(subset=["fossil_share_elec"])
     for col, label in elec_map:
-        if col in vn_elec.columns and vn_elec[col].fillna(0.0).max() > 0.1:
+        if col in vn_elec.columns and vn_elec[col].max() > 0.1:
             fig.add_trace(
                 go.Scatter(
                     x=vn_elec["year"],
-                    y=vn_elec[col].fillna(0.0),
+                    y=vn_elec[col],
                     mode="lines",
                     stackgroup="elec",
                     name=label,
@@ -332,8 +333,8 @@ def build_fuel_and_electricity_mix(
 
     fig = apply_swd_layout(
         fig,
-        title=f"Nghịch lý chuyển dịch tại {focus_country}: điện mặt trời bùng nổ 2019–2021 nhưng nhiệt điện than vẫn chi phối CO₂",
-        subtitle=f"Giai đoạn {start_year}–{int(vn['year'].max())} | Trái: CO₂ theo nhiên liệu (Mt) | Phải: Tỷ trọng nguồn điện (%)",
+        title=f"{focus_country} · Nguồn phát thải và cơ cấu điện từ {start_year}",
+        subtitle=f"Giai đoạn {start_year}–{int(vn['year'].max())} | Trái: CO₂ theo nhiên liệu (Mt) | Phải: các nguồn điện chính (%), không bao gồm mọi nguồn",
         height=440,
         show_legend=True,
         vision_mode=mode,
@@ -407,9 +408,9 @@ def build_asean_small_multiples(
         )
 
     title = (
-        "Việt Nam có tốc độ tăng CO₂/người nhanh nhất ASEAN từ 2010 nhưng vẫn thấp hơn Malaysia & Singapore"
+        "CO₂/người của sáu nền kinh tế ASEAN"
         if metric == "co2_per_capita"
-        else "Việt Nam dẫn đầu ASEAN về bứt phá tỷ trọng điện tái tạo giai đoạn 2019–2024"
+        else "Tỷ trọng điện tái tạo ở sáu nền kinh tế ASEAN"
     )
     fig = apply_swd_layout(
         fig,
@@ -468,7 +469,9 @@ def build_kaya_identity_small_multiples(
             valid = c_df[["year", col_name]].dropna()
             if valid.empty:
                 continue
-            base_val = float(valid[col_name].iloc[0])
+            if base_year not in valid.year.values:
+                continue
+            base_val = float(valid.loc[valid.year == base_year, col_name].iloc[0])
             if base_val <= 0:
                 continue
             indexed = (valid[col_name] / base_val) * 100.0
@@ -488,7 +491,7 @@ def build_kaya_identity_small_multiples(
 
     fig = apply_swd_layout(
         fig,
-        title="Phân rã Kaya Identity (Gốc 1995 = 100): Hiệu suất năng lượng & khử carbon giúp Đức–Mỹ tách rời tăng trưởng",
+        title=f"Các nhân tố Kaya và tổng CO₂ · {base_year} = 100",
         subtitle="CO₂ = Dân số × (GDP/người) × (Năng lượng/GDP) × (CO₂/Năng lượng) | Mốc ngang = 100",
         height=520,
         show_legend=True,
@@ -566,8 +569,8 @@ def build_decoupling_trajectory(
 
     fig = apply_swd_layout(
         fig,
-        title="Quỹ đạo 1990–2022: Mỹ, Đức, Anh đã rẽ xuống (Absolute Decoupling), trong khi Việt Nam & Trung Quốc vẫn đi lên",
-        subtitle="Connected Scatterplot trên mặt phẳng GDP/người × CO₂/người (mũi tên đánh dấu năm mới nhất)",
+        title=f"GDP và CO₂ bình quân đầu người · {start_year}–{end_year}",
+        subtitle="Connected Scatterplot trên mặt phẳng GDP/người × CO₂/người (nhãn ở cuối chuỗi)",
         height=470,
         show_legend=False,
         vision_mode=mode,
@@ -638,7 +641,7 @@ def build_parallel_coordinates_multivariate(
 
     return apply_swd_layout(
         fig,
-        title=f"Đồ thị Tọa độ Song song 6 chiều ({year}, n={len(sub)} quốc gia): phân cụm rõ theo nhóm thu nhập",
+        title=f"Đồ thị Tọa độ Song song 6 chiều ({year}, n={len(sub)} quốc gia)",
         subtitle="Kéo chọn trực tiếp trên từng trục để lọc (Interactive Brushing — Handbook of Data Visualization II.6 & III.14)",
         height=460,
         show_legend=False,
@@ -683,18 +686,19 @@ def build_correlation_matrix_seriated(
             zmin=-1,
             zmax=1,
             colorscale=diverging_scale(vision_mode=mode),
-            text=np.vectorize(lambda v: f"{v:+.2f}")(z),
+            customdata=(sub[corr.columns].notna().astype(int).T @ sub[corr.columns].notna().astype(int)).values,
+            text=np.vectorize(lambda v: f"{v:+.2f}" if np.isfinite(v) else "")(z),
             texttemplate="%{text}",
             textfont=dict(size=10),
             colorbar=dict(title="Spearman ρ", thickness=12),
-            hovertemplate="%{y} × %{x}<br>Spearman ρ = <b>%{z:+.2f}</b><extra></extra>",
+            hovertemplate="%{y} × %{x}<br>Spearman ρ = <b>%{z:+.2f}</b> · n=%{customdata}<extra></extra>",
         )
     )
 
     fig = apply_swd_layout(
         fig,
-        title=f"Ma trận tương quan Spearman ({year}) sắp xếp theo cụm (Seriation): 2 khối đối nghịch rõ rệt",
-        subtitle="Khối (GDP, Năng lượng, CO₂) tương quan dương rất mạnh (+0.85..+0.96); % Điện tái tạo tương quan âm với cường độ carbon (-0.8+)",
+        title=f"Ma trận tương quan Spearman ({year}) sắp xếp theo cụm (Seriation)",
+        subtitle="Di chuột để xem số cặp hợp lệ. Ô trống là hệ số không xác định.",
         height=470,
         show_legend=False,
         vision_mode=mode,
@@ -718,6 +722,7 @@ def build_histogram_binwidth_sensitivity(
     """Antony Unwin (Handbook II.2): 3 aligned histograms with different binwidths + KDE overlay."""
     mode = resolve_vision_mode(vision_mode, grayscale)
     vals = df[(df["year"] == year) & df[metric].notna()][metric].to_numpy(dtype=float)
+    excluded = int(((vals < 0) | (vals > 25)).sum())
     vals = vals[(vals >= 0) & (vals <= 25)]  # Focus on 0..25 t/capita covering ~97% countries
     if len(vals) < 10:
         return apply_swd_layout(go.Figure(), title="Không đủ dữ liệu vẽ thí nghiệm binwidth", vision_mode=mode)
@@ -768,7 +773,7 @@ def build_histogram_binwidth_sensitivity(
     fig = apply_swd_layout(
         fig,
         title=f"Thí nghiệm độ nhạy Binwidth (Handbook of Data Visualization II.2) — CO₂/người năm {year}",
-        subtitle=f"Cùng một dữ liệu (n={len(vals)} quốc gia, 0–25 tấn/người) dùng chung trục X: binwidth quá thô làm mờ đỉnh gần 0",
+        subtitle=f"Cùng một dữ liệu (n={len(vals)} quốc gia, 0–25 tấn/người, ngoài miền: {excluded}) dùng chung trục X: binwidth quá thô làm mờ đỉnh gần 0",
         height=540,
         show_legend=True,
         vision_mode=mode,
@@ -811,10 +816,13 @@ def build_forecast_comparison_and_residuals(
         vertical_spacing=0.16,
         subplot_titles=(
             "So sánh quỹ đạo dự báo CO₂ Toàn cầu (OLS Tuyến tính vs Bậc 2 + 95% PI)",
-            "Chẩn đoán phần dư (Residuals = Thực tế − Mô hình) giai đoạn 2000–2025",
+            f"Phần dư · {fit_start_year}–{int(fit_df.year.max())}",
         ),
     )
 
+    naive = comp["naive"]["forecast_df"]
+    fig.add_trace(go.Scatter(x=naive.year, y=naive.forecast, mode="lines", name="Giữ nguyên",
+                             line=dict(color="#50657a", dash="dot")), row=1, col=1)
     # Actual
     fig.add_trace(
         go.Scatter(
@@ -896,8 +904,8 @@ def build_forecast_comparison_and_residuals(
 
     fig = apply_swd_layout(
         fig,
-        title="Mô hình Bậc 2 nắm bắt đà chững lại của CO₂ tốt hơn OLS tuyến tính (giảm sai số Backtest & phần dư)",
-        subtitle=f"Huấn luyện {fit_start_year}–{int(fit_df['year'].max())} | Backtest 6 năm gần nhất | Dải mờ = 95% Prediction Interval",
+        title=f"MAE trên các kỳ kiểm tra chọn mô hình {comp[comp['selected']]['label']}",
+        subtitle=f"Huấn luyện {fit_start_year}–{int(fit_df['year'].max())} | Kiểm tra cuốn chiếu 1, 3, 6 năm | Dải mờ = PI 95% bậc hai",
         height=560,
         show_legend=True,
         vision_mode=mode,
@@ -955,7 +963,7 @@ def build_accessibility_3way_audit(
 
     fig = apply_swd_layout(
         fig,
-        title="Kiểm chứng Tính tiếp cận 3 chiều: Bảng màu HSL vẫn phân bậc rõ nét với người mù màu & khi in trắng đen",
+        title="So sánh màu gốc, mô phỏng deuteranopia và bản in xám",
         subtitle=f"CO₂ bình quân đầu người trung bình theo 4 nhóm thu nhập ({year}) — độ sáng L% giảm đơn điệu từ Thấp → Cao",
         height=370,
         show_legend=False,
@@ -1005,8 +1013,7 @@ def build_univariate_eda_grid(
         if len(vals) < 5:
             continue
         # Clip display at 98th percentile for heavily skewed totals so distribution shape stays readable
-        p98 = float(np.percentile(vals, 98))
-        vals_plot = vals[vals <= p98] if col in ("co2", "co2_per_capita", "gdp_per_capita", "energy_per_capita") else vals
+        vals_plot = vals
         med = float(np.median(vals))
         mean = float(np.mean(vals))
 
@@ -1026,8 +1033,8 @@ def build_univariate_eda_grid(
 
     fig = apply_swd_layout(
         fig,
-        title=f"EDA Đơn biến ({year}): 4 biến kinh tế–phát thải lệch phải cực mạnh (Mean >> Median); % Điện tái tạo có dạng 2 đỉnh",
-        subtitle="Đường cam liền = Trung vị (Median) | Đường đen nét đứt = Trung bình (Mean) | 4 biến lệch mạnh được cắt ngưỡng hiển thị tại phân vị 98%",
+        title=f"Phân phối sáu chỉ số kinh tế và năng lượng · {year}",
+        subtitle="Đường liền = Trung vị (Median) | Đường đen nét đứt = Trung bình (Mean) | Giữ toàn bộ quan sát hợp lệ",
         height=540,
         show_legend=False,
         vision_mode=mode,

@@ -152,7 +152,7 @@ def build_top_countries_horizontal_bar(
     title = f"{leader} dẫn đầu về {metric_label.lower()} năm {year} ({leader_val:,.1f})"
     subtitle = (
         f"Top {top_n} quốc gia (trục gốc = 0, sắp xếp giảm dần) | "
-        + (f"Màu xanh nhấn: {focus_country}" if focus_country else "Màu nhấn đánh dấu vị trí số 1")
+        + (f"Đánh dấu {focus_country}" if focus_country in top_df.country.values else "Màu nhấn đánh dấu vị trí số 1")
     )
 
     fig = apply_swd_layout(
@@ -176,7 +176,7 @@ def build_emissions_timeseries_with_forecast(
     income_agg_df: pd.DataFrame,
     world_df: pd.DataFrame,
     *,
-    year_range: tuple[int, int] = (1990, 2024),
+    year_range: tuple[int, int] = (1990, 2025),
     horizon_years: int = 10,
     grayscale: bool = False,
     vision_mode: VisionMode = "normal",
@@ -224,13 +224,15 @@ def build_emissions_timeseries_with_forecast(
 
     # Forecast World total CO2 with 95% Prediction Interval
     forecast_df, metrics = forecast_series_with_ci(
-        world_slice,
+        world_df,
         year_col="year",
         value_col="co2",
-        fit_start_year=max(2005, start_y),
+        fit_start_year=2000,
         horizon_years=horizon_years,
     )
 
+    if end_y < world_df.year.max():
+        forecast_df = forecast_df.iloc[:0]
     world_ink = color_hex("ink_primary", grayscale=grayscale)
     fig.add_trace(
         go.Scatter(
@@ -273,7 +275,7 @@ def build_emissions_timeseries_with_forecast(
                 x=forecast_df["year"],
                 y=forecast_df["forecast"],
                 mode="lines",
-                name="Toàn cầu (Dự báo OLS)",
+                name="Dự báo toàn cầu",
                 line=dict(color=color_hex("accent_primary", grayscale=grayscale), width=2.4, dash="dash"),
                 hovertemplate="<b>Dự báo Toàn cầu</b><br>Năm %{x}: <b>%{y:,.0f} Mt CO₂</b><extra></extra>",
             )
@@ -307,14 +309,10 @@ def build_emissions_timeseries_with_forecast(
                 font=dict(size=10, color=color_hex("ink_secondary", grayscale=grayscale)),
             )
 
-    slope = metrics.get("slope_per_year", float("nan"))
-    r2 = metrics.get("r2", float("nan"))
-    slope_str = f"+{slope:,.0f}" if pd.notna(slope) and slope >= 0 else f"{slope:,.0f}"
-    title = "Nhóm trung bình cao dẫn dắt tăng trưởng phát thải; quỹ đạo toàn cầu vẫn chưa đảo chiều"
-    subtitle = (
-        f"Phát thải CO₂ thường niên (Mt) theo nhóm thu nhập World Bank & dự báo toàn cầu kèm 95% PI "
-        f"(Độ dốc xu hướng: {slope_str} Mt/năm, R² = {r2:.2f})"
-    )
+    title = f"CO₂ toàn cầu và bốn nhóm thu nhập · {start_y}–{end_y}"
+    subtitle = "Mt CO₂ • Nhóm World Bank cố định theo bản lưu 2026"
+    if not forecast_df.empty:
+        subtitle += f" • Dự báo {metrics['model']} từ chuỗi 2000–{end_y}, PI 95%"
 
     fig = apply_swd_layout(
         fig,
@@ -345,7 +343,7 @@ def build_renewables_slopegraph(
     metric = "renewables_share_elec"
     sub = df[df["year"].isin([start_year, end_year]) & df[metric].notna()].copy()
     pivot = sub.pivot_table(index="country", columns="year", values=metric, aggfunc="mean").dropna()
-    if pivot.empty:
+    if pivot.empty or not {start_year, end_year}.issubset(pivot.columns):
         return apply_swd_layout(go.Figure(), title="Không đủ dữ liệu để vẽ Slopegraph", vision_mode=mode)
 
     # Filter to substantial economies (population >= 10M in end_year) to avoid tiny island noise
@@ -415,7 +413,7 @@ def build_renewables_slopegraph(
     fig = apply_swd_layout(
         fig,
         title=f"{top_mover} bứt phá mạnh nhất về tỷ trọng điện tái tạo (+{top_delta:.1f} điểm % giai đoạn {start_year}–{end_year})",
-        subtitle=f"Slopegraph các nền kinh tế lớn (dân số ≥ 10 triệu) có mức tăng % điện tái tạo nhanh nhất",
+        subtitle=f"Slopegraph các nền kinh tế lớn (dân số ≥ 10 triệu) có mức tăng tỷ trọng điện tái tạo lớn nhất",
         height=440,
         show_legend=False,
         grayscale=grayscale,
@@ -767,8 +765,8 @@ def build_missingness_by_income_bar(
 
     fig = apply_swd_layout(
         fig,
-        title="Nhóm thu nhập thấp có tỷ lệ thiếu dữ liệu cao nhất — dấu hiệu thiếu có hệ thống (MAR)",
-        subtitle=f"Tỷ lệ thiếu trung bình (%) trên {len(avail)} chỉ số cốt lõi giai đoạn {start_year}–2024 (trục gốc = 0)",
+        title="Độ phủ từng chỉ tiêu theo nhóm thu nhập",
+        subtitle=f"Tỷ lệ thiếu trung bình (%) trên {len(avail)} chỉ số cốt lõi giai đoạn {start_year} đến năm cuối của mẫu",
         height=340,
         show_legend=False,
         grayscale=grayscale,

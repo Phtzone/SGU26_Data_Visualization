@@ -1,0 +1,120 @@
+Mục tiêu|Điện sạch hơn có đi cùng CO₂ thấp hơn?|15
+Việt Nam tăng tỷ trọng điện tái tạo từ 31,20% lên 42,28% trong giai đoạn 2010–2024. Cùng lúc, tổng CO₂ theo lãnh thổ tăng từ 141 lên 357 triệu tấn.
+Hai chỉ tiêu có mẫu số và phạm vi khác nhau. Điện chỉ là một phần của hệ thống năng lượng, còn tổng CO₂ bao gồm cả nhiên liệu dùng trực tiếp và sản xuất xi măng. Tăng tỷ trọng một nguồn điện vẫn có thể đi cùng tăng sản lượng điện hóa thạch nếu nhu cầu điện tăng nhanh.
+Báo cáo đặt kết quả Việt Nam trong nhóm sáu nền kinh tế ASEAN. Phần toàn cầu đối chiếu hai cách hạch toán phát thải và kiểm tra độ nhạy của ngoại suy đến 2035.
+Người dùng|Người ra quyết định cần so sánh điều gì?|7
+Là người hoạch định chính sách năng lượng, tôi muốn so sánh trách nhiệm phát thải hiện tại và tích lũy, vị trí của Việt Nam trong khu vực và triển vọng toàn cầu để chọn ưu tiên theo dõi.
+Người dùng bắt đầu bằng năm phân tích. Hai bảng xếp hạng đặt cạnh nhau giúp đối chiếu vị trí mà không phải nhớ số liệu khi chuyển màn hình. Bản đồ bổ sung bối cảnh địa lý và dùng tỷ lệ để giảm ảnh hưởng quy mô dân số.
+Nhiệm vụ kiểm tra là xác định hai nước dẫn đầu, đổi năm để xem kết luận có thay đổi hay không, rồi đọc tỷ trọng điện tái tạo Việt Nam trong cùng kỳ với các nước còn lại.
+Người dùng|Chuyên viên cần kiểm tra bằng chứng nào?|23
+Là chuyên viên phân tích, tôi muốn kiểm tra nhân tố Kaya, độ phủ dữ liệu, khác biệt giữa nhóm thu nhập và sai số dự báo để xác định giới hạn của khuyến nghị.
+Một ước lượng trung bình không cho biết độ phân tán giữa các nước. Biểu đồ khoảng tin cậy đặt cạnh phân phối giúp người đọc tách hai câu hỏi. Các nước khác nhau đến đâu và trung bình ước lượng ổn định đến mức nào?
+Chuyên viên có thể đối chiếu từng cặp sau hiệu chỉnh kiểm định, đọc số năm dùng để huấn luyện và xem phần dư. Khi thiếu đầu kỳ hoặc cuối kỳ, không diễn giải thay đổi của quốc gia đó.
+Dữ liệu|Hai nguồn dữ liệu có độ phủ khác nhau|2
+Bảng CO₂ gồm 56.269 dòng trong giai đoạn 1750–2025. Bảng năng lượng gồm 23.377 dòng trong giai đoạn 1900–2025. Hai tập cùng có các thực thể tổng hợp nên không thể cộng trực tiếp số dòng để mô tả cỡ mẫu.
+Giữ các dòng CO₂ khi ghép theo tên thực thể và năm. Khóa mỗi phía phải duy nhất. Tách World trước khi chọn mã ISO ba ký tự, rồi kiểm tra trùng mã và năm lần nữa. Các ô không ghép được vẫn là thiếu.
+Mẫu từ 1950 phục vụ đánh giá độ phủ. Giai đoạn 1990–2025 gồm 8.028 dòng, tương ứng 223 mã trong 36 năm. Bản lưu có mã SHA-256 để kiểm tra trước khi tái tạo kết quả.
+Dữ liệu|Loại biến quyết định cách biểu diễn|9
+Mã ISO và quốc gia là biến định danh. Bốn nhóm thu nhập có thứ tự nhưng khoảng cách giữa hai nhóm không cố định. Năm là trục thời gian, còn ranh giới bản đồ biểu diễn vị trí không gian.
+Tổng CO₂ đo bằng triệu tấn, CO₂ bình quân bằng tấn mỗi người. Tỷ trọng tái tạo nằm trong khoảng 0–100%. Chênh lệch giữa hai tỷ trọng được diễn đạt bằng điểm phần trăm.
+Trên bản đồ, phân vị 95 giới hạn cường độ màu để phần lớn quốc gia vẫn phân biệt được. Di chuột để đọc số gốc ở đuôi trên. Vùng thiếu số liệu không được gán giá trị 0.
+Dữ liệu|Bốn nhóm thu nhập được giữ cố định|3
+Bảng phân loại lấy từ API World Bank, lưu ngày 14/12/2026 và ghép bằng mã ISO. Nhóm thu nhập của một mã được giữ cố định khi nhìn lại lịch sử để thay đổi thành viên không gây bước nhảy giả.
+Trong 223 mã có 17 mã chưa phân loại. Chúng vẫn xuất hiện trong phân tích quốc gia nhưng nằm ngoài kiểm định bốn nhóm. Chuỗi nhóm dùng cùng bảng tra và chỉ cộng những dòng có cả CO₂ và dân số.
+Khi cần cường độ bình quân cho cả nhóm, chia tổng số tấn cho tổng dân số. Khi nghiên cứu một quốc gia điển hình, mỗi quốc gia có trọng số bằng nhau. Hai đại lượng trả lời các câu hỏi khác nhau.
+Thiết kế|Từ nhiệm vụ đến biểu đồ|8
+Để tìm nước dẫn đầu, sắp xếp thanh ngang theo giá trị và dùng chung gốc 0. Để truy vết vị trí qua nhiều năm, nối thứ hạng tại các mốc. Đường đi lên cho biết một nước tiến gần vị trí phát thải nhiều nhất.
+Thứ hạng không biểu diễn khoảng cách về lượng. Hai nước có thể đổi vị trí khi chênh lệch rất nhỏ. Vì vậy cần quay lại biểu đồ thanh để định lượng trước khi so sánh.
+Với dữ liệu nhiều chiều, đặt đồ thị chuyên sâu sau phần tổng quan. Người quản lý có thể dừng ở kết quả chính, chuyên viên có thể kiểm tra phân phối và cỡ mẫu.
+Thiết kế|Bố cục từ tổng quan đến kiểm chứng|wire
+Thanh bên chứa điều hướng, quốc gia, năm và giai đoạn. Bốn KPI đầu trang ghi năm bên cạnh chỉ tiêu. Bản đồ đặt trước xếp hạng, tiếp theo là xu hướng và so sánh thương mại.
+Khoảng cách gần nhóm giá trị và mốc đối chiếu. Vùng bao tách các tác vụ, đường liên tục giúp theo dõi cùng một quốc gia. Dùng độ đậm và nhãn trực tiếp để người xem nhận ra điểm cần chú ý trước khi đọc chú giải.
+Trên màn hình hẹp, các khối xuống dòng theo thứ tự đọc. Để phân tích ma trận hoặc so sánh nhiều chuỗi, màn hình ngang vẫn là lựa chọn phù hợp hơn.
+Thiết kế|Ba thay đổi giúp đọc thứ hạng nhanh hơn|4
+Bản thử nghiệm màu cầu vồng tạo nhiều điểm nhấn như nhau. Nhãn nghiêng và nền đậm khiến người xem phải chuyển mắt liên tục giữa trục và cột.
+Thứ nhất, chuyển cột dọc sang thanh ngang để đọc tên dài. Thứ hai, thay nhiều màu cạnh tranh bằng một màu nhấn. Thứ ba, bỏ khung nền và đưa giá trị đến cuối thanh. Bản hoàn thiện được trình bày ở trang tiếp theo.
+Tiêu chí đánh giá là đọc được quốc gia đứng đầu, quy mô và vị trí tương đối của các nước còn lại. Chưa có thí nghiệm đo thời gian đọc với người tham gia.
+Thiết kế|Quy mô phát thải hiện tại|5
+Năm 2025, Trung Quốc phát thải 12.417,5 Mt, Mỹ 5.035,6 Mt và Ấn Độ 3.203,4 Mt. Khoảng cách giữa hai vị trí đầu xấp xỉ 7.382 Mt.
+Thanh ngang chung đường cơ sở cho phép so chiều dài. Việc đặt con số ngay cạnh thanh giúp người đọc kiểm tra độ lớn mà không cần suy ngược từ trục. Khi thay năm, tiêu đề lấy trực tiếp nước đứng đầu sau sắp xếp.
+Kết quả chỉ mô tả phát thải trong một năm. So sánh trách nhiệm theo thời gian đòi hỏi chỉ tiêu tích lũy, còn so sánh theo quy mô dân số cần một thước đo khác.
+Thiết kế|Đọc biểu đồ khi màu sắc thay đổi|6
+Bảng màu HSL điều khiển sắc độ, độ bão hòa và độ sáng. Giữ cùng thứ tự nhóm ở bản màu, mô phỏng deuteranopia và bản xám để người đọc đối chiếu từng hàng.
+Khi hai màu gần nhau về độ sáng, người xem còn có vị trí, tên nhóm và chiều dài thanh. Trên đồ thị thời gian, nét đứt phân biệt ngoại suy với quan sát.
+Bản mô phỏng giúp phát hiện các cặp màu khó phân biệt. Để xác nhận khả năng sử dụng thực tế cần kiểm tra thêm với người dùng, thiết bị trình chiếu và máy in dự kiến.
+Phương pháp|Ba bước kiểm chứng trước khi công bố|demo
+Bước một kiểm tra khóa, phạm vi giá trị và độ phủ. Bước hai đối chiếu kết luận với dữ liệu tại các năm 1995 và 2025, kiểm tra quốc gia thiếu và đo sai số tái tạo Kaya.
+Bước ba chạy notebook từ đầu, so sánh dự báo với dữ liệu xuất Power BI và mở dashboard trong trình duyệt. Tệp HTML cùng các hình tĩnh là phương án dự phòng khi không có mạng.
+Kết quả cần được diễn giải cùng giới hạn. Một lượt chạy phần mềm xác nhận luồng chức năng nhưng chưa cho biết người dùng có hiểu và hoàn thành nhiệm vụ trong thời gian mong muốn hay không.
+Khám phá|Bảy ô nội suy chỉ thay đổi một phần nhỏ dữ liệu|2
+Trong giai đoạn phân tích, CO₂ theo tiêu dùng thiếu 47,88% trước xử lý, trong khi tổng CO₂ chỉ thiếu 1,56%. Chỉ số năng lượng tái tạo trong năng lượng sơ cấp thiếu 65,56%, cao hơn tỷ trọng tái tạo trong điện là 25,42%.
+Chỉ nối các khoảng trống một hoặc hai năm có quan sát ở cả hai đầu trong cùng quốc gia. Kết quả bổ sung ba ô CO₂ tiêu dùng, hai ô GDP và hai ô GDP/người. Cờ nội suy đi kèm từng chỉ tiêu trong CSV.
+Các phân phối trước và sau dùng chung gần như toàn bộ quan sát. Vì vậy thống kê D chỉ giúp mô tả thay đổi, còn p lớn không chứng minh hai phân phối tương đương. Thiếu dữ liệu có thể liên quan đến khả năng thu thập.
+Khám phá|Đuôi phải làm trung bình cao hơn trung vị|0
+Với 218 mã có CO₂/người năm 2025, trung vị là 3,116 tấn và trung bình không trọng số là 4,508 tấn. Giá trị lớn nhất đạt 31,471 tấn. Đồ thị phân phối dùng 2022 để đặt GDP, CO₂ và năng lượng cạnh nhau trên cùng mốc.
+Quy tắc Tukey đánh dấu các điểm vượt Q3 + 1,5 lần khoảng tứ phân vị. Năm 2025, ngưỡng trên xấp xỉ 12,71 tấn. Cần kiểm tra những quan sát này theo bối cảnh trước khi quyết định xử lý.
+Loại bỏ toàn bộ điểm cực trị sẽ làm giảm ước lượng trung bình. Phân tích giữ lại các quan sát và công bố trung vị để người đọc thấy độ nhạy với đuôi phân phối.
+Khám phá|Độ rộng khoảng chia có thể đổi hình dạng biểu đồ|21
+Cùng một tập quan sát được chia theo ba độ rộng. Khoảng nhỏ thể hiện dao động cục bộ rõ hơn nhưng dễ tạo các đỉnh rời rạc khi số quan sát trong mỗi khoảng thấp.
+Khoảng lớn gom những nước có mức phát thải khác nhau và có thể che khuất nhóm nhỏ. So sánh hình dạng chung và vị trí tập trung trước khi diễn giải một đỉnh cụ thể.
+Đồ thị độ nhạy chỉ xét 0–25 tấn/người, loại một giá trị lớn hơn 25 khỏi hình năm 2025. Phân phối tập trung ở phía giá trị thấp với đuôi kéo dài sang phải. Vì thế phần kiểm định tiếp theo dùng thứ hạng, đồng thời trình bày trung vị và khoảng tin cậy cho trung bình.
+Toàn cầu|Trung Quốc dẫn đầu năm, Mỹ dẫn đầu tích lũy|7
+Tính đến 2025, Mỹ tích lũy khoảng 439,34 tỷ tấn CO₂ và Trung Quốc khoảng 298,48 tỷ tấn. Trong riêng năm 2025, thứ tự hai nước đảo ngược.
+Cộng phát thải lịch sử đo đóng góp qua thời gian. Chỉ tiêu này không tự động xác định nghĩa vụ pháp lý hoặc phân bổ kinh phí. Tùy câu hỏi, người ra quyết định còn có thể cân nhắc dân số, thu nhập và khả năng giảm phát thải.
+Khi chuyển bộ lọc về 1995, Mỹ dẫn đầu phát thải trong năm với 5.431 Mt, cao hơn Trung Quốc với 3.360 Mt. Đây là phép kiểm tra trực tiếp cho tiêu đề động.
+Toàn cầu|Bản đồ tỷ lệ điện có thể khác bản đồ CO₂|10
+Tỷ trọng điện tái tạo dùng điện tái tạo làm tử số và tổng sản lượng điện làm mẫu số. Năm 2024 được chọn vì đáp ứng ngưỡng tối thiểu 150 mã có quan sát. Một số quốc gia đã có số liệu 2025.
+Vùng có tỷ lệ cao chưa chắc có sản lượng điện sạch tuyệt đối lớn. Nguồn thủy điện, điều kiện tự nhiên và nhu cầu điện có thể khiến những nền kinh tế nhỏ có tỷ lệ cao.
+So sánh các nước có cùng năm và kiểm tra giá trị bằng nhãn. Không dùng diện tích hình học của quốc gia trên bản đồ làm đại diện cho quy mô phát điện.
+Toàn cầu|Thương mại làm thay đổi kết luận về Mỹ|11
+Trong giai đoạn 1990–2022, GDP thực của Mỹ tăng 110,73%. CO₂ theo lãnh thổ giảm 1,25%, còn CO₂ theo tiêu dùng tăng 10,31%. Kết luận về tách rời tuyệt đối do đó phụ thuộc vào ranh giới hạch toán.
+Phát thải theo tiêu dùng cộng phần gắn với nhập khẩu và trừ phần gắn với xuất khẩu. Chênh lệch giữa hai đường phản ánh cán cân carbon hàm chứa trong thương mại.
+Đức và Anh giảm theo cả hai thước đo trong cùng kỳ. Phép so sánh hai mốc không chứng minh đường phát thải giảm liên tục, cũng không xác định nguyên nhân riêng của chính sách.
+Việt Nam|CO₂ bình quân tăng ngay cả khi điện thay đổi|14
+CO₂/người Việt Nam tăng từ 1,612 tấn năm 2010 lên 3,540 tấn năm 2024. Năm 2025 đạt 3,688 tấn. So với mức toàn cầu khoảng 4,74 tấn năm 2025, Việt Nam vẫn thấp hơn.
+Sáu ô dùng cùng trục dọc để tránh phóng đại mức tăng ở các nước xuất phát thấp. Đường nhấn là quốc gia đang xét trong từng ô, các đường nhạt cung cấp bối cảnh khu vực.
+Mẫu gồm Việt Nam, Thái Lan, Indonesia, Malaysia, Philippines và Singapore. Quy mô dân số, cơ cấu sản xuất và thương mại khác nhau nên thứ hạng không thể thay thế phân tích đặc điểm từng nước.
+Việt Nam|Malaysia tăng nhanh hơn, Việt Nam có tỷ lệ cao hơn|15
+Từ 2010 đến 2024, Việt Nam tăng 11,08 điểm phần trăm và Malaysia tăng 14,27 điểm. Mức cuối kỳ của Việt Nam là 42,28%, trong khi Malaysia đạt 20,37%. Câu hỏi về tốc độ cho kết luận khác câu hỏi về mức đạt được.
+Thái Lan tăng từ 5,57% lên 14,84%. Indonesia giảm từ 19,50% xuống 18,09%, Philippines giảm từ 26,30% xuống 20,47%, Singapore tăng từ 2,60% lên 4,93%.
+Kết quả phụ thuộc năm gốc. Đường thời gian cho thấy dao động giữa hai mốc nên cần tránh trình bày các thay đổi này như tốc độ tăng đều hằng năm.
+Việt Nam|Tỷ trọng điện hóa thạch giảm 11,08 điểm|13
+Năm 2010, hóa thạch chiếm 68,80% điện Việt Nam. Năm 2024 còn 57,72%. Riêng năm 2024, điện mặt trời đóng góp 8,52% và điện gió 4,20%.
+Cường độ phát thải điện giảm từ 553,89 g CO₂/kWh năm 2019 xuống 484,32 năm 2024. Trong cùng kỳ, tổng CO₂ theo lãnh thổ tăng từ 339,32 lên 357,45 Mt.
+Nên theo dõi cả cường độ điện lẫn nhu cầu điện, giao thông và công nghiệp. Dữ liệu hiện có chưa đủ để gán phần tăng tổng phát thải cho một ngành cụ thể.
+Động lực|Bốn nhân tố Kaya tái tạo được tổng CO₂|16
+Nhân dân số với GDP thực trên người để thu GDP. Nhân tiếp với năng lượng trên một đơn vị GDP và số gram CO₂ trên kWh để thu gram CO₂. Chia cho 10¹² để đổi sang triệu tấn.
+Ở 168 quan sát thuộc sáu nước trong 1995–2022, sai lệch tương đối lớn nhất khoảng 0,0601%. Sai số nhỏ phù hợp với việc các tỷ số đầu vào được làm tròn.
+Các đường chỉ số cùng lấy năm 1995 bằng 100. Nhìn độ dốc giúp so sánh biến động tương đối, nhưng mức chỉ số không thể hiện quy mô tuyệt đối. Đây là đồng nhất thức kế toán, không phải ước lượng nhân quả.
+Động lực|Tăng GDP và giảm tổng CO₂ có thể cùng xảy ra|17
+Trong giai đoạn 1990–2022, GDP Đức tăng 93,97% còn CO₂ lãnh thổ giảm 36,48%. Anh tăng GDP 73,69% và giảm CO₂ 48,43%. Cả hai đạt điều kiện tách rời tuyệt đối giữa hai mốc.
+GDP Việt Nam tăng 658,42% và CO₂ tăng 1.405,02% từ mức ban đầu thấp. Trung Quốc và Ấn Độ cũng tăng tổng phát thải dù tốc độ khác nhau.
+Đồ thị dùng hai đại lượng trên người để nhìn quỹ đạo. Kết luận về toàn nền kinh tế dùng bảng tổng lượng riêng trong notebook nhằm loại trừ cách đọc sai khi dân số thay đổi.
+Động lực|GDP và CO₂ trên người có liên hệ cùng chiều|18
+Hệ số Spearman giữa GDP/người và CO₂/người năm 2022 xấp xỉ 0,897 trên các cặp hợp lệ. Thứ hạng thu nhập cao thường đi cùng thứ hạng phát thải cao.
+Đồ thị dùng thang log để thể hiện khoảng biến thiên lớn. Đường LOESS ước lượng xu hướng từ các quan sát lân cận. Không kéo dài đường làm mượt vượt khỏi miền quan sát.
+Không thể suy từ quan hệ giữa các nước trong một năm sang quỹ đạo tương lai của một quốc gia. Để nghiên cứu chuyển dịch theo thời gian, quay lại đồ thị quỹ đạo và so sánh đầu kỳ với cuối kỳ.
+Động lực|Đọc nhiều chỉ tiêu trên cùng một quốc gia|19
+Mỗi đường đi qua sáu trục biểu diễn hồ sơ của một quốc gia. Mỗi trục có đơn vị và khoảng giá trị riêng. Theo dõi một đường từ trái sang phải để đối chiếu hồ sơ kinh tế, năng lượng và phát thải.
+Bộ lọc theo khoảng trên từng trục giúp giảm chồng lấn. Có thể chọn nhóm GDP tương tự rồi xem CO₂/người còn khác biệt đến đâu. Các quan sát thiếu một trong các trường sẽ không nằm trong mẫu đầy đủ.
+Ma trận tương quan ở notebook dùng từng cặp hợp lệ. Do cách loại thiếu khác nhau, cỡ mẫu của ma trận có thể lớn hơn số đường trong đồ thị này.
+Thống kê|Các nhóm khác nhau về cả vị trí và độ phân tán|22
+Mẫu kiểm định năm 2025 có 204 mã đã phân loại và có CO₂/người. Trung vị của bốn nhóm từ cao xuống thấp lần lượt là 5,941, 3,116, 0,758 và 0,181 tấn.
+Kruskal–Wallis kiểm tra giả thuyết các phân phối giống nhau. Kết quả H = 143,62 với 3 bậc tự do, p xấp xỉ 6,25 × 10⁻³¹. Epsilon bình phương theo H/(n−1) đạt 0,708.
+Kiểm định tổng thể chỉ cho biết có khác biệt. Sáu so sánh Mann–Whitney dùng Bonferroni. Hệ số tương quan hạng nhị phân có dấu cho biết hướng chênh lệch từng cặp. Sự phụ thuộc kinh tế giữa các nước giới hạn suy luận.
+Thống kê|Khoảng tin cậy mô tả độ ổn định của ước lượng|23
+Trung bình CO₂/người của nhóm cao là 8,30 tấn với 74 quan sát. Nhóm thấp có trung bình 0,31 tấn với 25 quan sát. Trong nhóm cao, trung bình vượt trung vị hơn hai tấn.
+Biểu đồ trình bày khoảng theo phân phối t. Bảng bổ sung lấy mẫu lại 2.000 lần trong mỗi nhóm, giữ cỡ mẫu và lấy các phân vị 2,5% và 97,5% của thống kê.
+Khoảng tin cậy của trung bình không mô tả 95% quốc gia. Mẫu quốc gia quan sát được cũng không phải mẫu ngẫu nhiên từ một quần thể đã định rõ, nên đọc bootstrap như phép đánh giá độ ổn định.
+Dự báo|Kiểm tra cuốn chiếu ưu tiên mô hình bậc hai|25
+Từ năm 2000, dùng tối thiểu 10 năm đầu để huấn luyện, sau đó tăng cửa sổ từng năm. Ba kỳ hạn 1, 3, 6 năm tạo lần lượt 16, 14 và 11 lượt kiểm tra.
+MAE trung bình theo kỳ hạn đạt 1.216 Mt với mô hình bậc hai, 1.315 Mt khi giữ nguyên giá trị gần nhất và 2.237 Mt với tuyến tính. Mô hình bậc hai cải thiện khoảng 7,5% so với mốc giữ nguyên.
+Quy tắc chọn ưu tiên mô hình đơn giản hơn nếu sai số nằm trong 1% mức thấp nhất. Các lượt kiểm tra có chung dữ liệu huấn luyện nên không thể xem 41 sai số là 41 phép thử độc lập.
+Dự báo|Mốc huấn luyện làm thay đổi kết quả 2035|24
+Với năm bắt đầu 2000, ngoại suy trung tâm năm 2035 là 36,83 Gt. Khoảng dự báo 95% có điều kiện theo mô hình từ 33,79 đến 39,88 Gt. Quan sát năm 2025 là 39,00 Gt.
+Đổi năm bắt đầu sang 1995 hoặc 2005 làm mô hình giữ nguyên được chọn, cho 38,995 Gt. Mức khác biệt gần 2,16 Gt minh họa rủi ro lựa chọn mô hình.
+Tự tương quan phần dư bậc một của mô hình bậc hai khoảng 0,378. Khoảng dự báo OLS có thể quá hẹp. Kiểm tra dài nhất là sáu năm nên không dùng ngoại suy mười năm làm cam kết giảm phát thải.
+Đánh giá|Hai vai trò có thể kiểm chứng đến đâu?|demo
+Người quản lý có thể thay năm để tái hiện đổi ngôi Mỹ và Trung Quốc, so sánh sáu nước và đọc dải dự báo. Kết quả về Việt Nam cho thấy nên theo dõi song song tỷ lệ tái tạo, cường độ điện và tổng phát thải.
+Chuyên viên có bảng kiểm tra Kaya, cỡ mẫu, dữ liệu thiếu, kiểm định nhóm và sai số từng kỳ hạn. Dữ liệu chưa xác định cơ chế thiếu và chưa kiểm chứng trực tiếp dự báo mười năm.
+Các kiểm tra chức năng và trình duyệt xác nhận thao tác kỹ thuật. Cần thử nghiệm với người dùng thật trước khi kết luận họ hiểu chính xác các chỉ tiêu hoặc có thể hoàn thành nhiệm vụ trong thời gian giới hạn.

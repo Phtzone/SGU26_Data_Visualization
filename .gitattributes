@@ -1,0 +1,5 @@
+data/reference/worldbank.json -text
+*.gz binary
+*.pptx binary
+*.docx binary
+*.pdf binary

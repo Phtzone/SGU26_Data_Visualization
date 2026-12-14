@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from src.forecasting import compare_forecast_models, forecast_series_with_ci
+
 from itertools import combinations
 from typing import Any
 
@@ -111,7 +113,7 @@ def run_income_group_hypothesis_tests(
         if len(vals) >= 3:
             group_arrays[g] = vals
 
-    if len(group_arrays) < 2:
+    if len(group_arrays) < 2 or np.ptp(np.concatenate(list(group_arrays.values()))) == 0:
         return {"kruskal_h": float("nan"), "kruskal_p": float("nan")}, pd.DataFrame()
 
     kw_stat, kw_p = stats.kruskal(*group_arrays.values())
@@ -130,13 +132,14 @@ def run_income_group_hypothesis_tests(
                 "Trung vị A": round(med1, 2),
                 "Trung vị B": round(med2, 2),
                 "Tỷ lệ A / B": round(med1 / med2, 2) if med2 > 0 else float("nan"),
+                "Rank-biserial A−B": round(2*u_stat/(len(group_arrays[g1])*len(group_arrays[g2]))-1, 4),
                 "Mann-Whitney U": round(float(u_stat), 1),
                 "p-value (Bonferroni)": f"{p_adj:.2e}" if p_adj < 0.001 else f"{p_adj:.4f}",
                 "Ý nghĩa (α=0.05)": "Có ý nghĩa thống kê" if p_adj < 0.05 else "Không khác biệt rõ",
             }
         )
 
-    return {"kruskal_h": float(kw_stat), "kruskal_p": float(kw_p)}, pd.DataFrame(posthoc_rows)
+    return {"epsilon_squared": float(kw_stat)/(sum(map(len, group_arrays.values()))-1), "kruskal_h": float(kw_stat), "kruskal_p": float(kw_p)}, pd.DataFrame(posthoc_rows)
 
 
 def compute_yearly_ci_band(
@@ -178,132 +181,6 @@ def compute_yearly_ci_band(
 
     out = pd.DataFrame(rows)
     return out.sort_values(group_keys).reset_index(drop=True) if not out.empty else out
-
-
-def forecast_series_with_ci(
-    series_df: pd.DataFrame,
-    *,
-    year_col: str = "year",
-    value_col: str = "co2",
-    fit_start_year: int = 2000,
-    horizon_years: int = 10,
-    alpha: float = 0.05,
-) -> tuple[pd.DataFrame, dict[str, float]]:
-    clean = series_df[[year_col, value_col]].dropna().sort_values(year_col).copy()
-    fit_df = clean[clean[year_col] >= fit_start_year]
-    if len(fit_df) < 5:
-        fit_df = clean
-    if len(fit_df) < 3:
-        return pd.DataFrame(columns=[year_col, "forecast", "pi_low", "pi_high"]), {
-            "r2": float("nan"),
-            "rmse": float("nan"),
-            "slope_per_year": float("nan"),
-        }
-
-    x_hist = fit_df[year_col].to_numpy(dtype=float)
-    y_hist = fit_df[value_col].to_numpy(dtype=float)
-    X_hist = sm.add_constant(x_hist)
-    model = sm.OLS(y_hist, X_hist).fit()
-
-    last_year = int(clean[year_col].max())
-    future_years = np.arange(last_year, last_year + horizon_years + 1, dtype=float)
-    X_future = sm.add_constant(future_years)
-    pred_summary = model.get_prediction(X_future).summary_frame(alpha=alpha)
-
-    forecast_df = pd.DataFrame(
-        {
-            year_col: future_years.astype(int),
-            "forecast": np.maximum(0.0, pred_summary["mean"].to_numpy(dtype=float)),
-            "pi_low": np.maximum(0.0, pred_summary["obs_ci_lower"].to_numpy(dtype=float)),
-            "pi_high": np.maximum(0.0, pred_summary["obs_ci_upper"].to_numpy(dtype=float)),
-        }
-    )
-
-    rmse = float(np.sqrt(np.mean(model.resid**2)))
-    metrics = {
-        "r2": float(model.rsquared),
-        "rmse": rmse,
-        "slope_per_year": float(model.params[1]),
-    }
-    return forecast_df, metrics
-
-
-def compare_forecast_models(
-    series_df: pd.DataFrame,
-    *,
-    year_col: str = "year",
-    value_col: str = "co2",
-    fit_start_year: int = 2000,
-    backtest_years: int = 6,
-    horizon_years: int = 10,
-    alpha: float = 0.05,
-) -> dict[str, Any]:
-    """
-    Compare OLS Linear vs Quadratic (Damped/Curved) trend models:
-    - Backtest on the last `backtest_years` observations (MAE, RMSE, MAPE)
-    - Fit on full [fit_start_year..latest] for residuals & 95% PI forecast
-    """
-    clean = series_df[[year_col, value_col]].dropna().sort_values(year_col).copy()
-    fit_df = clean[clean[year_col] >= fit_start_year].reset_index(drop=True)
-    t0 = float(fit_df[year_col].min())
-    t_all = fit_df[year_col].to_numpy(dtype=float) - t0
-    y_all = fit_df[value_col].to_numpy(dtype=float)
-
-    split_idx = max(6, len(fit_df) - backtest_years)
-    t_tr, y_tr = t_all[:split_idx], y_all[:split_idx]
-    t_te, y_te = t_all[split_idx:], y_all[split_idx:]
-
-    def design_matrix(t_vec: np.ndarray, degree: int) -> np.ndarray:
-        cols = [np.ones_like(t_vec), t_vec]
-        if degree == 2:
-            cols.append(t_vec**2)
-        return np.column_stack(cols)
-
-    last_year = int(fit_df[year_col].max())
-    future_years = np.arange(last_year, last_year + horizon_years + 1, dtype=float)
-    t_fut = future_years - t0
-
-    results: dict[str, Any] = {"fit_df": fit_df, "backtest_start_year": int(fit_df[year_col].iloc[split_idx])}
-    metrics_rows: list[dict[str, Any]] = []
-
-    for label, degree in [("OLS Tuyến tính (Linear)", 1), ("Xu hướng Bậc 2 (Quadratic)", 2)]:
-        bt_model = sm.OLS(y_tr, design_matrix(t_tr, degree)).fit()
-        bt_pred = bt_model.predict(design_matrix(t_te, degree))
-        bt_mae = float(np.mean(np.abs(y_te - bt_pred)))
-        bt_rmse = float(np.sqrt(np.mean((y_te - bt_pred) ** 2)))
-        bt_mape = float(np.mean(np.abs((y_te - bt_pred) / np.maximum(y_te, 1e-6))) * 100.0)
-
-        full_model = sm.OLS(y_all, design_matrix(t_all, degree)).fit()
-        pred_frame = full_model.get_prediction(design_matrix(t_fut, degree)).summary_frame(alpha=alpha)
-
-        key = "linear" if degree == 1 else "quadratic"
-        results[key] = {
-            "label": label,
-            "fitted": full_model.fittedvalues,
-            "residuals": full_model.resid,
-            "forecast_df": pd.DataFrame(
-                {
-                    year_col: future_years.astype(int),
-                    "forecast": np.maximum(0.0, pred_frame["mean"].to_numpy(dtype=float)),
-                    "pi_low": np.maximum(0.0, pred_frame["obs_ci_lower"].to_numpy(dtype=float)),
-                    "pi_high": np.maximum(0.0, pred_frame["obs_ci_upper"].to_numpy(dtype=float)),
-                }
-            ),
-        }
-        metrics_rows.append(
-            {
-                "Mô hình": label,
-                "R² (In-sample)": round(float(full_model.rsquared), 4),
-                "AIC": round(float(full_model.aic), 1),
-                f"Backtest MAE ({backtest_years} năm, Mt)": round(bt_mae, 1),
-                f"Backtest RMSE ({backtest_years} năm, Mt)": round(bt_rmse, 1),
-                f"Backtest MAPE (%)": round(bt_mape, 2),
-                f"Dự báo {int(future_years[-1])} (Mt)": round(float(pred_frame["mean"].iloc[-1]), 1),
-            }
-        )
-
-    results["comparison_table"] = pd.DataFrame(metrics_rows)
-    return results
 
 
 def compute_loess_curve(
@@ -352,10 +229,9 @@ def compute_seriated_correlation_matrix(
     avail = [c for c in columns if c in df.columns]
     if len(avail) < 2:
         return pd.DataFrame()
-    corr = df[avail].corr(method=method).fillna(0.0)
-    corr_mat = corr.to_numpy(dtype=float, copy=True)
+    corr = df[avail].corr(method=method)
+    corr_mat = corr.fillna(0.0).to_numpy(dtype=float, copy=True)
     np.fill_diagonal(corr_mat, 1.0)
-    corr = pd.DataFrame(corr_mat, index=avail, columns=avail)
     if len(avail) >= 3:
         dist = np.clip(1.0 - np.abs(corr_mat), 0.0, 2.0)
         np.fill_diagonal(dist, 0.0)

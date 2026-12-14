@@ -98,12 +98,12 @@ class OWIDProjectTests(unittest.TestCase):
 
     def test_forecast_comparison_and_seriated_correlation(self) -> None:
         forecast_df, metrics = forecast_series_with_ci(self.bundle.world_series[self.bundle.world_series["year"] >= 1990])
-        self.assertEqual(len(forecast_df), 11)
+        self.assertEqual(len(forecast_df), 10)
         self.assertTrue(np.isfinite(metrics["r2"]))
 
         comp = compare_forecast_models(self.bundle.world_series, fit_start_year=2000, backtest_years=6, horizon_years=10)
-        self.assertEqual(len(comp["comparison_table"]), 2)
-        self.assertEqual(len(comp["quadratic"]["forecast_df"]), 11)
+        self.assertEqual(len(comp["comparison_table"]), 3)
+        self.assertEqual(len(comp["quadratic"]["forecast_df"]), 10)
 
         corr = compute_seriated_correlation_matrix(
             self.bundle.clean_countries[self.bundle.clean_countries["year"] == 2022],
@@ -125,7 +125,7 @@ class OWIDProjectTests(unittest.TestCase):
         self.assertFalse(mat.empty)
         self.assertTrue(((mat >= 0.0) & (mat <= 100.0)).all().all())
 
-    def test_all_21_plotly_charts_build_cleanly(self) -> None:
+    def test_all_plotly_charts_build_cleanly(self) -> None:
         clean = self.bundle.clean_countries
         raw = self.bundle.raw_countries
         world = self.bundle.world_series
@@ -156,7 +156,7 @@ class OWIDProjectTests(unittest.TestCase):
         self.assertIsInstance(build_histogram_binwidth_sensitivity(clean, year=2023), go.Figure)
         fig_fc, comp_tbl = build_forecast_comparison_and_residuals(world, fit_start_year=2000)
         self.assertIsInstance(fig_fc, go.Figure)
-        self.assertEqual(len(comp_tbl), 2)
+        self.assertEqual(len(comp_tbl), 3)
         self.assertIsInstance(build_accessibility_3way_audit(clean, year=2023), go.Figure)
         self.assertIsInstance(build_univariate_eda_grid(clean, year=2022), go.Figure)
         self.assertIsInstance(build_eda_splom(clean, year=2022), go.Figure)

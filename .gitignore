@@ -1,0 +1,13 @@
+.venv/
+.tmp/
+.piptemp/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.vscode/
+.streamlit/secrets.toml
+data/raw/*.csv
+data/processed/*.parquet

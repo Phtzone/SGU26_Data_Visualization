@@ -2,9 +2,45 @@ from __future__ import annotations
 
 import colorsys
 from dataclasses import dataclass
-from typing import Iterable
+from typing import Literal
 
 import plotly.graph_objects as go
+
+VisionMode = Literal["normal", "deuteranopia", "grayscale"]
+
+
+def _hex_to_rgb01(hex_color: str) -> tuple[float, float, float]:
+    h = hex_color.lstrip("#")
+    return tuple(int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4))  # type: ignore[return-value]
+
+
+def _rgb01_to_hex(r: float, g: float, b: float) -> str:
+    ri = int(round(max(0.0, min(1.0, r)) * 255))
+    gi = int(round(max(0.0, min(1.0, g)) * 255))
+    bi = int(round(max(0.0, min(1.0, b)) * 255))
+    return f"#{ri:02x}{gi:02x}{bi:02x}"
+
+
+def simulate_color_vision(hex_color: str, mode: VisionMode = "normal") -> str:
+    """
+    Simulate how a hex color appears under:
+    - 'normal': original sRGB color
+    - 'deuteranopia': Viénot / Machado red-green colorblindness matrix (most common CVD)
+    - 'grayscale': Rec. 709 perceptual luminance (black-and-white print audit)
+    """
+    if mode == "normal":
+        return hex_color
+    r, g, b = _hex_to_rgb01(hex_color)
+    if mode == "grayscale":
+        lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+        return _rgb01_to_hex(lum, lum, lum)
+    if mode == "deuteranopia":
+        # Standard Viénot (1999) / Machado (2009) deuteranopia approximation in sRGB
+        dr = 0.625 * r + 0.375 * g + 0.000 * b
+        dg = 0.700 * r + 0.300 * g + 0.000 * b
+        db = 0.000 * r + 0.300 * g + 0.700 * b
+        return _rgb01_to_hex(dr, dg, db)
+    return hex_color
 
 
 @dataclass(frozen=True)
@@ -15,23 +51,24 @@ class HSLColor:
     s: float
     l: float
 
-    def to_hex(self) -> str:
+    def to_hex(self, mode: VisionMode = "normal") -> str:
         r, g, b = colorsys.hls_to_rgb(self.h / 360.0, self.l / 100.0, self.s / 100.0)
-        return f"#{int(round(r * 255)):02x}{int(round(g * 255)):02x}{int(round(b * 255)):02x}"
+        base = _rgb01_to_hex(r, g, b)
+        return simulate_color_vision(base, mode)
 
     def to_css(self) -> str:
         return f"hsl({self.h:.0f}, {self.s:.0f}%, {self.l:.0f}%)"
 
-    def to_rgba(self, alpha: float = 1.0) -> str:
-        r, g, b = colorsys.hls_to_rgb(self.h / 360.0, self.l / 100.0, self.s / 100.0)
+    def to_rgba(self, alpha: float = 1.0, mode: VisionMode = "normal") -> str:
+        hx = self.to_hex(mode)
+        r, g, b = _hex_to_rgb01(hx)
         return f"rgba({int(round(r * 255))}, {int(round(g * 255))}, {int(round(b * 255))}, {alpha:.3f})"
 
     def to_grayscale_hex(self) -> str:
-        """Perceptual luminance conversion (Rec. 709) to audit print/grayscale readability."""
-        r, g, b = colorsys.hls_to_rgb(self.h / 360.0, self.l / 100.0, self.s / 100.0)
-        lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
-        v = int(round(max(0.0, min(1.0, lum)) * 255))
-        return f"#{v:02x}{v:02x}{v:02x}"
+        return self.to_hex("grayscale")
+
+    def to_deuteranopia_hex(self) -> str:
+        return self.to_hex("deuteranopia")
 
 
 # =============================================================================
@@ -42,14 +79,14 @@ HSL_TOKENS: dict[str, HSLColor] = {
     "ink_secondary": HSLColor(215, 16, 42),    # Muted slate for subtitles & axis labels
     "muted_context": HSLColor(214, 15, 76),    # Neutral gray for background context series
     "muted_light": HSLColor(214, 20, 88),      # Very light gray for subtle bands / grids
-    "accent_primary": HSLColor(221, 83, 53),   # Vivid cobalt blue (primary focus / highlight)
+    "accent_primary": HSLColor(221, 83, 53),   # Vivid cobalt blue (primary focus / Vietnam)
     "accent_clean": HSLColor(199, 89, 38),     # Deep ocean cyan-blue (renewables / positive)
     "accent_warning": HSLColor(24, 92, 48),    # Burnt orange (high emissions / risk — colorblind-safe vs blue)
     "accent_purple": HSLColor(262, 58, 48),    # Distinct violet for secondary highlight
+    "accent_amber": HSLColor(42, 92, 50),      # Warm amber for solar / secondary contrast
 }
 
-# Ordered income groups with monotonically decreasing Lightness (L: 72 -> 56 -> 42 -> 28)
-# so they remain clearly distinguishable even in black-and-white print.
+# Ordered income groups with monotonically decreasing Lightness (L: 70 -> 56 -> 46 -> 34)
 INCOME_GROUP_HSL: dict[str, HSLColor] = {
     "Thu nhập thấp (Low)": HSLColor(210, 22, 70),
     "Trung bình thấp (Lower-middle)": HSLColor(36, 85, 56),
@@ -64,59 +101,75 @@ INCOME_GROUP_ORDER: list[str] = [
     "Thu nhập thấp (Low)",
 ]
 
-# Sequential scales (monochromatic HSL ramps — never rainbow/jet)
-SEQUENTIAL_BLUE_SCALE: list[list[object]] = [
-    [0.0, HSLColor(214, 45, 95).to_hex()],
-    [0.25, HSLColor(214, 65, 80).to_hex()],
-    [0.5, HSLColor(217, 78, 62).to_hex()],
-    [0.75, HSLColor(221, 83, 45).to_hex()],
-    [1.0, HSLColor(224, 85, 28).to_hex()],
-]
+FUEL_COLORS_HSL: dict[str, HSLColor] = {
+    "Than đá (Coal)": HSLColor(220, 20, 26),
+    "Dầu mỏ (Oil)": HSLColor(24, 88, 48),
+    "Khí tự nhiên (Gas)": HSLColor(38, 88, 58),
+    "Xi măng (Cement)": HSLColor(214, 15, 72),
+}
 
-SEQUENTIAL_ORANGE_SCALE: list[list[object]] = [
-    [0.0, HSLColor(35, 75, 96).to_hex()],
-    [0.25, HSLColor(32, 88, 80).to_hex()],
-    [0.5, HSLColor(27, 92, 62).to_hex()],
-    [0.75, HSLColor(22, 92, 46).to_hex()],
-    [1.0, HSLColor(16, 88, 30).to_hex()],
-]
-
-SEQUENTIAL_GRAY_SCALE: list[list[object]] = [
-    [0.0, "#f8fafc"],
-    [0.25, "#cbd5e1"],
-    [0.5, "#94a3b8"],
-    [0.75, "#475569"],
-    [1.0, "#0f172a"],
-]
+ELEC_COLORS_HSL: dict[str, HSLColor] = {
+    "Điện hóa thạch (Fossil)": HSLColor(215, 16, 46),
+    "Thủy điện (Hydro)": HSLColor(204, 82, 44),
+    "Điện mặt trời (Solar)": HSLColor(42, 94, 52),
+    "Điện gió (Wind)": HSLColor(186, 75, 40),
+    "Điện hạt nhân (Nuclear)": HSLColor(262, 55, 52),
+}
 
 
-def color_hex(token: str, *, grayscale: bool = False) -> str:
-    c = HSL_TOKENS[token]
-    return c.to_grayscale_hex() if grayscale else c.to_hex()
-
-
-def color_rgba(token: str, alpha: float = 1.0, *, grayscale: bool = False) -> str:
-    c = HSL_TOKENS[token]
+def resolve_vision_mode(vision_mode: VisionMode = "normal", grayscale: bool = False) -> VisionMode:
     if grayscale:
-        r, g, b = colorsys.hls_to_rgb(c.h / 360.0, c.l / 100.0, c.s / 100.0)
-        v = int(round((0.2126 * r + 0.7152 * g + 0.0722 * b) * 255))
-        return f"rgba({v}, {v}, {v}, {alpha:.3f})"
-    return c.to_rgba(alpha)
+        return "grayscale"
+    return vision_mode
 
 
-def income_color_map(*, grayscale: bool = False) -> dict[str, str]:
-    return {
-        label: (c.to_grayscale_hex() if grayscale else c.to_hex())
-        for label, c in INCOME_GROUP_HSL.items()
-    }
+def color_hex(token: str, *, grayscale: bool = False, vision_mode: VisionMode = "normal") -> str:
+    mode = resolve_vision_mode(vision_mode, grayscale)
+    return HSL_TOKENS[token].to_hex(mode)
 
 
-def sequential_scale(kind: str = "blue", *, grayscale: bool = False) -> list[list[object]]:
-    if grayscale:
-        return SEQUENTIAL_GRAY_SCALE
+def color_rgba(token: str, alpha: float = 1.0, *, grayscale: bool = False, vision_mode: VisionMode = "normal") -> str:
+    mode = resolve_vision_mode(vision_mode, grayscale)
+    return HSL_TOKENS[token].to_rgba(alpha, mode)
+
+
+def income_color_map(*, grayscale: bool = False, vision_mode: VisionMode = "normal") -> dict[str, str]:
+    mode = resolve_vision_mode(vision_mode, grayscale)
+    return {label: c.to_hex(mode) for label, c in INCOME_GROUP_HSL.items()}
+
+
+def sequential_scale(kind: str = "blue", *, grayscale: bool = False, vision_mode: VisionMode = "normal") -> list[list[object]]:
+    mode = resolve_vision_mode(vision_mode, grayscale)
     if kind == "orange":
-        return SEQUENTIAL_ORANGE_SCALE
-    return SEQUENTIAL_BLUE_SCALE
+        stops = [
+            (0.0, HSLColor(35, 75, 96)),
+            (0.25, HSLColor(32, 88, 80)),
+            (0.5, HSLColor(27, 92, 62)),
+            (0.75, HSLColor(22, 92, 46)),
+            (1.0, HSLColor(16, 88, 30)),
+        ]
+    else:
+        stops = [
+            (0.0, HSLColor(214, 45, 95)),
+            (0.25, HSLColor(214, 65, 80)),
+            (0.5, HSLColor(217, 78, 62)),
+            (0.75, HSLColor(221, 83, 45)),
+            (1.0, HSLColor(224, 85, 28)),
+        ]
+    return [[pos, c.to_hex(mode)] for pos, c in stops]
+
+
+def diverging_scale(*, grayscale: bool = False, vision_mode: VisionMode = "normal") -> list[list[object]]:
+    """Colorblind-safe diverging scale: Burnt Orange (-1) -> White (0) -> Cobalt Blue (+1)."""
+    mode = resolve_vision_mode(vision_mode, grayscale)
+    stops = [
+        (0.0, HSLColor(20, 90, 42)),
+        (0.25, HSLColor(28, 88, 70)),
+        (0.5, HSLColor(0, 0, 98)),
+        (0.75, HSLColor(214, 78, 68)),
+        (1.0, HSLColor(221, 83, 38)),
+    ]
+    return [[pos, c.to_hex(mode)] for pos, c in stops]
 
 
 def get_hsl_palette_table() -> list[dict[str, str]]:
@@ -126,7 +179,7 @@ def get_hsl_palette_table() -> list[dict[str, str]]:
         "ink_primary": "Chữ chính / Tiêu đề",
         "ink_secondary": "Chú thích / Nhãn trục",
         "muted_context": "Dữ liệu bối cảnh (Nền xám)",
-        "accent_primary": "Màu nhấn chính (Focus)",
+        "accent_primary": "Màu nhấn chính (Focus / Vietnam)",
         "accent_clean": "Tích cực / Năng lượng sạch",
         "accent_warning": "Cảnh báo / Phát thải cao",
     }
@@ -136,8 +189,9 @@ def get_hsl_palette_table() -> list[dict[str, str]]:
             {
                 "Vai trò": desc,
                 "Hệ màu HSL": c.to_css(),
-                "Mã Hex": c.to_hex(),
-                "Khi in trắng đen (Grayscale)": c.to_grayscale_hex(),
+                "Mã Hex (Chuẩn)": c.to_hex("normal"),
+                "Mù màu (Deuteranopia)": c.to_deuteranopia_hex(),
+                "In trắng đen (Grayscale)": c.to_grayscale_hex(),
                 "Độ sáng (L%)": f"{c.l:.0f}%",
             }
         )
@@ -153,6 +207,7 @@ def apply_swd_layout(
     height: int = 440,
     show_legend: bool = False,
     grayscale: bool = False,
+    vision_mode: VisionMode = "normal",
     x_title: str | None = None,
     y_title: str | None = None,
     x_grid: bool = False,
@@ -160,8 +215,9 @@ def apply_swd_layout(
     margin_extra_bottom: int = 0,
 ) -> go.Figure:
     """Apply Storytelling with Data decluttering & visual hierarchy defaults to any Plotly figure."""
-    ink = color_hex("ink_primary", grayscale=grayscale)
-    sub_ink = color_hex("ink_secondary", grayscale=grayscale)
+    mode = resolve_vision_mode(vision_mode, grayscale)
+    ink = color_hex("ink_primary", vision_mode=mode)
+    sub_ink = color_hex("ink_secondary", vision_mode=mode)
     grid_rgba = "rgba(148, 163, 184, 0.22)"
 
     title_html = f"<b>{title}</b>"
@@ -178,9 +234,9 @@ def apply_swd_layout(
             text=title_html,
             x=0.0,
             xanchor="left",
-            y=0.97,
+            y=0.98,
             yanchor="top",
-            font=dict(size=16, color=ink),
+            font=dict(size=15, color=ink),
         ),
         showlegend=show_legend,
         legend=dict(
@@ -192,7 +248,7 @@ def apply_swd_layout(
             title=None,
             font=dict(size=11, color=sub_ink),
         ),
-        margin=dict(l=55, r=30, t=88 if subtitle else 62, b=58 + margin_extra_bottom),
+        margin=dict(l=58, r=30, t=88 if subtitle else 62, b=58 + margin_extra_bottom),
         hoverlabel=dict(bgcolor="#ffffff", bordercolor="#cbd5e1", font=dict(size=12, color=ink)),
     )
 
@@ -237,51 +293,57 @@ def inject_dashboard_css() -> str:
     return """
     <style>
     .stApp {
-        background-color: #FAFAFA;
-        color: #1E293B;
+        background-color: #F4F6F9;
+        color: #0F172A;
     }
-    .hero-box {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-left: 5px solid #2563EB;
-        border-radius: 10px;
-        padding: 1.15rem 1.4rem;
+    section[data-testid="stSidebar"] {
+        background-color: #FFFFFF;
+        border-right: 1px solid #E2E8F0;
+    }
+    .bi-header {
+        background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+        color: #FFFFFF;
+        border-radius: 12px;
+        padding: 1.25rem 1.6rem;
         margin-bottom: 1rem;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
     }
-    .hero-kicker {
-        font-size: 0.78rem;
-        letter-spacing: 0.08em;
+    .bi-kicker {
+        font-size: 0.74rem;
+        letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: #64748B;
+        color: #93C5FD;
         font-weight: 600;
         margin-bottom: 0.25rem;
     }
-    .hero-title {
-        font-size: 1.75rem;
+    .bi-title {
+        font-size: 1.65rem;
         font-weight: 700;
-        color: #0F172A;
+        color: #FFFFFF;
         line-height: 1.2;
-        margin-bottom: 0.35rem;
+        margin-bottom: 0.3rem;
     }
-    .hero-sub {
-        font-size: 0.95rem;
-        color: #475569;
+    .bi-sub {
+        font-size: 0.92rem;
+        color: #E2E8F0;
         margin: 0;
     }
     div[data-testid="stMetric"] {
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
+        border-top: 3px solid #2563EB;
         border-radius: 10px;
-        padding: 0.85rem 1rem;
+        padding: 0.9rem 1.05rem;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
-    .story-callout {
-        background: #F8FAFC;
+    .insight-card {
+        background: #FFFFFF;
         border: 1px solid #E2E8F0;
-        border-left: 4px solid #0284C7;
+        border-left: 4px solid #2563EB;
         border-radius: 8px;
-        padding: 0.8rem 1rem;
-        margin: 0.6rem 0 1rem 0;
-        font-size: 0.92rem;
+        padding: 0.85rem 1.05rem;
+        margin: 0.5rem 0 0.9rem 0;
+        font-size: 0.9rem;
         color: #334155;
     }
     </style>

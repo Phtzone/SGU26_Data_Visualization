@@ -8,10 +8,12 @@ from src.data_pipeline import COLUMN_LABELS_VI
 from src.stats_utils import compute_group_ci, compute_loess_curve, forecast_series_with_ci
 from src.theme import (
     INCOME_GROUP_ORDER,
+    VisionMode,
     apply_swd_layout,
     color_hex,
     color_rgba,
     income_color_map,
+    resolve_vision_mode,
     sequential_scale,
 )
 
@@ -23,8 +25,10 @@ def build_global_choropleth(
     metric: str = "co2_per_capita",
     focus_country: str | None = None,
     grayscale: bool = False,
+    vision_mode: VisionMode = "normal",
 ) -> go.Figure:
     """Spatial choropleth map using monochromatic HSL sequential scale (never rainbow)."""
+    mode = resolve_vision_mode(vision_mode, grayscale)
     slice_df = df[(df["year"] == year) & df[metric].notna()].copy()
     metric_label = COLUMN_LABELS_VI.get(metric, metric)
     scale_kind = "blue" if "renewables" in metric else "orange"
@@ -38,7 +42,7 @@ def build_global_choropleth(
             locations=slice_df["iso_code"],
             z=slice_df[metric],
             text=slice_df["country"],
-            colorscale=sequential_scale(scale_kind, grayscale=grayscale),
+            colorscale=sequential_scale(scale_kind, vision_mode=mode),
             zmin=0,
             zmax=zmax,
             marker_line_color="#ffffff",
@@ -104,8 +108,10 @@ def build_top_countries_horizontal_bar(
     top_n: int = 12,
     focus_country: str | None = None,
     grayscale: bool = False,
+    vision_mode: VisionMode = "normal",
 ) -> go.Figure:
     """Decluttered Horizontal Bar Chart (zero baseline, sorted descending, gray + strategic accent)."""
+    mode = resolve_vision_mode(vision_mode, grayscale)
     slice_df = df[(df["year"] == year) & df[metric].notna()].copy()
     top_df = slice_df.sort_values(metric, ascending=False).head(top_n).copy()
 
@@ -115,9 +121,9 @@ def build_top_countries_horizontal_bar(
             top_df = pd.concat([top_df, focus_row], ignore_index=True)
 
     metric_label = COLUMN_LABELS_VI.get(metric, metric)
-    accent = color_hex("accent_clean" if "renewables" in metric else "accent_warning", grayscale=grayscale)
-    focus_col = color_hex("accent_primary", grayscale=grayscale)
-    muted = color_hex("muted_context", grayscale=grayscale)
+    accent = color_hex("accent_clean" if "renewables" in metric else "accent_warning", vision_mode=mode)
+    focus_col = color_hex("accent_primary", vision_mode=mode)
+    muted = color_hex("muted_context", vision_mode=mode)
 
     colors: list[str] = []
     for idx, country in enumerate(top_df["country"]):
@@ -173,16 +179,18 @@ def build_emissions_timeseries_with_forecast(
     year_range: tuple[int, int] = (1990, 2024),
     horizon_years: int = 10,
     grayscale: bool = False,
+    vision_mode: VisionMode = "normal",
 ) -> tuple[go.Figure, dict[str, float]]:
     """
     Time series by World Bank income group + World total forecast to +10 years with 95% Prediction Interval.
     Applies Gestalt Enclosure for forecast zone, Direct Labeling, and key historical annotations.
     """
+    mode = resolve_vision_mode(vision_mode, grayscale)
     start_y, end_y = year_range
     inc_slice = income_agg_df[(income_agg_df["year"] >= start_y) & (income_agg_df["year"] <= end_y)].copy()
     world_slice = world_df[(world_df["year"] >= start_y) & (world_df["year"] <= end_y)].copy()
 
-    cmap = income_color_map(grayscale=grayscale)
+    cmap = income_color_map(vision_mode=mode)
     fig = go.Figure()
 
     # Plot each income group with direct end-of-line label (no separate legend needed)
@@ -330,13 +338,15 @@ def build_renewables_slopegraph(
     top_n: int = 10,
     focus_country: str | None = None,
     grayscale: bool = False,
+    vision_mode: VisionMode = "normal",
 ) -> go.Figure:
     """Slopegraph comparing renewables share of electricity between two milestone years."""
+    mode = resolve_vision_mode(vision_mode, grayscale)
     metric = "renewables_share_elec"
     sub = df[df["year"].isin([start_year, end_year]) & df[metric].notna()].copy()
     pivot = sub.pivot_table(index="country", columns="year", values=metric, aggfunc="mean").dropna()
     if pivot.empty:
-        return apply_swd_layout(go.Figure(), title="Không đủ dữ liệu để vẽ Slopegraph", grayscale=grayscale)
+        return apply_swd_layout(go.Figure(), title="Không đủ dữ liệu để vẽ Slopegraph", vision_mode=mode)
 
     # Filter to substantial economies (population >= 10M in end_year) to avoid tiny island noise
     pop_end = df[(df["year"] == end_year) & (df["population"] >= 10_000_000)]["country"].unique()
@@ -350,9 +360,9 @@ def build_renewables_slopegraph(
     if focus_country and focus_country in pivot.index and focus_country not in selected.index:
         selected = pd.concat([selected, pivot.loc[[focus_country]]])
 
-    clean_col = color_hex("accent_clean", grayscale=grayscale)
-    focus_col = color_hex("accent_primary", grayscale=grayscale)
-    muted = color_hex("muted_context", grayscale=grayscale)
+    clean_col = color_hex("accent_clean", vision_mode=mode)
+    focus_col = color_hex("accent_primary", vision_mode=mode)
+    muted = color_hex("muted_context", vision_mode=mode)
 
     fig = go.Figure()
     for idx, (country, row) in enumerate(selected.iterrows()):
@@ -426,8 +436,10 @@ def build_distribution_violin_box(
     year: int,
     metric: str = "co2_per_capita",
     grayscale: bool = False,
+    vision_mode: VisionMode = "normal",
 ) -> go.Figure:
     """Statistical distribution plot (Violin + Box + jittered points with alpha-blending) + sample size n."""
+    mode = resolve_vision_mode(vision_mode, grayscale)
     slice_df = df[
         (df["year"] == year)
         & df[metric].notna()
@@ -435,7 +447,7 @@ def build_distribution_violin_box(
         & df["income_group"].isin(INCOME_GROUP_ORDER)
     ].copy()
 
-    cmap = income_color_map(grayscale=grayscale)
+    cmap = income_color_map(vision_mode=mode)
     metric_label = COLUMN_LABELS_VI.get(metric, metric)
     fig = go.Figure()
 
@@ -484,19 +496,21 @@ def build_ci_error_bar_chart(
     year: int,
     metric: str = "co2_per_capita",
     grayscale: bool = False,
+    vision_mode: VisionMode = "normal",
 ) -> tuple[go.Figure, pd.DataFrame]:
     """Dot plot with 95% Confidence Interval error bars per income group (Mục 2.2)."""
+    mode = resolve_vision_mode(vision_mode, grayscale)
     slice_df = df[(df["year"] == year) & df["income_group"].isin(INCOME_GROUP_ORDER)].copy()
     ci_df = compute_group_ci(slice_df, group_col="income_group", value_col=metric, confidence=0.95)
     if ci_df.empty:
-        return apply_swd_layout(go.Figure(), title="Không đủ dữ liệu tính 95% CI", grayscale=grayscale), ci_df
+        return apply_swd_layout(go.Figure(), title="Không đủ dữ liệu tính 95% CI", vision_mode=mode), ci_df
 
     ci_df["order"] = ci_df["income_group"].map({g: i for i, g in enumerate(INCOME_GROUP_ORDER)})
     ci_df = ci_df.sort_values("order").reset_index(drop=True)
     ci_df["label"] = ci_df.apply(lambda r: f"{r['income_group'].split(' (')[0]} (n={int(r['n'])})", axis=1)
 
-    accent = color_hex("accent_primary", grayscale=grayscale)
-    median_col = color_hex("accent_warning", grayscale=grayscale)
+    accent = color_hex("accent_primary", vision_mode=mode)
+    median_col = color_hex("accent_warning", vision_mode=mode)
     metric_label = COLUMN_LABELS_VI.get(metric, metric)
 
     fig = go.Figure()
@@ -558,8 +572,10 @@ def build_decoupling_bubble_loess(
     year: int,
     focus_country: str | None = None,
     grayscale: bool = False,
+    vision_mode: VisionMode = "normal",
 ) -> go.Figure:
     """Multivariate Bubble Scatterplot (GDP/capita vs CO2/capita, size=population) with LOESS smoother."""
+    mode = resolve_vision_mode(vision_mode, grayscale)
     slice_df = df[
         (df["year"] == year)
         & df["gdp_per_capita"].notna()
@@ -570,12 +586,12 @@ def build_decoupling_bubble_loess(
     ].copy()
 
     if slice_df.empty:
-        return apply_swd_layout(go.Figure(), title="Không đủ dữ liệu GDP & CO₂ cho năm đã chọn", grayscale=grayscale)
+        return apply_swd_layout(go.Figure(), title="Không đủ dữ liệu GDP & CO₂ cho năm đã chọn", vision_mode=mode)
 
-    cmap = income_color_map(grayscale=grayscale)
-    muted = color_hex("muted_context", grayscale=grayscale)
-    focus_col = color_hex("accent_primary", grayscale=grayscale)
-    loess_col = color_hex("ink_primary", grayscale=grayscale)
+    cmap = income_color_map(vision_mode=mode)
+    muted = color_hex("muted_context", vision_mode=mode)
+    focus_col = color_hex("accent_primary", vision_mode=mode)
+    loess_col = color_hex("ink_primary", vision_mode=mode)
 
     sizes = np.sqrt(slice_df["population"] / slice_df["population"].max()) * 42 + 6
     slice_df["bubble_size"] = sizes
@@ -670,10 +686,12 @@ def build_missingness_heatmap(
     missing_matrix: pd.DataFrame,
     *,
     grayscale: bool = False,
+    vision_mode: VisionMode = "normal",
 ) -> go.Figure:
     """Matrix Visualization (seriated by missing rate) showing % missing by Decade x Indicator."""
+    mode = resolve_vision_mode(vision_mode, grayscale)
     if missing_matrix.empty:
-        return apply_swd_layout(go.Figure(), title="Không có dữ liệu thiếu", grayscale=grayscale)
+        return apply_swd_layout(go.Figure(), title="Không có dữ liệu thiếu", vision_mode=mode)
 
     pretty_cols = [COLUMN_LABELS_VI.get(c, c) for c in missing_matrix.columns]
     z = missing_matrix.to_numpy(dtype=float)
@@ -683,7 +701,7 @@ def build_missingness_heatmap(
             z=z,
             x=pretty_cols,
             y=missing_matrix.index.tolist(),
-            colorscale=sequential_scale("orange", grayscale=grayscale),
+            colorscale=sequential_scale("orange", vision_mode=mode),
             zmin=0,
             zmax=100,
             text=np.vectorize(lambda v: f"{v:.0f}%")(z),
@@ -715,8 +733,10 @@ def build_missingness_by_income_bar(
     columns: list[str],
     start_year: int = 1990,
     grayscale: bool = False,
+    vision_mode: VisionMode = "normal",
 ) -> go.Figure:
     """Horizontal bar showing average missing rate across key indicators by income group (1990-2024)."""
+    mode = resolve_vision_mode(vision_mode, grayscale)
     sub = raw_countries[
         (raw_countries["year"] >= start_year) & raw_countries["income_group"].isin(INCOME_GROUP_ORDER)
     ].copy()
@@ -728,8 +748,8 @@ def build_missingness_by_income_bar(
         .sort_values("missing_pct", ascending=False)
     )
 
-    warn = color_hex("accent_warning", grayscale=grayscale)
-    muted = color_hex("muted_context", grayscale=grayscale)
+    warn = color_hex("accent_warning", vision_mode=mode)
+    muted = color_hex("muted_context", vision_mode=mode)
     colors = [warn if i == 0 else muted for i in range(len(rates))]
 
     fig = go.Figure(
@@ -760,3 +780,19 @@ def build_missingness_by_income_bar(
     fig.update_xaxes(rangemode="tozero", range=[0, max(rates["missing_pct"].max() * 1.2, 10)])
     fig.update_layout(margin=dict(l=140, r=45, t=88, b=58))
     return fig
+
+
+from src.charts_advanced import (  # noqa: E402, F401
+    build_accessibility_3way_audit,
+    build_annual_vs_cumulative_comparison,
+    build_asean_small_multiples,
+    build_correlation_matrix_seriated,
+    build_decoupling_trajectory,
+    build_emitters_bump_chart,
+    build_forecast_comparison_and_residuals,
+    build_fuel_and_electricity_mix,
+    build_histogram_binwidth_sensitivity,
+    build_kaya_identity_small_multiples,
+    build_parallel_coordinates_multivariate,
+    build_production_vs_consumption_co2,
+)

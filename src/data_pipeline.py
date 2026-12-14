@@ -6,12 +6,31 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 from src.theme import INCOME_GROUP_ORDER
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw"
 PROCESSED_DATA_DIR = PROJECT_ROOT / "data" / "processed"
+
+ASEAN_COUNTRIES: list[str] = [
+    "Vietnam",
+    "Thailand",
+    "Indonesia",
+    "Malaysia",
+    "Philippines",
+    "Singapore",
+]
+
+DECOUPLING_BENCHMARKS: list[str] = [
+    "United States",
+    "Germany",
+    "United Kingdom",
+    "China",
+    "India",
+    "Vietnam",
+]
 
 CO2_COLUMNS = [
     "country",
@@ -22,11 +41,17 @@ CO2_COLUMNS = [
     "co2",
     "co2_per_capita",
     "co2_per_gdp",
+    "co2_per_unit_energy",
+    "consumption_co2",
+    "consumption_co2_per_capita",
     "coal_co2",
     "oil_co2",
     "gas_co2",
+    "cement_co2",
+    "flaring_co2",
     "share_global_co2",
     "cumulative_co2",
+    "energy_per_gdp",
 ]
 
 ENERGY_COLUMNS = [
@@ -39,6 +64,9 @@ ENERGY_COLUMNS = [
     "renewables_share_elec",
     "fossil_share_energy",
     "fossil_share_elec",
+    "coal_share_elec",
+    "gas_share_elec",
+    "oil_share_elec",
     "solar_share_elec",
     "wind_share_elec",
     "hydro_share_elec",
@@ -49,6 +77,7 @@ ENERGY_COLUMNS = [
 MISSING_EDA_COLUMNS = [
     "co2",
     "co2_per_capita",
+    "consumption_co2",
     "gdp",
     "population",
     "primary_energy_consumption",
@@ -58,17 +87,34 @@ MISSING_EDA_COLUMNS = [
     "carbon_intensity_elec",
 ]
 
+CORRELATION_COLUMNS = [
+    "gdp_per_capita",
+    "co2_per_capita",
+    "energy_per_capita",
+    "co2_per_unit_energy",
+    "renewables_share_elec",
+    "fossil_share_elec",
+    "carbon_intensity_elec",
+    "consumption_co2_per_capita",
+]
+
 COLUMN_LABELS_VI: dict[str, str] = {
-    "co2": "Tổng phát thải CO₂ (triệu tấn)",
+    "co2": "Tổng phát thải CO₂ (Mt)",
+    "cumulative_co2": "CO₂ tích lũy lịch sử (Mt)",
+    "consumption_co2": "CO₂ theo tiêu dùng (Mt)",
+    "consumption_co2_per_capita": "CO₂ tiêu dùng/người (tấn)",
     "co2_per_capita": "CO₂ bình quân đầu người (tấn/người)",
+    "co2_per_unit_energy": "Cường độ carbon năng lượng (kgCO₂/kWh)",
+    "energy_per_gdp": "Cường độ năng lượng GDP (kWh/$)",
     "gdp": "GDP (USD chuẩn hóa)",
     "gdp_per_capita": "GDP bình quân đầu người (USD)",
     "population": "Dân số",
     "primary_energy_consumption": "Tiêu thụ năng lượng sơ cấp (TWh)",
-    "renewables_share_energy": "Tỷ trọng năng lượng tái tạo (% năng lượng)",
-    "renewables_share_elec": "Tỷ trọng điện tái tạo (% điện)",
-    "fossil_share_elec": "Tỷ trọng điện hóa thạch (% điện)",
-    "carbon_intensity_elec": "Cường độ carbon điện năng (gCO₂/kWh)",
+    "energy_per_capita": "Năng lượng/người (kWh)",
+    "renewables_share_energy": "Tỷ trọng năng lượng tái tạo (%)",
+    "renewables_share_elec": "Tỷ trọng điện tái tạo (%)",
+    "fossil_share_elec": "Tỷ trọng điện hóa thạch (%)",
+    "carbon_intensity_elec": "Cường độ carbon điện (gCO₂/kWh)",
 }
 
 OWID_INCOME_ENTITIES: dict[str, str] = {
@@ -79,14 +125,16 @@ OWID_INCOME_ENTITIES: dict[str, str] = {
 }
 
 DATA_DICTIONARY: list[dict[str, str]] = [
-    {"Biến / Trường": "country", "Loại biến": "Định danh (Nominal)", "Đơn vị / Miền giá trị": "200+ quốc gia", "Ý nghĩa phân tích": "Định danh thực thể quốc gia"},
+    {"Biến / Trường": "country", "Loại biến": "Định danh (Nominal)", "Đơn vị / Miền giá trị": "220+ quốc gia", "Ý nghĩa phân tích": "Định danh thực thể quốc gia"},
     {"Biến / Trường": "iso_code", "Loại biến": "Không gian (Spatial)", "Đơn vị / Miền giá trị": "Mã ISO-3 (VNM, USA, CHN...)", "Ý nghĩa phân tích": "Ánh xạ bản đồ địa lý toàn cầu (Choropleth)"},
     {"Biến / Trường": "income_group", "Loại biến": "Thứ tự (Ordinal)", "Đơn vị / Miền giá trị": "Low → Lower-middle → Upper-middle → High", "Ý nghĩa phân tích": "Phân tầng phát triển kinh tế (4 bậc)"},
-    {"Biến / Trường": "year", "Loại biến": "Thời gian (Temporal)", "Đơn vị / Miền giá trị": "1900 – 2024 (phân tích sâu 1990 – 2024)", "Ý nghĩa phân tích": "Trục chuỗi thời gian và dự báo 2025 – 2035"},
-    {"Biến / Trường": "co2", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "Triệu tấn CO₂ (Mt)", "Ý nghĩa phân tích": "Quy mô tổng phát thải quốc gia/nhóm"},
-    {"Biến / Trường": "co2_per_capita", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "Tấn CO₂ / người", "Ý nghĩa phân tích": "Đo lường công bằng phát thải giữa các nước"},
+    {"Biến / Trường": "year", "Loại biến": "Thời gian (Temporal)", "Đơn vị / Miền giá trị": "1900 – 2025 (phân tích sâu 1990 – 2025)", "Ý nghĩa phân tích": "Trục chuỗi thời gian, Kaya Identity & dự báo 2035"},
+    {"Biến / Trường": "co2 / cumulative_co2", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "Triệu tấn CO₂ (Mt)", "Ý nghĩa phân tích": "So sánh trách nhiệm hiện tại vs tích lũy lịch sử"},
+    {"Biến / Trường": "consumption_co2", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "Triệu tấn CO₂ (Mt)", "Ý nghĩa phân tích": "Phát thải điều chỉnh thương mại (xuất/nhập khẩu)"},
+    {"Biến / Trường": "co2_per_capita", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "Tấn CO₂ / người", "Ý nghĩa phân tích": "Đo lường công bằng phát thải bình quân"},
     {"Biến / Trường": "gdp_per_capita", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "USD quốc tế / người", "Ý nghĩa phân tích": "Phân tích tách rời tăng trưởng (Decoupling)"},
-    {"Biến / Trường": "renewables_share_energy", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "% tổng năng lượng sơ cấp (0–100%)", "Ý nghĩa phân tích": "Tốc độ chuyển dịch sang năng lượng sạch"},
+    {"Biến / Trường": "energy_per_gdp & co2_per_unit_energy", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "kWh/$ & kgCO₂/kWh", "Ý nghĩa phân tích": "2 đòn bẩy cốt lõi trong phương trình Kaya Identity"},
+    {"Biến / Trường": "renewables_share_elec", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "% sản lượng điện (0–100%)", "Ý nghĩa phân tích": "Tốc độ chuyển dịch năng lượng sạch"},
     {"Biến / Trường": "carbon_intensity_elec", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "gCO₂ / kWh", "Ý nghĩa phân tích": "Mức độ sạch của lưới điện quốc gia"},
 ]
 
@@ -108,7 +156,6 @@ def _read_selected_csv(path: Path, desired_columns: list[str]) -> pd.DataFrame:
 
 
 def _assign_income_group_from_gdp(df: pd.DataFrame) -> pd.Series:
-    """Assign each country a stable World Bank-style Ordinal income tier using latest GDP/capita."""
     latest_gdp = (
         df.dropna(subset=["gdp_per_capita"])
         .sort_values("year")
@@ -136,6 +183,14 @@ def _add_decade_label(years: pd.Series) -> pd.Series:
     return decade_start.astype(str) + "s"
 
 
+def latest_complete_year(df: pd.DataFrame, col: str, min_countries: int = 120) -> int:
+    counts = df.dropna(subset=[col]).groupby("year")["iso_code"].nunique()
+    if counts.empty:
+        return int(df["year"].max())
+    valid = counts[counts >= min_countries]
+    return int(valid.index.max()) if not valid.empty else int(counts.index.max())
+
+
 def build_owid_bundle(
     raw_dir: Path = RAW_DATA_DIR,
     *,
@@ -154,7 +209,6 @@ def build_owid_bundle(
 
     raw_full_row_count = len(co2_df)
 
-    # Merge CO2 + Energy on (country, year) keeping all CO2 rows
     energy_extra_cols = [c for c in energy_df.columns if c not in ("country", "year", "iso_code")]
     merged = co2_df.merge(
         energy_df[["country", "year"] + energy_extra_cols],
@@ -162,7 +216,6 @@ def build_owid_bundle(
         how="left",
     )
 
-    # Derived GDP per capita
     merged["gdp_per_capita"] = np.where(
         (merged["gdp"].notna()) & (merged["population"].notna()) & (merged["population"] > 0),
         merged["gdp"] / merged["population"],
@@ -170,25 +223,23 @@ def build_owid_bundle(
     )
     merged["decade"] = _add_decade_label(merged["year"])
 
-    # 1. Official OWID World Bank Income Aggregates + World total
     income_agg = merged[merged["country"].isin(OWID_INCOME_ENTITIES.keys())].copy()
     income_agg["income_group"] = income_agg["country"].map(OWID_INCOME_ENTITIES)
     income_agg = income_agg.sort_values(["income_group", "year"]).reset_index(drop=True)
 
     world_series = merged[merged["country"] == "World"].sort_values("year").reset_index(drop=True)
 
-    # 2. Real sovereign countries only (strict 3-letter ISO codes, excluding OWID_* aggregates)
     iso_str = merged["iso_code"].fillna("").astype(str)
     is_real_country = iso_str.str.match(r"^[A-Z]{3}$")
     raw_countries = merged[is_real_country & (merged["year"] >= 1950)].copy()
     raw_countries["income_group"] = _assign_income_group_from_gdp(raw_countries)
     raw_countries = raw_countries.sort_values(["country", "year"]).reset_index(drop=True)
 
-    # 3. Cleaned analysis dataset (1990-latest) with bounded linear interpolation (limit=2)
     clean_countries = raw_countries[raw_countries["year"] >= analysis_start_year].copy()
     impute_cols = [
         "co2",
         "co2_per_capita",
+        "consumption_co2",
         "gdp",
         "gdp_per_capita",
         "primary_energy_consumption",
@@ -201,22 +252,30 @@ def build_owid_bundle(
     for col in impute_cols:
         if col not in clean_countries.columns:
             continue
+        before_series = clean_countries[col].dropna()
         missing_before = int(clean_countries[col].isna().sum())
         total_rows = len(clean_countries)
         clean_countries[col] = (
             clean_countries.groupby("iso_code")[col]
             .transform(lambda s: s.interpolate(method="linear", limit=2, limit_area="inside"))
         )
+        after_series = clean_countries[col].dropna()
         missing_after = int(clean_countries[col].isna().sum())
         filled = missing_before - missing_after
+        ks_p = (
+            float(stats.ks_2samp(before_series, after_series).pvalue)
+            if len(before_series) > 5 and len(after_series) > 5
+            else 1.0
+        )
         imputation_rows.append(
             {
                 "Chỉ số": COLUMN_LABELS_VI.get(col, col),
                 "Tên cột": col,
-                "Thiếu trước xử lý (%)": round(missing_before / total_rows * 100.0, 1) if total_rows else 0.0,
-                "Thiếu sau nội suy (limit=2) (%)": round(missing_after / total_rows * 100.0, 1) if total_rows else 0.0,
-                "Số ô đã khôi phục": filled,
-                "Phương án xử lý": "Nội suy tuyến tính nội suy (≤2 năm) + giữ NaN nếu thiếu kéo dài để tránh bịa số liệu",
+                "Thiếu trước (%)": round(missing_before / total_rows * 100.0, 2) if total_rows else 0.0,
+                "Thiếu sau (%)": round(missing_after / total_rows * 100.0, 2) if total_rows else 0.0,
+                "Số ô khôi phục": filled,
+                "KS-test p-value": round(ks_p, 4),
+                "Kết luận phân phối": "Bảo toàn phân phối (p > 0.05)" if ks_p > 0.05 else "Cần lưu ý sai khác",
             }
         )
 

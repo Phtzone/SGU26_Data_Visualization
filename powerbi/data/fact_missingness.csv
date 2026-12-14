@@ -1,0 +1,401 @@
+﻿decade,income_group,indicator,indicator_vi,missing_pct,missing_count,total_rows
+1950s,Chưa phân loại,co2,Tổng phát thải CO₂ (Mt),46.61,275,590
+1950s,Chưa phân loại,co2_per_capita,CO₂ bình quân đầu người (tấn/người),46.61,275,590
+1950s,Chưa phân loại,consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,590,590
+1950s,Chưa phân loại,gdp,GDP (USD chuẩn hóa),100.0,590,590
+1950s,Chưa phân loại,population,Dân số,3.39,20,590
+1950s,Chưa phân loại,primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),100.0,590,590
+1950s,Chưa phân loại,renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,590,590
+1950s,Chưa phân loại,renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,590,590
+1950s,Chưa phân loại,fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,590,590
+1950s,Chưa phân loại,carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,590,590
+1950s,Thu nhập cao (High),co2,Tổng phát thải CO₂ (Mt),5.47,29,530
+1950s,Thu nhập cao (High),co2_per_capita,CO₂ bình quân đầu người (tấn/người),5.47,29,530
+1950s,Thu nhập cao (High),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,530,530
+1950s,Thu nhập cao (High),gdp,GDP (USD chuẩn hóa),12.08,64,530
+1950s,Thu nhập cao (High),population,Dân số,0.0,0,530
+1950s,Thu nhập cao (High),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),100.0,530,530
+1950s,Thu nhập cao (High),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,530,530
+1950s,Thu nhập cao (High),renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,530,530
+1950s,Thu nhập cao (High),fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,530,530
+1950s,Thu nhập cao (High),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,530,530
+1950s,Thu nhập thấp (Low),co2,Tổng phát thải CO₂ (Mt),8.75,28,320
+1950s,Thu nhập thấp (Low),co2_per_capita,CO₂ bình quân đầu người (tấn/người),8.75,28,320
+1950s,Thu nhập thấp (Low),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,320,320
+1950s,Thu nhập thấp (Low),gdp,GDP (USD chuẩn hóa),3.12,10,320
+1950s,Thu nhập thấp (Low),population,Dân số,0.0,0,320
+1950s,Thu nhập thấp (Low),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),100.0,320,320
+1950s,Thu nhập thấp (Low),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,320,320
+1950s,Thu nhập thấp (Low),renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,320,320
+1950s,Thu nhập thấp (Low),fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,320,320
+1950s,Thu nhập thấp (Low),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,320,320
+1950s,Trung bình cao (Upper-middle),co2,Tổng phát thải CO₂ (Mt),2.62,11,420
+1950s,Trung bình cao (Upper-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),2.62,11,420
+1950s,Trung bình cao (Upper-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,420,420
+1950s,Trung bình cao (Upper-middle),gdp,GDP (USD chuẩn hóa),16.19,68,420
+1950s,Trung bình cao (Upper-middle),population,Dân số,0.0,0,420
+1950s,Trung bình cao (Upper-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),100.0,420,420
+1950s,Trung bình cao (Upper-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,420,420
+1950s,Trung bình cao (Upper-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,420,420
+1950s,Trung bình cao (Upper-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,420,420
+1950s,Trung bình cao (Upper-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,420,420
+1950s,Trung bình thấp (Lower-middle),co2,Tổng phát thải CO₂ (Mt),10.81,40,370
+1950s,Trung bình thấp (Lower-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),10.81,40,370
+1950s,Trung bình thấp (Lower-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,370,370
+1950s,Trung bình thấp (Lower-middle),gdp,GDP (USD chuẩn hóa),10.81,40,370
+1950s,Trung bình thấp (Lower-middle),population,Dân số,0.0,0,370
+1950s,Trung bình thấp (Lower-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),100.0,370,370
+1950s,Trung bình thấp (Lower-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,370,370
+1950s,Trung bình thấp (Lower-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,370,370
+1950s,Trung bình thấp (Lower-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,370,370
+1950s,Trung bình thấp (Lower-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,370,370
+1960s,Chưa phân loại,co2,Tổng phát thải CO₂ (Mt),35.42,209,590
+1960s,Chưa phân loại,co2_per_capita,CO₂ bình quân đầu người (tấn/người),35.42,209,590
+1960s,Chưa phân loại,consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,590,590
+1960s,Chưa phân loại,gdp,GDP (USD chuẩn hóa),100.0,590,590
+1960s,Chưa phân loại,population,Dân số,3.39,20,590
+1960s,Chưa phân loại,primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),100.0,590,590
+1960s,Chưa phân loại,renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,590,590
+1960s,Chưa phân loại,renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,590,590
+1960s,Chưa phân loại,fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,590,590
+1960s,Chưa phân loại,carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,590,590
+1960s,Thu nhập cao (High),co2,Tổng phát thải CO₂ (Mt),1.32,7,530
+1960s,Thu nhập cao (High),co2_per_capita,CO₂ bình quân đầu người (tấn/người),1.32,7,530
+1960s,Thu nhập cao (High),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,530,530
+1960s,Thu nhập cao (High),gdp,GDP (USD chuẩn hóa),11.32,60,530
+1960s,Thu nhập cao (High),population,Dân số,0.0,0,530
+1960s,Thu nhập cao (High),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),59.43,315,530
+1960s,Thu nhập cao (High),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),59.43,315,530
+1960s,Thu nhập cao (High),renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,530,530
+1960s,Thu nhập cao (High),fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,530,530
+1960s,Thu nhập cao (High),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,530,530
+1960s,Thu nhập thấp (Low),co2,Tổng phát thải CO₂ (Mt),3.12,10,320
+1960s,Thu nhập thấp (Low),co2_per_capita,CO₂ bình quân đầu người (tấn/người),3.12,10,320
+1960s,Thu nhập thấp (Low),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,320,320
+1960s,Thu nhập thấp (Low),gdp,GDP (USD chuẩn hóa),3.12,10,320
+1960s,Thu nhập thấp (Low),population,Dân số,0.0,0,320
+1960s,Thu nhập thấp (Low),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),100.0,320,320
+1960s,Thu nhập thấp (Low),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,320,320
+1960s,Thu nhập thấp (Low),renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,320,320
+1960s,Thu nhập thấp (Low),fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,320,320
+1960s,Thu nhập thấp (Low),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,320,320
+1960s,Trung bình cao (Upper-middle),co2,Tổng phát thải CO₂ (Mt),2.38,10,420
+1960s,Trung bình cao (Upper-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),2.38,10,420
+1960s,Trung bình cao (Upper-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,420,420
+1960s,Trung bình cao (Upper-middle),gdp,GDP (USD chuẩn hóa),14.29,60,420
+1960s,Trung bình cao (Upper-middle),population,Dân số,0.0,0,420
+1960s,Trung bình cao (Upper-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),80.95,340,420
+1960s,Trung bình cao (Upper-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),80.95,340,420
+1960s,Trung bình cao (Upper-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,420,420
+1960s,Trung bình cao (Upper-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,420,420
+1960s,Trung bình cao (Upper-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,420,420
+1960s,Trung bình thấp (Lower-middle),co2,Tổng phát thải CO₂ (Mt),5.95,22,370
+1960s,Trung bình thấp (Lower-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),5.95,22,370
+1960s,Trung bình thấp (Lower-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,370,370
+1960s,Trung bình thấp (Lower-middle),gdp,GDP (USD chuẩn hóa),10.81,40,370
+1960s,Trung bình thấp (Lower-middle),population,Dân số,0.0,0,370
+1960s,Trung bình thấp (Lower-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),90.54,335,370
+1960s,Trung bình thấp (Lower-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),91.89,340,370
+1960s,Trung bình thấp (Lower-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,370,370
+1960s,Trung bình thấp (Lower-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,370,370
+1960s,Trung bình thấp (Lower-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,370,370
+1970s,Chưa phân loại,co2,Tổng phát thải CO₂ (Mt),25.59,151,590
+1970s,Chưa phân loại,co2_per_capita,CO₂ bình quân đầu người (tấn/người),27.29,161,590
+1970s,Chưa phân loại,consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,590,590
+1970s,Chưa phân loại,gdp,GDP (USD chuẩn hóa),100.0,590,590
+1970s,Chưa phân loại,population,Dân số,3.39,20,590
+1970s,Chưa phân loại,primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),100.0,590,590
+1970s,Chưa phân loại,renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,590,590
+1970s,Chưa phân loại,renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,590,590
+1970s,Chưa phân loại,fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,590,590
+1970s,Chưa phân loại,carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,590,590
+1970s,Thu nhập cao (High),co2,Tổng phát thải CO₂ (Mt),0.0,0,530
+1970s,Thu nhập cao (High),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,530
+1970s,Thu nhập cao (High),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,530,530
+1970s,Thu nhập cao (High),gdp,GDP (USD chuẩn hóa),8.68,46,530
+1970s,Thu nhập cao (High),population,Dân số,0.0,0,530
+1970s,Thu nhập cao (High),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),18.87,100,530
+1970s,Thu nhập cao (High),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),18.87,100,530
+1970s,Thu nhập cao (High),renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,530,530
+1970s,Thu nhập cao (High),fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,530,530
+1970s,Thu nhập cao (High),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,530,530
+1970s,Thu nhập thấp (Low),co2,Tổng phát thải CO₂ (Mt),3.12,10,320
+1970s,Thu nhập thấp (Low),co2_per_capita,CO₂ bình quân đầu người (tấn/người),3.12,10,320
+1970s,Thu nhập thấp (Low),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,320,320
+1970s,Thu nhập thấp (Low),gdp,GDP (USD chuẩn hóa),3.12,10,320
+1970s,Thu nhập thấp (Low),population,Dân số,0.0,0,320
+1970s,Thu nhập thấp (Low),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),100.0,320,320
+1970s,Thu nhập thấp (Low),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,320,320
+1970s,Thu nhập thấp (Low),renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,320,320
+1970s,Thu nhập thấp (Low),fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,320,320
+1970s,Thu nhập thấp (Low),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,320,320
+1970s,Trung bình cao (Upper-middle),co2,Tổng phát thải CO₂ (Mt),0.48,2,420
+1970s,Trung bình cao (Upper-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.48,2,420
+1970s,Trung bình cao (Upper-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,420,420
+1970s,Trung bình cao (Upper-middle),gdp,GDP (USD chuẩn hóa),12.86,54,420
+1970s,Trung bình cao (Upper-middle),population,Dân số,0.0,0,420
+1970s,Trung bình cao (Upper-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),61.9,260,420
+1970s,Trung bình cao (Upper-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),61.9,260,420
+1970s,Trung bình cao (Upper-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,420,420
+1970s,Trung bình cao (Upper-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,420,420
+1970s,Trung bình cao (Upper-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,420,420
+1970s,Trung bình thấp (Lower-middle),co2,Tổng phát thải CO₂ (Mt),5.41,20,370
+1970s,Trung bình thấp (Lower-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),5.41,20,370
+1970s,Trung bình thấp (Lower-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,370,370
+1970s,Trung bình thấp (Lower-middle),gdp,GDP (USD chuẩn hóa),9.73,36,370
+1970s,Trung bình thấp (Lower-middle),population,Dân số,0.0,0,370
+1970s,Trung bình thấp (Lower-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),81.08,300,370
+1970s,Trung bình thấp (Lower-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),81.35,301,370
+1970s,Trung bình thấp (Lower-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,370,370
+1970s,Trung bình thấp (Lower-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,370,370
+1970s,Trung bình thấp (Lower-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,370,370
+1980s,Chưa phân loại,co2,Tổng phát thải CO₂ (Mt),24.41,144,590
+1980s,Chưa phân loại,co2_per_capita,CO₂ bình quân đầu người (tấn/người),25.59,151,590
+1980s,Chưa phân loại,consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,590,590
+1980s,Chưa phân loại,gdp,GDP (USD chuẩn hóa),100.0,590,590
+1980s,Chưa phân loại,population,Dân số,3.39,20,590
+1980s,Chưa phân loại,primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),29.83,176,590
+1980s,Chưa phân loại,renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,590,590
+1980s,Chưa phân loại,renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,590,590
+1980s,Chưa phân loại,fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,590,590
+1980s,Chưa phân loại,carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,590,590
+1980s,Thu nhập cao (High),co2,Tổng phát thải CO₂ (Mt),0.0,0,530
+1980s,Thu nhập cao (High),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,530
+1980s,Thu nhập cao (High),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,530,530
+1980s,Thu nhập cao (High),gdp,GDP (USD chuẩn hóa),0.94,5,530
+1980s,Thu nhập cao (High),population,Dân số,0.0,0,530
+1980s,Thu nhập cao (High),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),8.49,45,530
+1980s,Thu nhập cao (High),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),14.15,75,530
+1980s,Thu nhập cao (High),renewables_share_elec,Tỷ trọng điện tái tạo (%),54.72,290,530
+1980s,Thu nhập cao (High),fossil_share_elec,Tỷ trọng điện hóa thạch (%),82.08,435,530
+1980s,Thu nhập cao (High),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,530,530
+1980s,Thu nhập thấp (Low),co2,Tổng phát thải CO₂ (Mt),3.12,10,320
+1980s,Thu nhập thấp (Low),co2_per_capita,CO₂ bình quân đầu người (tấn/người),3.12,10,320
+1980s,Thu nhập thấp (Low),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,320,320
+1980s,Thu nhập thấp (Low),gdp,GDP (USD chuẩn hóa),3.12,10,320
+1980s,Thu nhập thấp (Low),population,Dân số,0.0,0,320
+1980s,Thu nhập thấp (Low),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),0.0,0,320
+1980s,Thu nhập thấp (Low),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,320,320
+1980s,Thu nhập thấp (Low),renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,320,320
+1980s,Thu nhập thấp (Low),fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,320,320
+1980s,Thu nhập thấp (Low),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,320,320
+1980s,Trung bình cao (Upper-middle),co2,Tổng phát thải CO₂ (Mt),0.0,0,420
+1980s,Trung bình cao (Upper-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,420
+1980s,Trung bình cao (Upper-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,420,420
+1980s,Trung bình cao (Upper-middle),gdp,GDP (USD chuẩn hóa),0.0,0,420
+1980s,Trung bình cao (Upper-middle),population,Dân số,0.0,0,420
+1980s,Trung bình cao (Upper-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),19.05,80,420
+1980s,Trung bình cao (Upper-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),57.14,240,420
+1980s,Trung bình cao (Upper-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),76.19,320,420
+1980s,Trung bình cao (Upper-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),89.29,375,420
+1980s,Trung bình cao (Upper-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,420,420
+1980s,Trung bình thấp (Lower-middle),co2,Tổng phát thải CO₂ (Mt),5.41,20,370
+1980s,Trung bình thấp (Lower-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),5.41,20,370
+1980s,Trung bình thấp (Lower-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),100.0,370,370
+1980s,Trung bình thấp (Lower-middle),gdp,GDP (USD chuẩn hóa),0.0,0,370
+1980s,Trung bình thấp (Lower-middle),population,Dân số,0.0,0,370
+1980s,Trung bình thấp (Lower-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),14.86,55,370
+1980s,Trung bình thấp (Lower-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),79.73,295,370
+1980s,Trung bình thấp (Lower-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),89.19,330,370
+1980s,Trung bình thấp (Lower-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),95.95,355,370
+1980s,Trung bình thấp (Lower-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,370,370
+1990s,Chưa phân loại,co2,Tổng phát thải CO₂ (Mt),7.8,46,590
+1990s,Chưa phân loại,co2_per_capita,CO₂ bình quân đầu người (tấn/người),10.51,62,590
+1990s,Chưa phân loại,consumption_co2,CO₂ theo tiêu dùng (Mt),98.31,580,590
+1990s,Chưa phân loại,gdp,GDP (USD chuẩn hóa),100.0,590,590
+1990s,Chưa phân loại,population,Dân số,3.39,20,590
+1990s,Chưa phân loại,primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),27.8,164,590
+1990s,Chưa phân loại,renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,590,590
+1990s,Chưa phân loại,renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,590,590
+1990s,Chưa phân loại,fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,590,590
+1990s,Chưa phân loại,carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,590,590
+1990s,Thu nhập cao (High),co2,Tổng phát thải CO₂ (Mt),0.0,0,530
+1990s,Thu nhập cao (High),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,530
+1990s,Thu nhập cao (High),consumption_co2,CO₂ theo tiêu dùng (Mt),5.66,30,530
+1990s,Thu nhập cao (High),gdp,GDP (USD chuẩn hóa),0.38,2,530
+1990s,Thu nhập cao (High),population,Dân số,0.0,0,530
+1990s,Thu nhập cao (High),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),0.0,0,530
+1990s,Thu nhập cao (High),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),5.66,30,530
+1990s,Thu nhập cao (High),renewables_share_elec,Tỷ trọng điện tái tạo (%),3.77,20,530
+1990s,Thu nhập cao (High),fossil_share_elec,Tỷ trọng điện hóa thạch (%),24.53,130,530
+1990s,Thu nhập cao (High),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),45.28,240,530
+1990s,Thu nhập thấp (Low),co2,Tổng phát thải CO₂ (Mt),0.0,0,320
+1990s,Thu nhập thấp (Low),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,320
+1990s,Thu nhập thấp (Low),consumption_co2,CO₂ theo tiêu dùng (Mt),56.25,180,320
+1990s,Thu nhập thấp (Low),gdp,GDP (USD chuẩn hóa),0.0,0,320
+1990s,Thu nhập thấp (Low),population,Dân số,0.0,0,320
+1990s,Thu nhập thấp (Low),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),0.0,0,320
+1990s,Thu nhập thấp (Low),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,320,320
+1990s,Thu nhập thấp (Low),renewables_share_elec,Tỷ trọng điện tái tạo (%),100.0,320,320
+1990s,Thu nhập thấp (Low),fossil_share_elec,Tỷ trọng điện hóa thạch (%),100.0,320,320
+1990s,Thu nhập thấp (Low),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),100.0,320,320
+1990s,Trung bình cao (Upper-middle),co2,Tổng phát thải CO₂ (Mt),0.0,0,420
+1990s,Trung bình cao (Upper-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,420
+1990s,Trung bình cao (Upper-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),33.33,140,420
+1990s,Trung bình cao (Upper-middle),gdp,GDP (USD chuẩn hóa),0.0,0,420
+1990s,Trung bình cao (Upper-middle),population,Dân số,0.0,0,420
+1990s,Trung bình cao (Upper-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),6.19,26,420
+1990s,Trung bình cao (Upper-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),50.0,210,420
+1990s,Trung bình cao (Upper-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),47.62,200,420
+1990s,Trung bình cao (Upper-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),71.43,300,420
+1990s,Trung bình cao (Upper-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),92.86,390,420
+1990s,Trung bình thấp (Lower-middle),co2,Tổng phát thải CO₂ (Mt),0.27,1,370
+1990s,Trung bình thấp (Lower-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.27,1,370
+1990s,Trung bình thấp (Lower-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),29.73,110,370
+1990s,Trung bình thấp (Lower-middle),gdp,GDP (USD chuẩn hóa),0.0,0,370
+1990s,Trung bình thấp (Lower-middle),population,Dân số,0.0,0,370
+1990s,Trung bình thấp (Lower-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),3.51,13,370
+1990s,Trung bình thấp (Lower-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),78.38,290,370
+1990s,Trung bình thấp (Lower-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),78.38,290,370
+1990s,Trung bình thấp (Lower-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),91.89,340,370
+1990s,Trung bình thấp (Lower-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),97.3,360,370
+2000s,Chưa phân loại,co2,Tổng phát thải CO₂ (Mt),5.08,30,590
+2000s,Chưa phân loại,co2_per_capita,CO₂ bình quân đầu người (tấn/người),8.47,50,590
+2000s,Chưa phân loại,consumption_co2,CO₂ theo tiêu dùng (Mt),98.31,580,590
+2000s,Chưa phân loại,gdp,GDP (USD chuẩn hóa),100.0,590,590
+2000s,Chưa phân loại,population,Dân số,3.39,20,590
+2000s,Chưa phân loại,primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),25.93,153,590
+2000s,Chưa phân loại,renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,590,590
+2000s,Chưa phân loại,renewables_share_elec,Tỷ trọng điện tái tạo (%),32.71,193,590
+2000s,Chưa phân loại,fossil_share_elec,Tỷ trọng điện hóa thạch (%),32.71,193,590
+2000s,Chưa phân loại,carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),32.71,193,590
+2000s,Thu nhập cao (High),co2,Tổng phát thải CO₂ (Mt),0.0,0,530
+2000s,Thu nhập cao (High),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,530
+2000s,Thu nhập cao (High),consumption_co2,CO₂ theo tiêu dùng (Mt),4.34,23,530
+2000s,Thu nhập cao (High),gdp,GDP (USD chuẩn hóa),0.0,0,530
+2000s,Thu nhập cao (High),population,Dân số,0.0,0,530
+2000s,Thu nhập cao (High),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),0.0,0,530
+2000s,Thu nhập cao (High),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),5.66,30,530
+2000s,Thu nhập cao (High),renewables_share_elec,Tỷ trọng điện tái tạo (%),0.0,0,530
+2000s,Thu nhập cao (High),fossil_share_elec,Tỷ trọng điện hóa thạch (%),0.0,0,530
+2000s,Thu nhập cao (High),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),0.0,0,530
+2000s,Thu nhập thấp (Low),co2,Tổng phát thải CO₂ (Mt),0.0,0,320
+2000s,Thu nhập thấp (Low),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,320
+2000s,Thu nhập thấp (Low),consumption_co2,CO₂ theo tiêu dùng (Mt),56.25,180,320
+2000s,Thu nhập thấp (Low),gdp,GDP (USD chuẩn hóa),0.0,0,320
+2000s,Thu nhập thấp (Low),population,Dân số,0.0,0,320
+2000s,Thu nhập thấp (Low),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),0.0,0,320
+2000s,Thu nhập thấp (Low),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,320,320
+2000s,Thu nhập thấp (Low),renewables_share_elec,Tỷ trọng điện tái tạo (%),0.0,0,320
+2000s,Thu nhập thấp (Low),fossil_share_elec,Tỷ trọng điện hóa thạch (%),0.0,0,320
+2000s,Thu nhập thấp (Low),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),0.0,0,320
+2000s,Trung bình cao (Upper-middle),co2,Tổng phát thải CO₂ (Mt),0.0,0,420
+2000s,Trung bình cao (Upper-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,420
+2000s,Trung bình cao (Upper-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),33.81,142,420
+2000s,Trung bình cao (Upper-middle),gdp,GDP (USD chuẩn hóa),0.0,0,420
+2000s,Trung bình cao (Upper-middle),population,Dân số,0.0,0,420
+2000s,Trung bình cao (Upper-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),2.86,12,420
+2000s,Trung bình cao (Upper-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),50.0,210,420
+2000s,Trung bình cao (Upper-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),1.19,5,420
+2000s,Trung bình cao (Upper-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),1.19,5,420
+2000s,Trung bình cao (Upper-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),1.19,5,420
+2000s,Trung bình thấp (Lower-middle),co2,Tổng phát thải CO₂ (Mt),0.0,0,370
+2000s,Trung bình thấp (Lower-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,370
+2000s,Trung bình thấp (Lower-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),29.73,110,370
+2000s,Trung bình thấp (Lower-middle),gdp,GDP (USD chuẩn hóa),0.0,0,370
+2000s,Trung bình thấp (Lower-middle),population,Dân số,0.0,0,370
+2000s,Trung bình thấp (Lower-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),0.0,0,370
+2000s,Trung bình thấp (Lower-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),78.38,290,370
+2000s,Trung bình thấp (Lower-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),0.0,0,370
+2000s,Trung bình thấp (Lower-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),0.0,0,370
+2000s,Trung bình thấp (Lower-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),0.0,0,370
+2010s,Chưa phân loại,co2,Tổng phát thải CO₂ (Mt),5.08,30,590
+2010s,Chưa phân loại,co2_per_capita,CO₂ bình quân đầu người (tấn/người),8.47,50,590
+2010s,Chưa phân loại,consumption_co2,CO₂ theo tiêu dùng (Mt),98.31,580,590
+2010s,Chưa phân loại,gdp,GDP (USD chuẩn hóa),100.0,590,590
+2010s,Chưa phân loại,population,Dân số,3.39,20,590
+2010s,Chưa phân loại,primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),24.07,142,590
+2010s,Chưa phân loại,renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,590,590
+2010s,Chưa phân loại,renewables_share_elec,Tỷ trọng điện tái tạo (%),30.85,182,590
+2010s,Chưa phân loại,fossil_share_elec,Tỷ trọng điện hóa thạch (%),30.85,182,590
+2010s,Chưa phân loại,carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),30.85,182,590
+2010s,Thu nhập cao (High),co2,Tổng phát thải CO₂ (Mt),0.0,0,530
+2010s,Thu nhập cao (High),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,530
+2010s,Thu nhập cao (High),consumption_co2,CO₂ theo tiêu dùng (Mt),3.77,20,530
+2010s,Thu nhập cao (High),gdp,GDP (USD chuẩn hóa),0.0,0,530
+2010s,Thu nhập cao (High),population,Dân số,0.0,0,530
+2010s,Thu nhập cao (High),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),0.0,0,530
+2010s,Thu nhập cao (High),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),5.66,30,530
+2010s,Thu nhập cao (High),renewables_share_elec,Tỷ trọng điện tái tạo (%),0.0,0,530
+2010s,Thu nhập cao (High),fossil_share_elec,Tỷ trọng điện hóa thạch (%),0.0,0,530
+2010s,Thu nhập cao (High),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),0.0,0,530
+2010s,Thu nhập thấp (Low),co2,Tổng phát thải CO₂ (Mt),0.0,0,320
+2010s,Thu nhập thấp (Low),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,320
+2010s,Thu nhập thấp (Low),consumption_co2,CO₂ theo tiêu dùng (Mt),56.25,180,320
+2010s,Thu nhập thấp (Low),gdp,GDP (USD chuẩn hóa),0.0,0,320
+2010s,Thu nhập thấp (Low),population,Dân số,0.0,0,320
+2010s,Thu nhập thấp (Low),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),0.0,0,320
+2010s,Thu nhập thấp (Low),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,320,320
+2010s,Thu nhập thấp (Low),renewables_share_elec,Tỷ trọng điện tái tạo (%),0.0,0,320
+2010s,Thu nhập thấp (Low),fossil_share_elec,Tỷ trọng điện hóa thạch (%),0.0,0,320
+2010s,Thu nhập thấp (Low),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),0.0,0,320
+2010s,Trung bình cao (Upper-middle),co2,Tổng phát thải CO₂ (Mt),0.0,0,420
+2010s,Trung bình cao (Upper-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,420
+2010s,Trung bình cao (Upper-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),33.57,141,420
+2010s,Trung bình cao (Upper-middle),gdp,GDP (USD chuẩn hóa),0.0,0,420
+2010s,Trung bình cao (Upper-middle),population,Dân số,0.0,0,420
+2010s,Trung bình cao (Upper-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),0.0,0,420
+2010s,Trung bình cao (Upper-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),50.0,210,420
+2010s,Trung bình cao (Upper-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),0.0,0,420
+2010s,Trung bình cao (Upper-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),0.0,0,420
+2010s,Trung bình cao (Upper-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),0.0,0,420
+2010s,Trung bình thấp (Lower-middle),co2,Tổng phát thải CO₂ (Mt),0.0,0,370
+2010s,Trung bình thấp (Lower-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,370
+2010s,Trung bình thấp (Lower-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),29.73,110,370
+2010s,Trung bình thấp (Lower-middle),gdp,GDP (USD chuẩn hóa),0.0,0,370
+2010s,Trung bình thấp (Lower-middle),population,Dân số,0.0,0,370
+2010s,Trung bình thấp (Lower-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),0.0,0,370
+2010s,Trung bình thấp (Lower-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),78.38,290,370
+2010s,Trung bình thấp (Lower-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),0.0,0,370
+2010s,Trung bình thấp (Lower-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),0.0,0,370
+2010s,Trung bình thấp (Lower-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),0.0,0,370
+2020s,Chưa phân loại,co2,Tổng phát thải CO₂ (Mt),5.08,18,354
+2020s,Chưa phân loại,co2_per_capita,CO₂ bình quân đầu người (tấn/người),8.47,30,354
+2020s,Chưa phân loại,consumption_co2,CO₂ theo tiêu dùng (Mt),98.59,349,354
+2020s,Chưa phân loại,gdp,GDP (USD chuẩn hóa),100.0,354,354
+2020s,Chưa phân loại,population,Dân số,3.39,12,354
+2020s,Chưa phân loại,primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),49.15,174,354
+2020s,Chưa phân loại,renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,354,354
+2020s,Chưa phân loại,renewables_share_elec,Tỷ trọng điện tái tạo (%),44.63,158,354
+2020s,Chưa phân loại,fossil_share_elec,Tỷ trọng điện hóa thạch (%),44.63,158,354
+2020s,Chưa phân loại,carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),44.63,158,354
+2020s,Thu nhập cao (High),co2,Tổng phát thải CO₂ (Mt),0.0,0,318
+2020s,Thu nhập cao (High),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,318
+2020s,Thu nhập cao (High),consumption_co2,CO₂ theo tiêu dùng (Mt),19.81,63,318
+2020s,Thu nhập cao (High),gdp,GDP (USD chuẩn hóa),50.0,159,318
+2020s,Thu nhập cao (High),population,Dân số,0.0,0,318
+2020s,Thu nhập cao (High),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),17.61,56,318
+2020s,Thu nhập cao (High),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),21.38,68,318
+2020s,Thu nhập cao (High),renewables_share_elec,Tỷ trọng điện tái tạo (%),2.2,7,318
+2020s,Thu nhập cao (High),fossil_share_elec,Tỷ trọng điện hóa thạch (%),2.2,7,318
+2020s,Thu nhập cao (High),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),2.2,7,318
+2020s,Thu nhập thấp (Low),co2,Tổng phát thải CO₂ (Mt),0.0,0,192
+2020s,Thu nhập thấp (Low),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,192
+2020s,Thu nhập thấp (Low),consumption_co2,CO₂ theo tiêu dùng (Mt),63.54,122,192
+2020s,Thu nhập thấp (Low),gdp,GDP (USD chuẩn hóa),50.0,96,192
+2020s,Thu nhập thấp (Low),population,Dân số,0.0,0,192
+2020s,Thu nhập thấp (Low),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),33.33,64,192
+2020s,Thu nhập thấp (Low),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),100.0,192,192
+2020s,Thu nhập thấp (Low),renewables_share_elec,Tỷ trọng điện tái tạo (%),18.23,35,192
+2020s,Thu nhập thấp (Low),fossil_share_elec,Tỷ trọng điện hóa thạch (%),18.23,35,192
+2020s,Thu nhập thấp (Low),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),18.23,35,192
+2020s,Trung bình cao (Upper-middle),co2,Tổng phát thải CO₂ (Mt),0.0,0,252
+2020s,Trung bình cao (Upper-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,252
+2020s,Trung bình cao (Upper-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),44.44,112,252
+2020s,Trung bình cao (Upper-middle),gdp,GDP (USD chuẩn hóa),50.0,126,252
+2020s,Trung bình cao (Upper-middle),population,Dân số,0.0,0,252
+2020s,Trung bình cao (Upper-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),25.0,63,252
+2020s,Trung bình cao (Upper-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),58.33,147,252
+2020s,Trung bình cao (Upper-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),5.95,15,252
+2020s,Trung bình cao (Upper-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),5.95,15,252
+2020s,Trung bình cao (Upper-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),5.95,15,252
+2020s,Trung bình thấp (Lower-middle),co2,Tổng phát thải CO₂ (Mt),0.0,0,222
+2020s,Trung bình thấp (Lower-middle),co2_per_capita,CO₂ bình quân đầu người (tấn/người),0.0,0,222
+2020s,Trung bình thấp (Lower-middle),consumption_co2,CO₂ theo tiêu dùng (Mt),41.44,92,222
+2020s,Trung bình thấp (Lower-middle),gdp,GDP (USD chuẩn hóa),50.0,111,222
+2020s,Trung bình thấp (Lower-middle),population,Dân số,0.0,0,222
+2020s,Trung bình thấp (Lower-middle),primary_energy_consumption,Tiêu thụ năng lượng sơ cấp (TWh),29.73,66,222
+2020s,Trung bình thấp (Lower-middle),renewables_share_energy,Tỷ trọng năng lượng tái tạo (%),81.98,182,222
+2020s,Trung bình thấp (Lower-middle),renewables_share_elec,Tỷ trọng điện tái tạo (%),11.71,26,222
+2020s,Trung bình thấp (Lower-middle),fossil_share_elec,Tỷ trọng điện hóa thạch (%),11.71,26,222
+2020s,Trung bình thấp (Lower-middle),carbon_intensity_elec,Cường độ carbon điện (gCO₂/kWh),11.71,26,222

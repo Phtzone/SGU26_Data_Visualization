@@ -23,6 +23,7 @@ from src.theme import (
     INCOME_GROUP_ORDER,
     VisionMode,
     apply_swd_layout,
+    label_heatmap,
     color_hex,
     color_rgba,
     diverging_scale,
@@ -112,82 +113,65 @@ def build_annual_vs_cumulative_comparison(
     fig.update_yaxes(autorange="reversed", row=1, col=1)
     fig.update_yaxes(autorange="reversed", row=1, col=2)
     fig.update_xaxes(rangemode="tozero")
-    fig.update_layout(margin=dict(l=115, r=45, t=105, b=58))
+    fig.update_layout(margin=dict(l=115, r=45, t=105, b=90))
     return fig
 
 
 def build_emitters_bump_chart(
-    df: pd.DataFrame,
-    *,
-    start_year: int = 1990,
-    end_year: int = 2025,
-    top_n: int = 8,
-    vision_mode: VisionMode = "normal",
-    grayscale: bool = False,
+    df: pd.DataFrame, *, start_year: int = 1990, end_year: int = 2025,
+    top_n: int = 10, focus_country: str = "Vietnam",
+    vision_mode: VisionMode = "normal", grayscale: bool = False,
 ) -> go.Figure:
-    """Bump Chart showing rank transitions among top emitters (1990 -> latest)."""
+    """Show observed years in the top N. Missing ranks never create entry or exit events."""
     mode = resolve_vision_mode(vision_mode, grayscale)
-    sample_years = sorted(set(list(range(start_year, end_year, 5)) + [end_year]))
-    sub = df[df["year"].isin(sample_years) & df["co2"].notna()].copy()
-    sub["rank"] = sub.groupby("year")["co2"].rank(ascending=False, method="first")
-
-    top_latest = sub[sub["year"] == end_year].sort_values("rank").head(top_n)["country"].tolist()
-    top_start = sub[sub["year"] == start_year].sort_values("rank").head(top_n)["country"].tolist()
-    tracked = list(dict.fromkeys(top_latest + [c for c in top_start if c not in top_latest]))[: top_n + 2]
-
-    highlight_colors = {
-        "China": color_hex("accent_warning", vision_mode=mode),
-        "United States": color_hex("accent_primary", vision_mode=mode),
-        "India": color_hex("accent_purple", vision_mode=mode),
-    }
-    muted = color_hex("muted_context", vision_mode=mode)
-
+    years = list(range(start_year, end_year + 1))
+    rows = df.loc[df.year.between(start_year, end_year)].dropna(subset=["co2"]).sort_values("country").copy()
+    rows["rank"] = rows.groupby("year").co2.rank(ascending=False, method="first")
+    visible = rows[rows["rank"] <= top_n]
     fig = go.Figure()
-    for country in tracked:
-        c_df = sub[sub["country"] == country].sort_values("year")
-        if c_df.empty:
-            continue
-        is_hl = country in highlight_colors
-        c_col = highlight_colors.get(country, muted)
-        fig.add_trace(
-            go.Scatter(
-                x=c_df["year"],
-                y=c_df["rank"],
-                mode="lines+markers",
-                name=country,
-                line=dict(color=c_col, width=3.2 if is_hl else 1.5),
-                marker=dict(size=7 if is_hl else 5, color=c_col),
-                hovertemplate=f"<b>{country}</b><br>Năm %{{x}}: Hạng <b>#%{{y:.0f}}</b><extra></extra>",
-            )
-        )
-        # End label
-        end_row = c_df[c_df["year"] == end_year]
-        if not end_row.empty and float(end_row["rank"].iloc[0]) <= top_n + 3:
-            r_end = float(end_row["rank"].iloc[0])
-            fig.add_annotation(
-                x=end_year,
-                y=r_end,
-                text=f"  #{int(r_end)} {country}",
-                showarrow=False,
-                xanchor="left",
-                font=dict(size=11 if is_hl else 10, color=c_col),
-            )
-
-    fig = apply_swd_layout(
-        fig,
-        title=f"{start_year}–{end_year} · {top_latest[0] if top_latest else 'Chưa có dữ liệu'} đứng đầu cuối kỳ",
-        subtitle="Bump Chart theo dõi thứ hạng tổng phát thải CO₂ (Hạng #1 ở trên cùng)",
-        height=440,
-        show_legend=False,
-        vision_mode=mode,
-        x_title="Năm",
-        y_title="Thứ hạng phát thải toàn cầu",
-        x_grid=True,
-        y_grid=False,
-    )
-    fig.update_yaxes(autorange=False, tickvals=list(range(1, top_n + 3)), range=[top_n + 2.5, 0.5])
-    fig.update_xaxes(range=[start_year - 1, end_year + 5])
-    fig.update_layout(margin=dict(l=58, r=135, t=88, b=58))
+    if visible.empty:
+        return apply_swd_layout(fig, title="Không có dữ liệu thứ hạng", vision_mode=mode)
+    labels = {"China": "accent_warning", "United States": "global_blue", focus_country: "accent_primary"}
+    for country in visible.country.unique():
+        series = rows[rows.country.eq(country)].set_index("year").reindex(years)
+        rank = series["rank"]
+        inside = rank.le(top_n)
+        entered = inside & rank.shift().gt(top_n)
+        left = inside & rank.shift(-1).gt(top_n)
+        status = np.select([entered & left, entered, left],
+                           ["Vào và rời sau năm này", "Vào nhóm", "Rời nhóm năm sau"], default="")
+        color = color_hex(labels.get(country, "muted_context"), vision_mode=mode)
+        fig.add_trace(go.Scatter(
+            name=country, x=years, y=[int(r) if r <= top_n else None for r in rank],
+            customdata=[[None if pd.isna(val) else val, msg] for val, msg in zip(series.co2, status)],
+            mode="lines+markers", connectgaps=False,
+            line=dict(color=color, width=3 if country in labels else 1.4,
+                      dash="dash" if country == "United States" else "solid"),
+            marker=dict(size=np.where(entered | left, 10, 5),
+                        symbol=np.select([entered & left, entered, left],
+                                         ["diamond", "triangle-up", "triangle-down"], default="circle")),
+            hovertemplate=f"<b>{country}</b> · %{{x}} · #%{{y}}<br>%{{customdata[0]:,.1f}} Mt · %{{customdata[1]}}<extra></extra>"))
+        for year, anchor in [(start_year, "right"), (end_year, "left")]:
+            if inside.at[year] and (start_year != end_year or anchor == "left"):
+                fig.add_annotation(x=year, y=int(rank.at[year]), text=f"#{int(rank.at[year])} {country}",
+                                   xanchor=anchor, xshift=7 if anchor=="left" else -7,
+                                   font=dict(size=12, color=color_hex("ink_primary", vision_mode=mode)), showarrow=False)
+    comparison = rows[rows.country.isin(["China","United States"])].pivot(index="year", columns="country", values="co2")
+    if {"China","United States"}.issubset(comparison):
+        gap = (comparison.China - comparison["United States"]).reindex(years)
+        events = gap.index[gap.gt(0) & gap.shift().le(0)]
+        if len(events):
+            fig.add_vline(x=int(events[0]), line_dash="dot", line_width=1,
+                          line_color=color_hex("ink_secondary",vision_mode=mode),
+                          annotation_text=f"{events[0]} · Trung Quốc vượt Mỹ", annotation_position="top")
+    last = visible[visible.year.eq(end_year)].sort_values("rank")
+    leader = f"{last.country.iloc[0]} đứng đầu" if not last.empty else "Thiếu năm cuối"
+    apply_swd_layout(fig, title=f"{start_year}–{end_year} · {leader} trong Top {top_n}",
+                     subtitle="▲ Vào nhóm   ▼ Rời nhóm năm sau   ◆ Cả hai   •   Năm thiếu để trống",
+                     height=max(450, 27*top_n+175), show_legend=False, vision_mode=mode, y_grid=False)
+    fig.update_yaxes(autorange=False, tickmode="linear", dtick=1, range=[top_n+.5,.5], showticklabels=False)
+    fig.update_xaxes(range=[start_year-.5,end_year+.5], tickformat="d", dtick=max(1, len(years)//6))
+    fig.update_layout(margin=dict(l=155, r=155, t=105, b=90))
     return fig
 
 
@@ -254,7 +238,7 @@ def build_production_vs_consumption_co2(
         vision_mode=mode,
     )
     fig.update_yaxes(title_text="Mt CO₂", col=1)
-    fig.update_layout(margin=dict(l=65, r=30, t=105, b=58))
+    fig.update_layout(margin=dict(l=65, r=30, t=105, b=148))
     return fig
 
 
@@ -264,12 +248,14 @@ def build_fuel_and_electricity_mix(
     *,
     focus_country: str = "Vietnam",
     start_year: int = 2000,
+    end_year: int | None = None,
     vision_mode: VisionMode = "normal",
     grayscale: bool = False,
 ) -> go.Figure:
     """2-panel Stacked Area: Fossil fuel CO2 breakdown & Electricity generation mix for Focus Country vs World."""
     mode = resolve_vision_mode(vision_mode, grayscale)
-    vn = df_countries[(df_countries["country"] == focus_country) & (df_countries["year"] >= start_year)].sort_values("year")
+    end_year = end_year if end_year is not None else int(df_countries.year.max())
+    vn = df_countries[(df_countries["country"] == focus_country) & df_countries.year.between(start_year,end_year)].sort_values("year")
     if vn.empty or not vn[["coal_co2", "oil_co2", "gas_co2", "fossil_share_elec"]].notna().any().any():
         return apply_swd_layout(go.Figure(), title=f"{focus_country} · Không có dữ liệu cơ cấu", vision_mode=mode)
 
@@ -313,7 +299,7 @@ def build_fuel_and_electricity_mix(
         ("wind_share_elec", "Điện gió (Wind)"),
         ("nuclear_share_elec", "Điện hạt nhân (Nuclear)"),
     ]
-    vn_elec = vn.dropna(subset=["fossil_share_elec"])
+    vn_elec = vn
     for col, label in elec_map:
         if col in vn_elec.columns and vn_elec[col].max() > 0.1:
             fig.add_trace(
@@ -331,6 +317,8 @@ def build_fuel_and_electricity_mix(
                 col=2,
             )
 
+    if not vn_elec["fossil_share_elec"].notna().any():
+        fig.add_annotation(x=.8,y=.5, xref="paper",yref="paper",text="Thiếu số liệu điện",showarrow=False)
     fig = apply_swd_layout(
         fig,
         title=f"{focus_country} · Nguồn phát thải và cơ cấu điện từ {start_year}",
@@ -341,87 +329,73 @@ def build_fuel_and_electricity_mix(
     )
     fig.update_yaxes(rangemode="tozero", row=1, col=1)
     fig.update_yaxes(range=[0, 100], row=1, col=2)
-    fig.update_layout(margin=dict(l=60, r=30, t=105, b=58))
+    for trace in fig.data:
+        trace.legend = "legend2" if trace.stackgroup == "elec" else "legend"
+        trace.name = trace.name.split(" (")[0]
+        if trace.name in ("Than đá", "Điện hóa thạch"):
+            trace.fillpattern = dict(shape="/", solidity=.15, size=9)
+    for col, field, label in [(1,"coal_co2","Than đá"), (2,"fossil_share_elec","Hóa thạch")]:
+        if field in vn and vn[field].notna().any() and vn[field].iloc[-1] > 0:
+            fig.add_annotation(x=vn.year.iloc[-1], y=vn[field].iloc[-1]/2, text=label,
+                               xanchor="right", showarrow=False, bgcolor="white",
+                               font=dict(size=12, color=color_hex("ink_primary", vision_mode=mode)),
+                               row=1, col=col)
+    fig.update_layout(margin=dict(l=60, r=30, t=105, b=148),
+                      legend=dict(x=0, y=-.14, traceorder="normal"),
+                      legend2=dict(x=.56, y=-.14, orientation="h", traceorder="normal",
+                                   font=dict(size=12, color=color_hex("ink_primary",vision_mode=mode))))
     return fig
 
 
 def build_asean_small_multiples(
-    df: pd.DataFrame,
-    *,
-    metric: str = "co2_per_capita",
-    start_year: int = 2000,
-    vision_mode: VisionMode = "normal",
-    grayscale: bool = False,
+    df: pd.DataFrame, *, metric: str = "co2_per_capita", start_year: int = 2010,
+    end_year: int | None = None, focus_country: str = "Vietnam",
+    vision_mode: VisionMode = "normal", grayscale: bool = False,
 ) -> go.Figure:
-    """Trellis / Small Multiples (2x3, strict Common Scale) for 6 ASEAN countries with Vietnam highlighted."""
+    from src.analysis_context import resolve_analysis_period, vi
+
     mode = resolve_vision_mode(vision_mode, grayscale)
-    sub = df[(df["country"].isin(ASEAN_COUNTRIES)) & (df["year"] >= start_year) & df[metric].notna()].copy()
-    ymax = float(sub[metric].max()) * 1.12 if not sub.empty else 10.0
-
-    vn_col = color_hex("accent_primary", vision_mode=mode)
-    other_col = color_hex("ink_secondary", vision_mode=mode)
-    bg_col = color_rgba("muted_context", 0.35, vision_mode=mode)
-    metric_label = COLUMN_LABELS_VI.get(metric, metric)
-
-    fig = make_subplots(
-        rows=2,
-        cols=3,
-        subplot_titles=ASEAN_COUNTRIES,
-        shared_xaxes=True,
-        shared_yaxes=True,
-        horizontal_spacing=0.06,
-        vertical_spacing=0.14,
-    )
-
-    for idx, country in enumerate(ASEAN_COUNTRIES):
-        r, c = (idx // 3) + 1, (idx % 3) + 1
-        # Background spaghetti of all other ASEAN peers for instant visual comparison
-        for peer in ASEAN_COUNTRIES:
-            if peer == country:
-                continue
-            p_df = sub[sub["country"] == peer].sort_values("year")
-            fig.add_trace(
-                go.Scatter(
-                    x=p_df["year"],
-                    y=p_df[metric],
-                    mode="lines",
-                    line=dict(color=bg_col, width=1.0),
-                    hoverinfo="skip",
-                    showlegend=False,
-                ),
-                row=r,
-                col=c,
-            )
-        c_df = sub[sub["country"] == country].sort_values("year")
-        is_vn = country == "Vietnam"
-        fig.add_trace(
-            go.Scatter(
-                x=c_df["year"],
-                y=c_df[metric],
-                mode="lines",
-                line=dict(color=vn_col if is_vn else other_col, width=3.0 if is_vn else 2.2),
-                showlegend=False,
-                hovertemplate=f"<b>{country}</b><br>%{{x}}: <b>%{{y:.2f}}</b><extra></extra>",
-            ),
-            row=r,
-            col=c,
-        )
-
-    title = (
-        "CO₂/người của sáu nền kinh tế ASEAN"
-        if metric == "co2_per_capita"
-        else "Tỷ trọng điện tái tạo ở sáu nền kinh tế ASEAN"
-    )
-    fig = apply_swd_layout(
-        fig,
-        title=title,
-        subtitle=f"Small Multiples (Trellis Display — Common Scale 0–{ymax:.1f}) cho 6 nước ASEAN | Nền mờ = 5 nước còn lại",
-        height=490,
-        show_legend=False,
-        vision_mode=mode,
-    )
-    fig.update_yaxes(range=[0, ymax])
-    fig.update_layout(margin=dict(l=55, r=25, t=95, b=55))
+    if end_year is None:
+        end_year = resolve_analysis_period(df, metric).year
+    years = list(range(start_year, end_year+1))
+    subset = df[df.country.isin(ASEAN_COUNTRIES) & df.year.between(start_year, end_year)]
+    if not years or subset[metric].dropna().empty:
+        return apply_swd_layout(go.Figure(), title="Không có số liệu ASEAN cho kỳ đã chọn", vision_mode=mode)
+    values = subset.pivot(index="year",columns="country",values=metric).reindex(index=years,columns=ASEAN_COUNTRIES)
+    complete = values.iloc[[0,-1]].notna().all()
+    ymax = max(1, float(values.max().max()) * 1.14)
+    titles = []
+    for country in ASEAN_COUNTRIES:
+        a, b = values[country].iloc[[0,-1]]
+        change = ("+" if b>=a else "") + vi(b-a, 1) if complete[country] else "N/A"
+        titles.append(f"{country} · {vi(b,1)}" + (f" ({change})" if len(years)>1 else ""))
+    fig = make_subplots(rows=2,cols=3,subplot_titles=titles,shared_xaxes=True,shared_yaxes=True,
+                        horizontal_spacing=.06,vertical_spacing=.21)
+    for idx,country in enumerate(ASEAN_COUNTRIES):
+        for name in [n for n in ASEAN_COUNTRIES if n!=country]+[country]:
+            active = name == country
+            focus = country == focus_country
+            token = "accent_primary" if focus else "global_blue" if country=="Malaysia" else "ink_secondary"
+            color = color_hex(token,vision_mode=mode) if active else color_rgba("muted_context",.25,vision_mode=mode)
+            fig.add_trace(go.Scatter(
+                x=years, y=[None if pd.isna(v) else v for v in values[name]], name=name,
+                mode="lines+markers" if active else "lines", connectgaps=False,
+                line=dict(color=color,width=3 if active else 1,dash="dash" if active and name=="Malaysia" and not focus else "solid"),
+                marker=dict(size=[8 if yr in (start_year,end_year) else 0 for yr in years],
+                            symbol="circle" if focus else "square"),
+                hoverinfo=None if active else "skip", showlegend=False,
+                hovertemplate=f"<b>{name}</b> · %{{x}} · %{{y:.2f}}<extra></extra>" if active else None
+            ),row=idx//3+1,col=idx%3+1)
+    unit = "điểm %" if metric=="renewables_share_elec" else "tấn/người"
+    title = "Tỷ trọng điện tái tạo (%)" if metric=="renewables_share_elec" else "CO₂ bình quân (tấn/người)"
+    desc = f"Cuối kỳ (thay đổi, {unit}) • {complete.sum()}/6 nước đủ hai mốc" if len(years)>1 else "Một mốc quan sát"
+    apply_swd_layout(fig,title=f"{title} · ASEAN chọn lọc · {start_year}–{end_year}",
+                     subtitle=desc+" • Đường nhạt là năm nước đối chiếu",height=520,
+                     show_legend=False,vision_mode=mode)
+    fig.update_yaxes(range=[0,ymax],nticks=4)
+    fig.update_xaxes(range=[start_year-.5,end_year+.5],tickvals=sorted({start_year,end_year}))
+    fig.update_annotations(font_size=13)
+    fig.update_layout(margin=dict(l=50,r=30,t=106,b=90))
     return fig
 
 
@@ -462,7 +436,7 @@ def build_kaya_identity_small_multiples(
     for idx, country in enumerate(targets[:4]):
         r, c = (idx // 2) + 1, (idx % 2) + 1
         c_df = sub[sub["country"] == country].sort_values("year")
-        fig.add_hline(y=100, line_dash="dot", line_color="#94a3b8", line_width=1, row=r, col=c)
+        fig.add_hline(y=100, line_dash="dot", line_color=color_hex("muted_context", vision_mode=mode), line_width=1, row=r, col=c)
         for col_name, label, col_hex, dash, width in factors:
             if col_name not in c_df.columns:
                 continue
@@ -498,7 +472,7 @@ def build_kaya_identity_small_multiples(
         vision_mode=mode,
     )
     fig.update_yaxes(title_text="Chỉ số (Gốc=100)", col=1)
-    fig.update_layout(margin=dict(l=65, r=25, t=105, b=58))
+    fig.update_layout(margin=dict(l=65, r=25, t=105, b=148))
     return fig
 
 
@@ -564,7 +538,7 @@ def build_decoupling_trajectory(
             text=f"  {country} ({int(c_df['year'].iloc[-1])})",
             showarrow=False,
             xanchor="left",
-            font=dict(size=11, color=col),
+            font=dict(size=12, color=col),
         )
 
     fig = apply_swd_layout(
@@ -579,7 +553,7 @@ def build_decoupling_trajectory(
         x_grid=True,
         y_grid=True,
     )
-    fig.update_layout(margin=dict(l=62, r=120, t=88, b=58))
+    fig.update_layout(margin=dict(l=62, r=120, t=88, b=90))
     return fig
 
 
@@ -590,7 +564,7 @@ def build_parallel_coordinates_multivariate(
     vision_mode: VisionMode = "normal",
     grayscale: bool = False,
 ) -> go.Figure:
-    """6-Dimensional Parallel Coordinates Plot (Inselberg III.14 / Theus II.6) colored by Ordinal Income Group."""
+    """6-Dimensional Parallel Coordinates Plot (Inselberg III.14 / Theus II.6) with four country benchmarks."""
     mode = resolve_vision_mode(vision_mode, grayscale)
     dims = [
         ("gdp_per_capita", "GDP/người ($)"),
@@ -598,23 +572,18 @@ def build_parallel_coordinates_multivariate(
         ("energy_per_capita", "Năng lượng/người"),
         ("fossil_share_elec", "% Điện hóa thạch"),
         ("renewables_share_elec", "% Điện tái tạo"),
-        ("carbon_intensity_elec", "gCO₂/kWh điện"),
+        ("carbon_intensity_elec", "g CO₂e/kWh điện"),
     ]
     avail_cols = [c for c, _ in dims if c in df.columns]
     sub = df[(df["year"] == year) & df["income_group"].isin(INCOME_GROUP_ORDER)].dropna(subset=avail_cols).copy()
     if sub.empty:
         return apply_swd_layout(go.Figure(), title="Không đủ dữ liệu đa biến cho Parallel Coordinates", vision_mode=mode)
 
-    # Encode income group as 0..3 ordinal integer
-    order_map = {g: i for i, g in enumerate(reversed(INCOME_GROUP_ORDER))}
-    sub["income_code"] = sub["income_group"].map(order_map)
-    cmap = income_color_map(vision_mode=mode)
-    colorscale = [
-        [0.0, cmap["Thu nhập thấp (Low)"]],
-        [0.33, cmap["Trung bình thấp (Lower-middle)"]],
-        [0.67, cmap["Trung bình cao (Upper-middle)"]],
-        [1.0, cmap["Thu nhập cao (High)"]],
-    ]
+    focus = {"Vietnam": 1, "China": 2, "Germany": 3, "United States": 4}
+    sub["highlight"] = sub.country.map(focus).fillna(0)
+    sub = sub.sort_values("highlight", kind="stable")
+    colorscale = [[i / 4, color_hex(token, vision_mode=mode)] for i, token in enumerate(
+        ["muted_light", "accent_primary", "global_blue", "accent_clean", "accent_purple"])]
 
     parcoords_dims = [
         dict(label=label, values=sub[col])
@@ -625,13 +594,13 @@ def build_parallel_coordinates_multivariate(
     fig = go.Figure(
         data=go.Parcoords(
             line=dict(
-                color=sub["income_code"],
+                color=sub["highlight"], cmin=0, cmax=4,
                 colorscale=colorscale,
                 showscale=True,
                 colorbar=dict(
-                    title="Nhóm thu nhập",
-                    tickvals=[0, 1, 2, 3],
-                    ticktext=["Thấp", "TB Thấp", "TB Cao", "Cao"],
+                    title="Đối chiếu",
+                    tickvals=[0, 1, 2, 3, 4],
+                    ticktext=["Khác", "Việt Nam", "Trung Quốc", "Đức", "Mỹ"],
                     thickness=12,
                 ),
             ),
@@ -641,8 +610,8 @@ def build_parallel_coordinates_multivariate(
 
     return apply_swd_layout(
         fig,
-        title=f"Đồ thị Tọa độ Song song 6 chiều ({year}, n={len(sub)} quốc gia)",
-        subtitle="Kéo chọn trực tiếp trên từng trục để lọc (Interactive Brushing — Handbook of Data Visualization II.6 & III.14)",
+        title=f"Việt Nam và ba nước đối chiếu trên sáu chỉ tiêu ({year}, n={len(sub)} quốc gia)",
+        subtitle="Kéo trên trục GDP/người để lọc · Bốn nước đối chiếu nổi bật trên nền xám",
         height=460,
         show_legend=False,
         vision_mode=mode,
@@ -672,7 +641,7 @@ def build_correlation_matrix_seriated(
         "co2_per_unit_energy": "CO₂/NL",
         "renewables_share_elec": "% Điện tái tạo",
         "fossil_share_elec": "% Điện hóa thạch",
-        "carbon_intensity_elec": "gCO₂/kWh",
+        "carbon_intensity_elec": "g CO₂e/kWh",
         "consumption_co2_per_capita": "CO₂ tiêu dùng",
     }
     labels = [short_labels.get(c, c) for c in corr.columns]
@@ -689,7 +658,7 @@ def build_correlation_matrix_seriated(
             customdata=(sub[corr.columns].notna().astype(int).T @ sub[corr.columns].notna().astype(int)).values,
             text=np.vectorize(lambda v: f"{v:+.2f}" if np.isfinite(v) else "")(z),
             texttemplate="%{text}",
-            textfont=dict(size=10),
+            textfont=dict(size=12),
             colorbar=dict(title="Spearman ρ", thickness=12),
             hovertemplate="%{y} × %{x}<br>Spearman ρ = <b>%{z:+.2f}</b> · n=%{customdata}<extra></extra>",
         )
@@ -706,8 +675,9 @@ def build_correlation_matrix_seriated(
         y_grid=False,
         margin_extra_bottom=25,
     )
+    label_heatmap(fig)
     fig.update_yaxes(autorange="reversed")
-    fig.update_layout(margin=dict(l=115, r=30, t=92, b=75))
+    fig.update_layout(margin=dict(l=115, r=30, t=92, b=90))
     return fig
 
 
@@ -780,7 +750,7 @@ def build_histogram_binwidth_sensitivity(
     )
     fig.update_xaxes(title_text="CO₂ bình quân đầu người (tấn/người)", row=3, col=1)
     fig.update_yaxes(title_text="Mật độ")
-    fig.update_layout(margin=dict(l=65, r=30, t=100, b=58))
+    fig.update_layout(margin=dict(l=65, r=30, t=100, b=148))
     return fig
 
 
@@ -822,7 +792,7 @@ def build_forecast_comparison_and_residuals(
 
     naive = comp["naive"]["forecast_df"]
     fig.add_trace(go.Scatter(x=naive.year, y=naive.forecast, mode="lines", name="Giữ nguyên",
-                             line=dict(color="#50657a", dash="dot")), row=1, col=1)
+                             line=dict(color=color_hex("ink_secondary", vision_mode=mode), dash="dot")), row=1, col=1)
     # Actual
     fig.add_trace(
         go.Scatter(
@@ -876,7 +846,7 @@ def build_forecast_comparison_and_residuals(
     )
 
     # Residuals row
-    fig.add_hline(y=0, line_color="#94a3b8", line_width=1, row=2, col=1)
+    fig.add_hline(y=0, line_color=color_hex("muted_context", vision_mode=mode), line_width=1, row=2, col=1)
     fig.add_trace(
         go.Bar(
             x=fit_df["year"],
@@ -912,7 +882,7 @@ def build_forecast_comparison_and_residuals(
     )
     fig.update_yaxes(title_text="Mt CO₂", row=1, col=1)
     fig.update_yaxes(title_text="Phần dư (Mt)", row=2, col=1)
-    fig.update_layout(margin=dict(l=65, r=30, t=105, b=58))
+    fig.update_layout(margin=dict(l=65, r=30, t=105, b=148))
     return fig, comp["comparison_table"]
 
 
@@ -972,7 +942,7 @@ def build_accessibility_3way_audit(
     )
     fig.update_yaxes(autorange="reversed")
     fig.update_xaxes(rangemode="tozero", range=[0, float(ci_df["mean"].max()) * 1.25])
-    fig.update_layout(margin=dict(l=125, r=30, t=95, b=55))
+    fig.update_layout(margin=dict(l=125, r=30, t=95, b=90))
     return fig
 
 
@@ -992,7 +962,7 @@ def build_univariate_eda_grid(
         ("gdp_per_capita", "GDP/người (USD)"),
         ("energy_per_capita", "Năng lượng/người (kWh)"),
         ("renewables_share_elec", "% Điện tái tạo"),
-        ("carbon_intensity_elec", "Cường độ carbon điện (gCO₂/kWh)"),
+        ("carbon_intensity_elec", "Cường độ carbon điện (g CO₂e/kWh)"),
     ]
 
     bar_col = color_rgba("accent_primary", 0.58, vision_mode=mode)
@@ -1040,7 +1010,7 @@ def build_univariate_eda_grid(
         vision_mode=mode,
     )
     fig.update_yaxes(title_text="Số quốc gia", col=1)
-    fig.update_layout(margin=dict(l=58, r=25, t=98, b=55))
+    fig.update_layout(margin=dict(l=58, r=25, t=98, b=90))
     return fig
 
 
@@ -1074,7 +1044,7 @@ def build_eda_splom(
                     dict(label="log₁₀(GDP/người)", values=g["log_gdp"]),
                     dict(label="log₁₀(CO₂/người)", values=g["log_co2_pc"]),
                     dict(label="% Điện tái tạo", values=g["renewables_share_elec"]),
-                    dict(label="gCO₂/kWh điện", values=g["carbon_intensity_elec"]),
+                    dict(label="g CO₂e/kWh điện", values=g["carbon_intensity_elec"]),
                 ],
                 name=grp.split(" (")[0],
                 text=g["country"],
@@ -1093,5 +1063,5 @@ def build_eda_splom(
         show_legend=True,
         vision_mode=mode,
     )
-    fig.update_layout(margin=dict(l=90, r=25, t=100, b=65))
+    fig.update_layout(margin=dict(l=90, r=25, t=100, b=148))
     return fig

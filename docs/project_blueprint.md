@@ -2,6 +2,8 @@
 
 [Đề bài gốc](../Final%20Project.docx) · [Báo cáo giữa kỳ](../reports/midterm/midterm.pdf) · [Báo cáo cuối kỳ](../reports/final/final.pdf)
 
+[Câu chuyện Việt Nam](../demo/README.md) mở đầu từ mục 0 của notebook. Các thao tác thay đổi dữ liệu nằm ở chế độ Khám phá trong Streamlit.
+
 | Tiêu chí | Minh chứng | Cách kiểm tra |
 |---|---|---|
 | 1.1 Bối cảnh, dữ liệu, quy trình | Notebook 1–3, báo cáo giữa kỳ trang 3–8 | Kiểm tra khóa quốc gia–năm, năm đại diện và [từ điển](dictionary.md) |

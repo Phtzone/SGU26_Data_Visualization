@@ -139,12 +139,14 @@ class ReleaseTests(unittest.TestCase):
     def test_interactions(self):
         app = AppTest.from_file(str(ROOT/"app.py"),default_timeout=40).run()
         self.assertFalse(app.exception)
+        app.radio(key="route").set_value("Khám phá").run()
         for country in ("Monaco", "Vatican", "Antarctica"):
             app.selectbox[0].select(country).run()
             self.assertFalse(app.exception)
             self.assertIn("N/A", [m.value for m in app.metric])
         app.slider[0].set_value(1995)
-        app.slider[1].set_value((1995,2000))
+        app.slider[1].set_value((1995,2000)).run()
+        self.assertEqual(len(app.metric), 4)
         for i, page in enumerate(app.radio(key="page").options):
             app.radio(key="page").set_value(page)
             vision = app.radio(key="vision_label")

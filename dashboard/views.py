@@ -51,7 +51,8 @@ from src.theme import (
     get_hsl_palette_table,
 )
 
-from src.insights import vietnam, changes, kaya_check
+from src.analysis_context import resolve_analysis_period, resolve_common_year, vi
+from src.insights import changes, kaya_check
 from dashboard.filters import DashboardFilters
 
 bootstrap_group_ci = st.cache_data(show_spinner=False)(bootstrap_group_ci)
@@ -63,8 +64,20 @@ def plot(figure, **kwargs):
     st.markdown("**" + re.sub("<[^>]*>", "", heading) + "**")
     if note:
         st.caption(re.sub("<[^>]*>", "", note))
-    figure.update_layout(title_text="", margin_t=58)
-    st.plotly_chart(figure, **kwargs)
+    figure.update_layout(title_text="", margin_b=65, margin_t=42 if figure.layout.annotations else 20)
+    if any(t.type in ("choropleth","bar") for t in figure.data) and len(figure.data)==1:
+        figure.update_layout(height=400)
+        if figure.data[0].type=="choropleth":
+            figure.update_layout(margin=dict(l=0,r=2,t=10,b=16))
+            figure.update_traces(colorbar=dict(orientation="h",y=-.1,len=.88,title_text=""))
+        else:
+            figure.update_layout(margin=dict(l=85,r=62,t=16,b=55))
+    if figure.layout.annotations:
+        figure.layout.annotations = [a for a in figure.layout.annotations if a.name != "source"]
+    if not figure.data:
+        st.caption("Không có đủ quan sát trong khoảng đã chọn.")
+        return
+    st.plotly_chart(figure, theme=None, **kwargs)
 
 
 def render(page: int, bundle: OWIDDatasetBundle, filters: DashboardFilters,
@@ -79,13 +92,13 @@ def render(page: int, bundle: OWIDDatasetBundle, filters: DashboardFilters,
         map_metric = st.segmented_control(
             "Chọn chỉ số bản đồ toàn cầu",
             options=["co2_per_capita", "renewables_share_elec"],
-            default="co2_per_capita",
+            key="map_metric",
             format_func=lambda m: "CO₂ bình quân đầu người (tấn)" if m == "co2_per_capita" else "Tỷ trọng điện tái tạo (%)",
         )
         map_metric = map_metric or "co2_per_capita"
         map_year = selected_co2_year if map_metric == "co2_per_capita" else min(selected_co2_year, latest_elec)
 
-        col_l, col_r = st.container(), st.container()
+        col_l, col_r = st.columns([1.45,1])
         with col_l:
             with st.container(border=True):
                 plot(
@@ -100,6 +113,8 @@ def render(page: int, bundle: OWIDDatasetBundle, filters: DashboardFilters,
                     width="stretch",
                 )
 
+        if focus_country not in clean_df[clean_df.year.eq(selected_co2_year)].nlargest(top_n,"co2").country.values:
+            st.caption(f"{focus_country} không thuộc Top {top_n} năm {selected_co2_year}.")
         with st.container(border=True):
             plot(
                 build_annual_vs_cumulative_comparison(clean_df, year=selected_co2_year, top_n=top_n, vision_mode=vision_mode),
@@ -120,7 +135,7 @@ def render(page: int, bundle: OWIDDatasetBundle, filters: DashboardFilters,
         with c_a:
             with st.container(border=True):
                 plot(
-                    build_emitters_bump_chart(clean_df, start_year=year_range[0], end_year=year_range[1], top_n=8, vision_mode=vision_mode),
+                    build_emitters_bump_chart(clean_df, start_year=year_range[0], end_year=year_range[1], top_n=top_n, focus_country=focus_country, vision_mode=vision_mode),
                     width="stretch",
                 )
         with c_b:
@@ -133,34 +148,53 @@ def render(page: int, bundle: OWIDDatasetBundle, filters: DashboardFilters,
 
     elif page == 1:
         st.caption("Sáu nền kinh tế được chọn. Biểu đồ cơ cấu bên dưới theo quốc gia trong thanh bên.")
-        st.subheader("Case Study: Việt Nam trong 6 nền kinh tế ASEAN (Small Multiples — Common Scale)")
-        st.info(vietnam(clean_df).finding)
+        st.subheader("Việt Nam và năm nước ASEAN trên cùng thang đo")
+        if focus_country not in ASEAN_COUNTRIES:
+            st.caption(f"{focus_country} nằm ngoài mẫu ASEAN. Biểu đồ cơ cấu vẫn theo nước đã chọn.")
         asean_metric = st.radio(
             "Chỉ số so sánh ASEAN",
             options=["co2_per_capita", "renewables_share_elec"],
-            horizontal=True,
+            horizontal=True, key="asean_metric",
             format_func=lambda m: "CO₂/người (tấn)" if m == "co2_per_capita" else "Tỷ trọng điện tái tạo (%)",
         )
-        with st.container(border=True):
-            plot(
-                build_asean_small_multiples(clean_df, metric=asean_metric, start_year=2000, vision_mode=vision_mode),
-                width="stretch",
-            )
-
-        col1, col2 = st.container(), st.container()
-        with col1:
+        start, requested = year_range
+        limit = resolve_analysis_period(clean_df, asean_metric, requested, start)
+        if limit.notice:
+            st.caption(limit.notice)
+        try:
+            end = resolve_common_year(clean_df,[asean_metric],limit.year,ASEAN_COUNTRIES)
+        except ValueError:
+            end = start-1
+        if end < start:
+            st.warning("Không có năm chung cho sáu nước trong kỳ. Hãy mở rộng khoảng thời gian.")
+        else:
+            if end != limit.year:
+                st.caption(f"Năm cuối đủ sáu nước là {end}.")
+            region = clean_df[clean_df.country.isin(ASEAN_COUNTRIES) & clean_df.year.between(start,end)]
+            values = region.pivot(index="country",columns="year",values=asean_metric)
+            change = values[end].sub(values[start]).dropna()
+            if start < end and not change.empty:
+                unit = "điểm phần trăm" if asean_metric=="renewables_share_elec" else "tấn/người"
+                st.info(f"{start}–{end} · {values[end].idxmax()} cao nhất cuối kỳ. "
+                        f"{change.idxmax()} có thay đổi lớn nhất ({vi(change.max())} {unit}).")
+            else:
+                st.caption("Chỉ có một mốc hoặc thiếu dữ liệu đầu kỳ, không tính thay đổi.")
             with st.container(border=True):
-                plot(
-                    build_renewables_slopegraph(clean_df, start_year=2010, end_year=latest_elec, top_n=10, focus_country=focus_country, vision_mode=vision_mode),
-                    width="stretch",
-                )
-        with col2:
+                plot(build_asean_small_multiples(clean_df, metric=asean_metric,start_year=start,
+                     end_year=end,focus_country=focus_country,vision_mode=vision_mode))
+                with st.expander("Bảng số liệu ASEAN"):
+                    st.dataframe(values)
+        energy_end = min(requested,latest_elec)
+        if start < energy_end:
             with st.container(border=True):
-                plot(
-                    build_fuel_and_electricity_mix(clean_df, world_df, focus_country=focus_country, start_year=2000, vision_mode=vision_mode),
-                    width="stretch",
-                )
-
+                plot(build_renewables_slopegraph(clean_df, start_year=start, end_year=energy_end,
+                     top_n=top_n,focus_country=focus_country,vision_mode=vision_mode))
+        if start <= energy_end:
+            with st.container(border=True):
+                plot(build_fuel_and_electricity_mix(clean_df,world_df,focus_country=focus_country,
+                     start_year=start,end_year=energy_end,vision_mode=vision_mode))
+        else:
+            st.warning(f"Điện chỉ đủ độ phủ đến {energy_end}. Hãy chọn năm bắt đầu sớm hơn.")
 
     elif page == 2:
         st.caption(f"Chỉ tiêu GDP dừng ở {latest_gdp}. Quỹ đạo bình quân đầu người không đủ để kết luận tổng CO₂ giảm.")
@@ -209,7 +243,7 @@ def render(page: int, bundle: OWIDDatasetBundle, filters: DashboardFilters,
             plot(fig_fc, width="stretch")
             st.dataframe(comp_table, width="stretch", hide_index=True)
 
-        c1, c2 = st.container(), st.container()
+        c1, c2 = st.columns(2)
         with c1:
             with st.container(border=True):
                 plot(
@@ -269,7 +303,7 @@ def render(page: int, bundle: OWIDDatasetBundle, filters: DashboardFilters,
             plot(build_eda_splom(clean_df, year=latest_gdp, vision_mode=vision_mode), width="stretch")
 
         missing_matrix = compute_missingness_matrix(raw_df, columns=MISSING_EDA_COLUMNS, row_group_col="decade")
-        col_m1, col_m2 = st.container(), st.container()
+        col_m1, col_m2 = st.columns([1.4,1])
         with col_m1:
             with st.container(border=True):
                 plot(build_missingness_heatmap(missing_matrix, vision_mode=vision_mode), width="stretch")

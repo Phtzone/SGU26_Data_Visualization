@@ -1,5 +1,6 @@
 import pandas as pd
 import streamlit as st
+from src.analysis_context import vi
 from src.data_pipeline import OWIDDatasetBundle
 
 def render_header(bundle: OWIDDatasetBundle, focus_country: str, vision_label: str) -> None:
@@ -7,9 +8,9 @@ def render_header(bundle: OWIDDatasetBundle, focus_country: str, vision_label: s
         f"""
         <div class="bi-header">
             <div class="bi-kicker">SGU26 Data Visualization • Executive BI Dashboard (Our World in Data)</div>
-            <div class="bi-title">Chuyển dịch Năng lượng &amp; Phát thải CO₂ Toàn cầu (1990–2025)</div>
+            <div class="bi-title">Năng lượng và phát thải CO₂</div>
             <p class="bi-sub">
-                {bundle.raw_full_row_count:,} dòng dữ liệu thô • Quốc gia trọng tâm: <b>{focus_country}</b> •
+                {vi(bundle.raw_full_row_count,0)} dòng dữ liệu thô • Quốc gia trọng tâm: <b>{focus_country}</b> •
                 Chế độ thị giác: <b>{vision_label}</b>
             </p>
         </div>
@@ -36,35 +37,33 @@ def render_kpi_strip(
     f_elec_2010 = clean_df[(clean_df["country"] == focus_country) & (clean_df["year"] == 2010)]
 
     c1, c2, c3, c4 = st.columns(4)
-    if not w_now.empty and not w_prev.empty:
-        w_val = float(w_now["co2"].iloc[0])
-        w_delta = (w_val - float(w_prev["co2"].iloc[0])) / float(w_prev["co2"].iloc[0]) * 100.0
-        c1.metric(f"Tổng CO₂ Toàn cầu ({co2_year})", f"{w_val:,.0f} Mt", f"{w_delta:+.1f}% vs 10 năm trước", delta_color="inverse")
+    def delta(value, prior, column, unit, year, digits=2, relative=False):
+        if prior.empty or pd.isna(prior[column].iloc[0]) or pd.isna(value):
+            return None
+        base = float(prior[column].iloc[0])
+        if relative and base == 0:
+            return None
+        change = 100 * (value / base - 1) if relative else value - base
+        return f"{'+' if change >= 0 else ''}{vi(change,digits)}{unit} so với {year}"
 
-        w_pc = float(w_now["co2_per_capita"].iloc[0])
-        w_pc_delta = w_pc - float(w_prev["co2_per_capita"].iloc[0])
-        c2.metric(f"CO₂/người Toàn cầu ({co2_year})", f"{w_pc:.2f} tấn", f"{w_pc_delta:+.2f} tấn vs 10 năm trước", delta_color="inverse")
-
-    if not f_now.empty and pd.notna(f_now.co2_per_capita.iloc[0]):
-        f_pc = float(f_now["co2_per_capita"].iloc[0])
-        f_pc_delta = (
-            f"{f_pc - float(f_prev['co2_per_capita'].iloc[0]):+.2f} tấn vs 10 năm trước"
-            if not f_prev.empty and pd.notna(f_prev["co2_per_capita"].iloc[0])
-            else None
-        )
-        c3.metric(f"CO₂/người — {focus_country} ({co2_year})", f"{f_pc:.2f} tấn", f_pc_delta, delta_color="inverse")
-
-    else:
-        c3.metric(f"CO₂/người · {focus_country} ({co2_year})", "N/A")
-        c3.caption("Không có dữ liệu năm đã chọn")
-    if not f_elec.empty and pd.notna(f_elec["renewables_share_elec"].iloc[0]):
-        e_val = float(f_elec["renewables_share_elec"].iloc[0])
-        e_delta = (
-            f"{e_val - float(f_elec_2010['renewables_share_elec'].iloc[0]):+.1f} điểm % vs 2010"
-            if not f_elec_2010.empty and pd.notna(f_elec_2010["renewables_share_elec"].iloc[0])
-            else None
-        )
-        c4.metric(f"Điện tái tạo — {focus_country} ({elec_year})", f"{e_val:.1f}%", e_delta)
-    else:
-        c4.metric(f"Điện tái tạo ({elec_year})", "N/A")
-        c4.caption("Chưa có dữ liệu cho quốc gia này")
+    for card, label, key, unit, digits in [
+        (c1, "Tổng CO₂ toàn cầu", "co2", " Mt", 0),
+        (c2, "CO₂/người toàn cầu", "co2_per_capita", " tấn", 2),
+        (c3, f"CO₂/người · {focus_country}", "co2_per_capita", " tấn", 2),
+        (c4, f"Điện tái tạo · {focus_country}", "renewables_share_elec", "%", 2),
+    ]:
+        year = elec_year if card is c4 else co2_year
+        current = f_elec if card is c4 else f_now if card is c3 else w_now
+        value = None if current.empty else current[key].iloc[0]
+        title = f"{label} ({year})"
+        if pd.isna(value):
+            card.metric(title, "N/A")
+            card.caption("Không có dữ liệu năm đã chọn")
+            continue
+        if card is c4:
+            diff = delta(value, f_elec_2010, key, " điểm %", 2010) if year > 2010 else None
+        elif card is c1:
+            diff = delta(value, w_prev, key, "%", year-10, 1, relative=True)
+        else:
+            diff = delta(value, f_prev if card is c3 else w_prev, key, unit, year-10)
+        card.metric(title, vi(value,digits)+unit, diff, delta_color="off")

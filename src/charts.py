@@ -10,6 +10,7 @@ from src.theme import (
     INCOME_GROUP_ORDER,
     VisionMode,
     apply_swd_layout,
+    label_heatmap,
     color_hex,
     color_rgba,
     income_color_map,
@@ -31,7 +32,7 @@ def build_global_choropleth(
     mode = resolve_vision_mode(vision_mode, grayscale)
     slice_df = df[(df["year"] == year) & df[metric].notna()].copy()
     metric_label = COLUMN_LABELS_VI.get(metric, metric)
-    scale_kind = "blue" if "renewables" in metric else "orange"
+    scale_kind = "teal" if "renewables" in metric else "orange"
 
     # Cap color range at 95th percentile so extreme outliers (e.g., Qatar) don't wash out global contrast
     zmax = float(slice_df[metric].quantile(0.95)) if not slice_df.empty else 1.0
@@ -60,31 +61,19 @@ def build_global_choropleth(
         )
     )
 
-    if focus_country and not slice_df.empty:
-        focus_row = slice_df[slice_df["country"] == focus_country]
-        if not focus_row.empty:
-            val = float(focus_row[metric].iloc[0])
-            subtitle = (
-                f"Năm {year} | Quốc gia đang theo dõi: {focus_country} = {val:.2f} "
-                f"(Thang màu chặn tại phân vị 95% = {zmax:.1f} để giữ rõ tương phản toàn cầu)"
-            )
-        else:
-            subtitle = f"Năm {year} | Không có dữ liệu {metric_label} cho {focus_country}"
-    else:
-        subtitle = f"Năm {year} | Thang màu đơn sắc HSL chặn tại phân vị 95% ({zmax:.1f}) để tránh bị ngoại lai làm mờ"
-
-    title = (
-        f"Phân bố địa lý {metric_label} năm {year}: chênh lệch sâu sắc giữa các khu vực"
-        if metric == "co2_per_capita"
-        else f"Bản đồ chuyển dịch năng lượng sạch ({metric_label}) năm {year}"
-    )
-
+    focus_row = slice_df.loc[slice_df.country.eq(focus_country)]
+    if not focus_row.empty:
+        val = float(focus_row[metric].iloc[0])
+    subtitle = f"{len(slice_df)} mã • Xám nhạt là thiếu dữ liệu • Màu bão hòa từ P95 = {zmax:.1f}" + (
+        f" • {focus_country}: {val:.2f}" if focus_country and not slice_df.empty and not focus_row.empty
+        else f" • {focus_country}: N/A" if focus_country else "")
+    title = f"{metric_label} · {year}"
     fig.update_geos(
         showframe=False,
         showcoastlines=True,
-        coastlinecolor="#cbd5e1",
+        coastlinecolor=color_hex("muted_light", vision_mode=mode),
         showland=True,
-        landcolor="#f1f5f9",
+        landcolor=color_hex("muted_light", vision_mode=mode),
         projection_type="natural earth",
         bgcolor="rgba(0,0,0,0)",
     )
@@ -94,7 +83,7 @@ def build_global_choropleth(
         subtitle=subtitle,
         height=470,
         show_legend=False,
-        grayscale=grayscale,
+        vision_mode=mode,
         y_grid=False,
         margin_extra_bottom=8,
     )
@@ -161,14 +150,14 @@ def build_top_countries_horizontal_bar(
         subtitle=subtitle,
         height=440,
         show_legend=False,
-        grayscale=grayscale,
+        vision_mode=mode,
         x_title=metric_label,
         x_grid=True,
         y_grid=False,
     )
     fig.update_yaxes(autorange="reversed")
     fig.update_xaxes(rangemode="tozero")
-    fig.update_layout(margin=dict(l=135, r=55, t=88, b=58))
+    fig.update_layout(margin=dict(l=135, r=55, t=88, b=90))
     return fig
 
 
@@ -204,7 +193,7 @@ def build_emissions_timeseries_with_forecast(
             go.Scatter(
                 x=g["year"],
                 y=g["co2"],
-                mode="lines",
+                mode="lines+markers" if len(g)==1 else "lines",
                 name=group_label,
                 line=dict(color=line_color, width=3.0 if is_dominant else 2.0),
                 hovertemplate=f"<b>{group_label}</b><br>Năm %{{x}}: <b>%{{y:,.0f}} Mt CO₂</b><extra></extra>",
@@ -219,7 +208,7 @@ def build_emissions_timeseries_with_forecast(
             text=f"  {short_name} ({last_y:,.0f})",
             showarrow=False,
             xanchor="left",
-            font=dict(size=11, color=line_color),
+            font=dict(size=12, color=color_hex("ink_primary", vision_mode=mode)),
         )
 
     # Forecast World total CO2 with 95% Prediction Interval
@@ -233,12 +222,12 @@ def build_emissions_timeseries_with_forecast(
 
     if end_y < world_df.year.max():
         forecast_df = forecast_df.iloc[:0]
-    world_ink = color_hex("ink_primary", grayscale=grayscale)
+    world_ink = color_hex("ink_primary", vision_mode=mode)
     fig.add_trace(
         go.Scatter(
             x=world_slice["year"],
             y=world_slice["co2"],
-            mode="lines",
+            mode="lines+markers" if len(world_slice)==1 else "lines",
             name="Toàn cầu (Thực tế)",
             line=dict(color=world_ink, width=2.4, dash="solid"),
             hovertemplate="<b>Toàn cầu (Thực tế)</b><br>Năm %{x}: <b>%{y:,.0f} Mt CO₂</b><extra></extra>",
@@ -252,11 +241,11 @@ def build_emissions_timeseries_with_forecast(
         fig.add_vrect(
             x0=f_start,
             x1=f_end,
-            fillcolor=color_rgba("muted_light", 0.35, grayscale=grayscale),
+            fillcolor=color_rgba("muted_light", 0.35, vision_mode=mode),
             line_width=0,
             annotation_text="DỰ BÁO (95% PI)",
             annotation_position="top left",
-            annotation_font=dict(size=10, color=color_hex("ink_secondary", grayscale=grayscale)),
+            annotation_font=dict(size=12, color=color_hex("ink_secondary", vision_mode=mode)),
         )
         # 95% Prediction Interval ribbon
         fig.add_trace(
@@ -264,7 +253,7 @@ def build_emissions_timeseries_with_forecast(
                 x=pd.concat([forecast_df["year"], forecast_df["year"][::-1]]),
                 y=pd.concat([forecast_df["pi_high"], forecast_df["pi_low"][::-1]]),
                 fill="toself",
-                fillcolor=color_rgba("accent_primary", 0.16, grayscale=grayscale),
+                fillcolor=color_rgba("accent_primary", 0.16, vision_mode=mode),
                 line=dict(color="rgba(0,0,0,0)"),
                 hoverinfo="skip",
                 name="Khoảng dự báo 95% PI",
@@ -276,7 +265,7 @@ def build_emissions_timeseries_with_forecast(
                 y=forecast_df["forecast"],
                 mode="lines",
                 name="Dự báo toàn cầu",
-                line=dict(color=color_hex("accent_primary", grayscale=grayscale), width=2.4, dash="dash"),
+                line=dict(color=color_hex("accent_primary", vision_mode=mode), width=2.4, dash="dash"),
                 hovertemplate="<b>Dự báo Toàn cầu</b><br>Năm %{x}: <b>%{y:,.0f} Mt CO₂</b><extra></extra>",
             )
         )
@@ -287,7 +276,7 @@ def build_emissions_timeseries_with_forecast(
             text=f"  Toàn cầu {f_end}: {end_pred:,.0f} Mt",
             showarrow=False,
             xanchor="left",
-            font=dict(size=11, color=color_hex("accent_primary", grayscale=grayscale)),
+            font=dict(size=12, color=color_hex("ink_primary", vision_mode=mode)),
         )
 
     # Historical milestone annotations (Paris Agreement 2015, COVID-19 2020)
@@ -296,7 +285,7 @@ def build_emissions_timeseries_with_forecast(
             fig.add_vline(
                 x=milestone_year,
                 line_dash="dot",
-                line_color="#94a3b8",
+                line_color=color_hex("muted_context", vision_mode=mode),
                 line_width=1,
             )
             fig.add_annotation(
@@ -306,7 +295,7 @@ def build_emissions_timeseries_with_forecast(
                 text=label,
                 showarrow=False,
                 yanchor="bottom",
-                font=dict(size=10, color=color_hex("ink_secondary", grayscale=grayscale)),
+                font=dict(size=12, color=color_hex("ink_secondary", vision_mode=mode)),
             )
 
     title = f"CO₂ toàn cầu và bốn nhóm thu nhập · {start_y}–{end_y}"
@@ -320,11 +309,11 @@ def build_emissions_timeseries_with_forecast(
         subtitle=subtitle,
         height=470,
         show_legend=False,
-        grayscale=grayscale,
+        vision_mode=mode,
         x_title="Năm",
         y_title="Tổng phát thải CO₂ (Triệu tấn / năm)",
     )
-    fig.update_layout(margin=dict(l=65, r=175, t=92, b=58))
+    fig.update_layout(margin=dict(l=65, r=175, t=92, b=90))
     return fig, metrics
 
 
@@ -343,14 +332,15 @@ def build_renewables_slopegraph(
     metric = "renewables_share_elec"
     sub = df[df["year"].isin([start_year, end_year]) & df[metric].notna()].copy()
     pivot = sub.pivot_table(index="country", columns="year", values=metric, aggfunc="mean").dropna()
-    if pivot.empty or not {start_year, end_year}.issubset(pivot.columns):
+    if start_year >= end_year or pivot.empty or not {start_year, end_year}.issubset(pivot.columns):
         return apply_swd_layout(go.Figure(), title="Không đủ dữ liệu để vẽ Slopegraph", vision_mode=mode)
 
     # Filter to substantial economies (population >= 10M in end_year) to avoid tiny island noise
     pop_end = df[(df["year"] == end_year) & (df["population"] >= 10_000_000)]["country"].unique()
     pivot_major = pivot[pivot.index.isin(pop_end)].copy()
-    if len(pivot_major) >= top_n:
-        pivot = pivot_major
+    if pivot_major.empty:
+        return apply_swd_layout(go.Figure(), title="Không đủ số liệu hai đầu kỳ", vision_mode=mode)
+    pivot = pivot_major
 
     pivot["delta"] = pivot[end_year] - pivot[start_year]
     selected = pivot.sort_values("delta", ascending=False).head(top_n).copy()
@@ -358,6 +348,15 @@ def build_renewables_slopegraph(
     if focus_country and focus_country in pivot.index and focus_country not in selected.index:
         selected = pd.concat([selected, pivot.loc[[focus_country]]])
 
+    def label_offsets(year):
+        targets = selected.loc[(selected.index.isin(selected.head(6 if top_n <= 5 else 4).index)) | (selected.index == focus_country), year]
+        offsets, last = {}, -100
+        for country, val in targets.sort_values().items():
+            last = max(val, last + max(selected[[start_year, end_year]].max()) * .065)
+            offsets[country] = last - val
+        return offsets
+
+    left, right = label_offsets(start_year), label_offsets(end_year)
     clean_col = color_hex("accent_clean", vision_mode=mode)
     focus_col = color_hex("accent_primary", vision_mode=mode)
     muted = color_hex("muted_context", vision_mode=mode)
@@ -390,40 +389,40 @@ def build_renewables_slopegraph(
             )
         )
         # Direct labels on both ends for highlighted/top countries
-        if idx < 4 or (focus_country and country == focus_country):
+        if top_n <= 5 or idx < 4 or (focus_country and country == focus_country):
             fig.add_annotation(
                 x=start_year,
-                y=y0,
+                y=y0 + left[country],
                 text=f"{country} ({y0:.0f}%)  ",
                 showarrow=False,
                 xanchor="right",
-                font=dict(size=11, color=c),
+                font=dict(size=12, color=color_hex("ink_primary", vision_mode=mode)),
             )
             fig.add_annotation(
                 x=end_year,
-                y=y1,
-                text=f"  {y1:.0f}% ({delta:+.0f}đ%)",
+                y=y1 + right[country],
+                text=f"  {y1:.1f}% ({delta:+.1f} điểm %)".replace(".", ","),
                 showarrow=False,
                 xanchor="left",
-                font=dict(size=11, color=c),
+                font=dict(size=12, color=color_hex("ink_primary", vision_mode=mode)),
             )
 
     top_mover = selected.index[0]
     top_delta = float(selected.iloc[0]["delta"])
     fig = apply_swd_layout(
         fig,
-        title=f"{top_mover} bứt phá mạnh nhất về tỷ trọng điện tái tạo (+{top_delta:.1f} điểm % giai đoạn {start_year}–{end_year})",
-        subtitle=f"Slopegraph các nền kinh tế lớn (dân số ≥ 10 triệu) có mức tăng tỷ trọng điện tái tạo lớn nhất",
-        height=440,
+        title=f"{top_mover} bứt phá mạnh nhất về tỷ trọng điện tái tạo ({top_delta:+.1f} điểm % giai đoạn {start_year}–{end_year})",
+        subtitle=f"Top {top_n} mức tăng trong nhóm dân số ≥ 10 triệu và nước trọng tâm nếu đủ dữ liệu",
+        height=530,
         show_legend=False,
-        grayscale=grayscale,
+        vision_mode=mode,
         y_title="Tỷ trọng điện tái tạo (%)",
         x_grid=False,
         y_grid=True,
     )
     fig.update_xaxes(
         tickvals=[start_year, end_year],
-        range=[start_year - (end_year - start_year) * 0.35, end_year + (end_year - start_year) * 0.35],
+        range=[start_year - (end_year - start_year) * 0.50, end_year + (end_year - start_year) * 0.50],
     )
     return fig
 
@@ -480,7 +479,7 @@ def build_distribution_violin_box(
         subtitle="Violin + Boxplot + từng quốc gia (thang log để nhìn rõ độ lệch phải, kèm cỡ mẫu n ở mỗi nhóm)",
         height=450,
         show_legend=False,
-        grayscale=grayscale,
+        vision_mode=mode,
         y_title=f"{metric_label} (thang log)",
     )
     if metric in ("co2_per_capita", "co2", "gdp_per_capita"):
@@ -553,14 +552,14 @@ def build_ci_error_bar_chart(
         subtitle="Chấm tròn = Trung bình ± 95% CI | Hình thoi = Trung vị (khoảng cách giữa Trung bình & Trung vị cho thấy độ lệch phải)",
         height=390,
         show_legend=True,
-        grayscale=grayscale,
+        vision_mode=mode,
         x_title=metric_label,
         x_grid=True,
         y_grid=False,
     )
     fig.update_yaxes(autorange="reversed")
     fig.update_xaxes(rangemode="tozero")
-    fig.update_layout(margin=dict(l=160, r=30, t=95, b=58))
+    fig.update_layout(margin=dict(l=160, r=30, t=95, b=148))
     return fig, ci_df
 
 
@@ -669,7 +668,7 @@ def build_decoupling_bubble_loess(
         subtitle="Kích thước bong bóng = Dân số | Đường nét đứt = LOESS smoother trên thang log–log",
         height=470,
         show_legend=True,
-        grayscale=grayscale,
+        vision_mode=mode,
         x_title="GDP bình quân đầu người (USD, thang log)",
         y_title="CO₂ bình quân đầu người (tấn/người, thang log)",
         x_grid=True,
@@ -691,37 +690,48 @@ def build_missingness_heatmap(
     if missing_matrix.empty:
         return apply_swd_layout(go.Figure(), title="Không có dữ liệu thiếu", vision_mode=mode)
 
-    pretty_cols = [COLUMN_LABELS_VI.get(c, c) for c in missing_matrix.columns]
+    compact = {
+        "co2": "CO₂<br>lãnh thổ", "co2_per_capita": "CO₂<br>mỗi người",
+        "consumption_co2": "CO₂<br>tiêu dùng", "gdp": "GDP", "population": "Dân số",
+        "primary_energy_consumption": "Năng lượng<br>sơ cấp",
+        "renewables_share_energy": "Tái tạo<br>năng lượng",
+        "renewables_share_elec": "Điện<br>tái tạo", "fossil_share_elec": "Điện<br>hóa thạch",
+        "carbon_intensity_elec": "Cường độ<br>điện",
+    }
+    pretty_cols = [compact.get(c, c) for c in missing_matrix.columns]
+    full_labels = [COLUMN_LABELS_VI.get(c, c) for c in missing_matrix.columns]
     z = missing_matrix.to_numpy(dtype=float)
 
     fig = go.Figure(
         data=go.Heatmap(
             z=z,
             x=pretty_cols,
+            customdata=[full_labels] * len(missing_matrix),
             y=missing_matrix.index.tolist(),
             colorscale=sequential_scale("orange", vision_mode=mode),
             zmin=0,
             zmax=100,
             text=np.vectorize(lambda v: f"{v:.0f}%")(z),
             texttemplate="%{text}",
-            textfont=dict(size=10),
+            textfont=dict(size=12),
             colorbar=dict(title="% Thiếu", thickness=12, len=0.8),
-            hovertemplate="Thập kỷ: <b>%{y}</b><br>Chỉ số: <b>%{x}</b><br>Tỷ lệ thiếu: <b>%{z:.1f}%</b><extra></extra>",
+            hovertemplate="Thập kỷ: <b>%{y}</b><br>Chỉ số: <b>%{customdata}</b><br>Tỷ lệ thiếu: <b>%{z:.1f}%</b><extra></extra>",
         )
     )
 
     fig = apply_swd_layout(
         fig,
-        title="Dữ liệu năng lượng tái tạo & cường độ điện thiếu dày đặc trước năm 2000, cải thiện mạnh từ 2000s",
-        subtitle="Ma trận tỷ lệ dữ liệu bị thiếu (%) theo Thập kỷ × Chỉ số (cột sắp xếp theo tỷ lệ thiếu giảm dần — Seriation)",
+        title="Dữ liệu điện tái tạo và cường độ điện đầy đủ hơn từ năm 2000",
+        subtitle="Tỷ lệ thiếu theo thập kỷ (%) · Các chỉ tiêu xếp từ thiếu nhiều đến thiếu ít",
         height=430,
         show_legend=False,
-        grayscale=grayscale,
+        vision_mode=mode,
         x_grid=False,
         y_grid=False,
         margin_extra_bottom=45,
     )
-    fig.update_xaxes(tickangle=0, tickfont=dict(size=10))
+    label_heatmap(fig)
+    fig.update_xaxes(tickangle=0, tickfont=dict(size=12))
     return fig
 
 
@@ -769,14 +779,14 @@ def build_missingness_by_income_bar(
         subtitle=f"Tỷ lệ thiếu trung bình (%) trên {len(avail)} chỉ số cốt lõi giai đoạn {start_year} đến năm cuối của mẫu",
         height=340,
         show_legend=False,
-        grayscale=grayscale,
+        vision_mode=mode,
         x_title="Tỷ lệ dữ liệu bị thiếu (%)",
         x_grid=True,
         y_grid=False,
     )
     fig.update_yaxes(autorange="reversed")
     fig.update_xaxes(rangemode="tozero", range=[0, max(rates["missing_pct"].max() * 1.2, 10)])
-    fig.update_layout(margin=dict(l=140, r=45, t=88, b=58))
+    fig.update_layout(margin=dict(l=140, r=45, t=88, b=90))
     return fig
 
 

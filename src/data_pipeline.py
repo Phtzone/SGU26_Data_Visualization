@@ -56,6 +56,7 @@ CO2_COLUMNS = [
 ]
 
 ENERGY_COLUMNS = [
+    "electricity_generation", "renewables_electricity", "fossil_electricity",
     "country",
     "year",
     "iso_code",
@@ -115,7 +116,7 @@ COLUMN_LABELS_VI: dict[str, str] = {
     "renewables_share_energy": "Tỷ trọng năng lượng tái tạo (%)",
     "renewables_share_elec": "Tỷ trọng điện tái tạo (%)",
     "fossil_share_elec": "Tỷ trọng điện hóa thạch (%)",
-    "carbon_intensity_elec": "Cường độ carbon điện (gCO₂/kWh)",
+    "carbon_intensity_elec": "Cường độ carbon điện (g CO₂e/kWh)",
 }
 
 OWID_INCOME_ENTITIES: dict[str, str] = {
@@ -126,6 +127,9 @@ OWID_INCOME_ENTITIES: dict[str, str] = {
 }
 
 DATA_DICTIONARY: list[dict[str, str]] = [
+    {"Biến / Trường": "electricity_generation", "Loại biến": "Tỉ lệ", "Đơn vị / Miền giá trị": "TWh", "Ý nghĩa phân tích": "Tổng sản lượng điện"},
+    {"Biến / Trường": "renewables_electricity", "Loại biến": "Tỉ lệ", "Đơn vị / Miền giá trị": "TWh", "Ý nghĩa phân tích": "Sản lượng điện tái tạo"},
+    {"Biến / Trường": "fossil_electricity", "Loại biến": "Tỉ lệ", "Đơn vị / Miền giá trị": "TWh", "Ý nghĩa phân tích": "Sản lượng điện hóa thạch"},
     {"Biến / Trường": "country", "Loại biến": "Định danh (Nominal)", "Đơn vị / Miền giá trị": "220+ quốc gia", "Ý nghĩa phân tích": "Định danh thực thể quốc gia"},
     {"Biến / Trường": "iso_code", "Loại biến": "Không gian (Spatial)", "Đơn vị / Miền giá trị": "Mã ISO-3 (VNM, USA, CHN...)", "Ý nghĩa phân tích": "Ánh xạ bản đồ địa lý toàn cầu (Choropleth)"},
     {"Biến / Trường": "income_group", "Loại biến": "Thứ tự (Ordinal)", "Đơn vị / Miền giá trị": "Low → Lower-middle → Upper-middle → High", "Ý nghĩa phân tích": "Phân tầng phát triển kinh tế (4 bậc)"},
@@ -136,7 +140,7 @@ DATA_DICTIONARY: list[dict[str, str]] = [
     {"Biến / Trường": "gdp_per_capita", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "USD quốc tế / người", "Ý nghĩa phân tích": "Phân tích tách rời tăng trưởng (Decoupling)"},
     {"Biến / Trường": "energy_per_gdp & co2_per_unit_energy", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "kWh/$ & gCO₂/kWh", "Ý nghĩa phân tích": "2 đòn bẩy cốt lõi trong phương trình Kaya Identity"},
     {"Biến / Trường": "renewables_share_elec", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "% sản lượng điện (0–100%)", "Ý nghĩa phân tích": "Tốc độ chuyển dịch năng lượng sạch"},
-    {"Biến / Trường": "carbon_intensity_elec", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "gCO₂ / kWh", "Ý nghĩa phân tích": "Mức độ sạch của lưới điện quốc gia"},
+    {"Biến / Trường": "carbon_intensity_elec", "Loại biến": "Tỉ lệ (Ratio)", "Đơn vị / Miền giá trị": "g CO₂e/kWh", "Ý nghĩa phân tích": "Cường độ phát thải vòng đời của điện"},
 ]
 
 

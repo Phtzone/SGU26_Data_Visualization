@@ -6,7 +6,9 @@ import streamlit as st
 from dashboard.filters import PAGES, DashboardFilters
 from dashboard.components import render_header, render_kpi_strip
 from dashboard.views import render
-from src.data_pipeline import OWIDDatasetBundle, build_owid_bundle, latest_complete_year
+from dashboard.story import STEPS, render_story
+from src.analysis_context import resolve_analysis_period
+from src.data_pipeline import OWIDDatasetBundle, build_owid_bundle
 from src.theme import VisionMode, inject_dashboard_css
 
 
@@ -16,7 +18,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
-st.markdown(inject_dashboard_css(), unsafe_allow_html=True)
+
 
 
 @st.cache_data(show_spinner="Đang tải & chuẩn hóa dữ liệu Our World in Data...")
@@ -43,55 +45,68 @@ def main() -> None:
         return
 
     clean_df = bundle.clean_countries
-    raw_df = bundle.raw_countries
-    income_agg = bundle.income_aggregates
-    world_df = bundle.world_series
+    latest = {col: resolve_analysis_period(clean_df,col).year
+              for col in ("co2_per_capita","renewables_share_elec","gdp_per_capita")}
+    state = st.session_state
+    defaults = dict(page=PAGES[0],focus_country="Vietnam",selected_co2_year=2024,
+                    year_range=(2010,2024),top_n=10,map_metric="co2_per_capita",
+                    asean_metric="renewables_share_elec")
+    state.setdefault("saved_filters", defaults.copy())
+    state.setdefault("story_index",0)
 
-    latest_co2 = latest_complete_year(clean_df, "co2_per_capita", min_countries=150)
-    latest_elec = latest_complete_year(clean_df, "renewables_share_elec", min_countries=150)
-    latest_gdp = latest_complete_year(clean_df, "gdp_per_capita", min_countries=120)
+    def explore():
+        state["route"] = "Khám phá"
 
-    all_countries = sorted(clean_df["country"].dropna().unique().tolist())
-    default_idx = all_countries.index("Vietnam") if "Vietnam" in all_countries else 0
+    def reset():
+        state.saved_filters = defaults.copy()
+        state.pop("year_range", None)
+        state.update({k:v for k,v in defaults.items() if k != "year_range"})
 
     with st.sidebar:
-        page = st.radio("Phân tích", PAGES, key="page")
-        st.caption("Năm áp dụng cho CO₂ và kiểm định. Khoảng thời gian điều khiển xu hướng và thứ hạng.")
-        def reset():
-            for key in list(st.session_state):
-                if key != "page":
-                    del st.session_state[key]
-        st.button("Đặt lại bộ lọc", on_click=reset)
-        focus_country = st.selectbox("Quốc gia trọng tâm (Linked Highlight)", options=all_countries, index=default_idx, key="focus_country")
-        selected_co2_year = st.slider("Năm phân tích CO₂", min_value=1995, max_value=latest_co2, value=latest_co2, key="selected_co2_year")
-        year_range = st.slider("Khoảng thời gian chuỗi xu hướng", min_value=1990, max_value=latest_co2, value=(1990, latest_co2), key="year_range")
-        top_n = st.slider("Top quốc gia xếp hạng", min_value=6, max_value=15, value=10, key="top_n")
-
+        st.markdown("**SGU26　 /　 ENERGY & CO₂**")
+        route = st.radio("Chế độ", ["Câu chuyện","Khám phá"], key="route", horizontal=True)
+        if route == "Câu chuyện":
+            selected = st.radio("Hành trình", [s.label for s in STEPS], key="step",index=state.story_index)
+            state.story_index = [s.label for s in STEPS].index(selected)
+            st.caption("Phạm vi cố định trong câu chuyện")
+            st.text_input("Trọng tâm", "Việt Nam · ASEAN · Thế giới", disabled=True)
+            st.text_input("Giai đoạn", STEPS[state.story_index].period, disabled=True)
+            st.button("Khám phá dữ liệu",on_click=explore,type="primary",width="stretch")
+        else:
+            for key,value in state.saved_filters.items():
+                if key not in state and key != "year_range":
+                    state[key] = value
+            page = st.radio("Phân tích", PAGES, key="page")
+            st.button("Đặt lại bộ lọc",on_click=reset)
+            focus = st.selectbox("Quốc gia trọng tâm", sorted(clean_df.country.unique()), key="focus_country")
+            year = st.slider("Năm CO₂ và kiểm định", 1995, latest["co2_per_capita"], key="selected_co2_year")
+            period = st.slider("Giai đoạn xu hướng và ASEAN", 1990, latest["co2_per_capita"],
+                               value=state.saved_filters["year_range"],key="year_range")
+            top = st.slider("Top N",6,15,key="top_n")
+            st.caption("GDP, Kaya và dự báo có kỳ riêng. Xem mốc trên từng hình.")
         st.divider()
-        st.subheader("Kiểm chứng Thị giác (Mục 2.1)")
-        vision_label = st.radio("Chế độ màu sắc", options=list(VISION_LABELS.keys()), index=0, key="vision_label")
-        vision_mode: VisionMode = VISION_LABELS[vision_label]
+        vision_label = st.radio("Chế độ thị giác", list(VISION_LABELS), key="vision_label")
+        mode = VISION_LABELS[vision_label]
+        if route == "Khám phá":
+            subset = clean_df[clean_df.country.eq(focus) & clean_df.year.between(*period)]
+            st.download_button("Tải quốc gia trong kỳ", subset.to_csv(index=False).encode("utf-8-sig"),
+                               f"{focus}_{period[0]}_{period[1]}.csv", "text/csv")
+            st.download_button("Tải toàn bộ CSV", clean_df.to_csv(index=False).encode("utf-8-sig"),
+                               f"owid_{clean_df.year.min()}_{clean_df.year.max()}.csv","text/csv")
 
-        st.divider()
-        csv_bytes = clean_df.to_csv(index=False).encode("utf-8-sig")
-        st.download_button(
-            "Tải dữ liệu sạch (.CSV cho Power BI)",
-            data=csv_bytes,
-            file_name=f"owid_{clean_df.year.min()}_{clean_df.year.max()}.csv",
-            mime="text/csv",
-            width="stretch",
-        )
-
-        filtered = clean_df[clean_df.country.eq(focus_country) & clean_df.year.between(*year_range)]
-        st.download_button("Tải quốc gia trong giai đoạn", filtered.to_csv(index=False).encode("utf-8-sig"),
-                           f"{focus_country}_{year_range[0]}_{year_range[1]}.csv", "text/csv")
-    render_header(bundle, focus_country, vision_label)
-    render_kpi_strip(bundle, co2_year=selected_co2_year, elec_year=latest_elec, focus_country=focus_country)
-
-
-    render(PAGES.index(page), bundle, DashboardFilters(focus_country, selected_co2_year, year_range,
-           top_n, vision_mode), latest_co2, latest_gdp, latest_elec)
-    st.caption("Nguồn · OWID CO₂ và Energy • Phân nhóm World Bank theo bản lưu tháng 12/2026 • N/A là thiếu dữ liệu.")
+    st.markdown(inject_dashboard_css(mode), unsafe_allow_html=True)
+    if route == "Câu chuyện":
+        render_story(bundle, state.story_index, mode, explore)
+    else:
+        electricity = resolve_analysis_period(clean_df,"renewables_share_elec",year)
+        render_header(bundle, focus, vision_label)
+        render_kpi_strip(bundle,co2_year=year,elec_year=electricity.year,focus_country=focus)
+        if electricity.notice:
+            st.caption("Điện tái tạo · " + electricity.notice)
+        render(PAGES.index(page),bundle,DashboardFilters(focus,year,period,top,mode),
+               latest["co2_per_capita"],latest["gdp_per_capita"],latest["renewables_share_elec"])
+        state.saved_filters.update({k:state[k] for k in defaults if k in state})
+    st.caption("Nguồn · Our World in Data, CO₂ và Energy • World Bank, phân nhóm cố định tháng 12/2026 • N/A là thiếu số liệu.")
 
 
 if __name__ == "__main__":

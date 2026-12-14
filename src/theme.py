@@ -75,11 +75,12 @@ class HSLColor:
 # HSL Design System (Colorblind-safe + Grayscale-distinguishable)
 # =============================================================================
 HSL_TOKENS: dict[str, HSLColor] = {
+    "global_blue": HSLColor(224, 76, 48),
     "ink_primary": HSLColor(222, 47, 15),      # Deep slate for titles & primary text
     "ink_secondary": HSLColor(215, 16, 42),    # Muted slate for subtitles & axis labels
     "muted_context": HSLColor(214, 15, 53),    # Neutral gray for background context series
     "muted_light": HSLColor(214, 20, 88),      # Very light gray for subtle bands / grids
-    "accent_primary": HSLColor(26, 100, 37),   # Deep orange (primary focus / Vietnam)
+    "accent_primary": HSLColor(26, 100, 35),   # Deep orange (primary focus / Vietnam)
     "accent_clean": HSLColor(174, 90, 26),     # Teal (renewables / positive)
     "accent_warning": HSLColor(8, 65, 36),    # Brick red (high emissions / risk — colorblind-safe vs blue)
     "accent_purple": HSLColor(262, 58, 48),    # Distinct violet for secondary highlight
@@ -148,6 +149,9 @@ def sequential_scale(kind: str = "blue", *, grayscale: bool = False, vision_mode
             (0.75, HSLColor(22, 92, 46)),
             (1.0, HSLColor(16, 88, 30)),
         ]
+    elif kind == "teal":
+        stops = [(i / 4, HSLColor(174, 70, lightness))
+                 for i, lightness in enumerate((94, 76, 52, 31, 18))]
     else:
         stops = [
             (0.0, HSLColor(214, 45, 95)),
@@ -170,6 +174,25 @@ def diverging_scale(*, grayscale: bool = False, vision_mode: VisionMode = "norma
         (1.0, HSLColor(221, 83, 38)),
     ]
     return [[pos, c.to_hex(mode)] for pos, c in stops]
+
+
+def label_heatmap(fig):
+    """Pick black or white text per cell using its interpolated sRGB background."""
+    from plotly.colors import sample_colorscale
+
+    trace = fig.data[0]
+    trace.texttemplate = None
+    for y, values, labels in zip(trace.y, trace.z, trace.text):
+        for x, value, label in zip(trace.x, values, labels):
+            if not label or value != value:
+                continue
+            level = float((value - trace.zmin) / (trace.zmax - trace.zmin))
+            rgb = sample_colorscale(list(map(list, trace.colorscale)), [level], colortype="tuple")[0]
+            linear = [c/12.92 if c <= .04045 else ((c+.055)/1.055)**2.4 for c in rgb]
+            luminance = sum(c*w for c, w in zip(linear, (.2126,.7152,.0722)))
+            fig.add_annotation(x=x, y=y, text=str(label).replace(".", ","), showarrow=False,
+                               name=f"cell-{level}", captureevents=False,
+                               font=dict(size=12, color="#000000" if luminance > .179 else "#ffffff"))
 
 
 def get_hsl_palette_table() -> list[dict[str, str]]:
@@ -218,7 +241,7 @@ def apply_swd_layout(
     mode = resolve_vision_mode(vision_mode, grayscale)
     ink = color_hex("ink_primary", vision_mode=mode)
     sub_ink = color_hex("ink_secondary", vision_mode=mode)
-    grid_rgba = "rgba(148, 163, 184, 0.22)"
+    grid_rgba = color_rgba("muted_context", 0.22, vision_mode=mode)
 
     title_html = f"<b>{title}</b>"
     if subtitle:
@@ -236,20 +259,20 @@ def apply_swd_layout(
             xanchor="left",
             y=0.98,
             yanchor="top",
-            font=dict(size=15, color=ink),
+            font=dict(size=18, color=ink),
         ),
         showlegend=show_legend,
         legend=dict(
             orientation="h",
             yanchor="top",
-            y=-0.18,
+            y=-0.13,
             xanchor="left",
             x=0.0,
             title=None,
-            font=dict(size=11, color=sub_ink),
+            font=dict(size=12, color=sub_ink),
         ),
-        margin=dict(l=58, r=30, t=88 if subtitle else 62, b=58 + margin_extra_bottom),
-        hoverlabel=dict(bgcolor="#ffffff", bordercolor="#cbd5e1", font=dict(size=12, color=ink)),
+        margin=dict(l=58, r=30, t=88 if subtitle else 62, b=(148 if show_legend else 90) + margin_extra_bottom),
+        hoverlabel=dict(bgcolor="#ffffff", bordercolor=simulate_color_vision("#cbd5e1", mode), font=dict(size=12, color=ink)),
     )
 
     fig.update_xaxes(
@@ -258,9 +281,9 @@ def apply_swd_layout(
         gridcolor=grid_rgba,
         griddash="dot",
         showline=True,
-        linecolor="#cbd5e1",
+        linecolor=color_hex("muted_light", vision_mode=mode),
         zeroline=False,
-        tickfont=dict(color=sub_ink, size=11),
+        tickfont=dict(color=sub_ink, size=12),
         title_font=dict(color=sub_ink, size=12),
     )
     fig.update_yaxes(
@@ -270,7 +293,7 @@ def apply_swd_layout(
         griddash="dot",
         showline=False,
         zeroline=False,
-        tickfont=dict(color=sub_ink, size=11),
+        tickfont=dict(color=sub_ink, size=12),
         title_font=dict(color=sub_ink, size=12),
     )
 
@@ -280,17 +303,22 @@ def apply_swd_layout(
             xref="paper",
             yref="paper",
             x=0.0,
-            y=-0.16,
+            y=0, yshift=-120 if show_legend else -62, name="source",
             showarrow=False,
             xanchor="left",
             yanchor="top",
-            font=dict(size=10, color=sub_ink),
+            font=dict(size=12, color=sub_ink),
         )
+    fig.update_layout(separators=",.", colorway=[color_hex(k, vision_mode=mode)
+                      for k in ("global_blue", "accent_warning", "accent_clean", "accent_primary")])
+    for annotation in fig.layout.annotations:
+        if not annotation.font.color:
+            annotation.font.color = ink
     return fig
 
 
-def inject_dashboard_css() -> str:
-    return """
+def inject_dashboard_css(mode: VisionMode = "normal") -> str:
+    css = """
     <style>
     .stApp {
         background-color: #F4F6F9;
@@ -346,5 +374,28 @@ def inject_dashboard_css() -> str:
         font-size: 0.9rem;
         color: #334155;
     }
+    .stMainBlockContainer {padding: 4rem 2rem 2rem;max-width:1760px;}
+    .stApp {background:#f3f6fa;color:#142944}
+    .bi-header {padding:1.05rem 1.35rem;margin-bottom:0;background:linear-gradient(115deg,#142944,#124575)}
+    .bi-title {font-size:clamp(1.4rem,2.1vw,2rem)}
+    div[data-testid="stMetric"] {border-top:3px solid #1d4ed8;padding:.8rem;min-height:125px}
+    div[data-testid="stMetricValue"] {font-size:clamp(1.55rem,2vw,2.1rem)}
+    div[data-testid="stVerticalBlockBorderWrapper"],[data-testid="stVerticalBlock"]:has(>div>div>.stPlotlyChart) {background:white}
+    [data-testid="stPlotlyChart"] {overflow-x:auto; background:white}
+    [data-testid="stPlotlyChart"] .modebar {opacity:.2}
+    [data-testid="stPlotlyChart"]:focus-within .modebar, [data-testid="stPlotlyChart"]:hover .modebar {opacity:1}
+    .stApp :focus-visible {outline:3px solid #1d4ed8;outline-offset:2px}
+    @media(max-width:1199px){
+      .stMain [data-testid="stHorizontalBlock"] {flex-wrap:wrap}
+      .stMain [data-testid="stColumn"] {flex:1 1 100%;min-width:0}
+      .stMain [data-testid="stColumn"]:has([data-testid="stMetric"]) {flex:1 1 45%}
+    }
+    @media(max-width:767px){
+      .stMainBlockContainer {padding:4rem .9rem 1rem}
+      .stMain [data-testid="stColumn"]:has([data-testid="stMetric"]) {flex:1 1 185px}
+      .stMain [data-testid="stPlotlyChart"] > div {min-width:540px}
+    }
     </style>
     """
+    import re
+    return re.sub(r"#[0-9A-Fa-f]{6}", lambda m: simulate_color_vision(m[0], mode), css)

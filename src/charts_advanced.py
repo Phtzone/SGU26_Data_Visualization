@@ -966,3 +966,125 @@ def build_accessibility_3way_audit(
     fig.update_xaxes(rangemode="tozero", range=[0, float(ci_df["mean"].max()) * 1.25])
     fig.update_layout(margin=dict(l=125, r=30, t=95, b=55))
     return fig
+
+
+def build_univariate_eda_grid(
+    df: pd.DataFrame,
+    *,
+    year: int = 2022,
+    vision_mode: VisionMode = "normal",
+    grayscale: bool = False,
+) -> go.Figure:
+    """2x3 Small Multiples Univariate EDA Grid (Histogram + Mean/Median reference lines) for 6 key ratio variables."""
+    mode = resolve_vision_mode(vision_mode, grayscale)
+    sub = df[df["year"] == year].copy()
+    metrics = [
+        ("co2", "Tổng CO₂ (Mt)"),
+        ("co2_per_capita", "CO₂/người (tấn)"),
+        ("gdp_per_capita", "GDP/người (USD)"),
+        ("energy_per_capita", "Năng lượng/người (kWh)"),
+        ("renewables_share_elec", "% Điện tái tạo"),
+        ("carbon_intensity_elec", "Cường độ carbon điện (gCO₂/kWh)"),
+    ]
+
+    bar_col = color_rgba("accent_primary", 0.58, vision_mode=mode)
+    med_col = color_hex("accent_warning", vision_mode=mode)
+    mean_col = color_hex("ink_primary", vision_mode=mode)
+
+    fig = make_subplots(
+        rows=2,
+        cols=3,
+        subplot_titles=[label for _, label in metrics],
+        horizontal_spacing=0.08,
+        vertical_spacing=0.18,
+    )
+
+    for idx, (col, label) in enumerate(metrics):
+        r, c = (idx // 3) + 1, (idx % 3) + 1
+        vals = pd.to_numeric(sub[col], errors="coerce").dropna().to_numpy(dtype=float)
+        if len(vals) < 5:
+            continue
+        # Clip display at 98th percentile for heavily skewed totals so distribution shape stays readable
+        p98 = float(np.percentile(vals, 98))
+        vals_plot = vals[vals <= p98] if col in ("co2", "co2_per_capita", "gdp_per_capita", "energy_per_capita") else vals
+        med = float(np.median(vals))
+        mean = float(np.mean(vals))
+
+        fig.add_trace(
+            go.Histogram(
+                x=vals_plot,
+                nbinsx=22,
+                marker=dict(color=bar_col, line=dict(color="#ffffff", width=0.5)),
+                showlegend=False,
+                hovertemplate=f"<b>{label}</b><br>Khoảng: %{{x}}<br>Số quốc gia: %{{y}}<extra></extra>",
+            ),
+            row=r,
+            col=c,
+        )
+        fig.add_vline(x=med, line_color=med_col, line_width=2.0, line_dash="solid", row=r, col=c)
+        fig.add_vline(x=mean, line_color=mean_col, line_width=1.8, line_dash="dash", row=r, col=c)
+
+    fig = apply_swd_layout(
+        fig,
+        title=f"EDA Đơn biến ({year}): 4 biến kinh tế–phát thải lệch phải cực mạnh (Mean >> Median); % Điện tái tạo có dạng 2 đỉnh",
+        subtitle="Đường cam liền = Trung vị (Median) | Đường đen nét đứt = Trung bình (Mean) | 4 biến lệch mạnh được cắt ngưỡng hiển thị tại phân vị 98%",
+        height=540,
+        show_legend=False,
+        vision_mode=mode,
+    )
+    fig.update_yaxes(title_text="Số quốc gia", col=1)
+    fig.update_layout(margin=dict(l=58, r=25, t=98, b=55))
+    return fig
+
+
+def build_eda_splom(
+    df: pd.DataFrame,
+    *,
+    year: int = 2022,
+    vision_mode: VisionMode = "normal",
+    grayscale: bool = False,
+) -> go.Figure:
+    """Scatterplot Matrix (SPLOM — Handbook of Data Visualization III.6) across 4 log/ratio variables by income group."""
+    mode = resolve_vision_mode(vision_mode, grayscale)
+    cols = ["gdp_per_capita", "co2_per_capita", "renewables_share_elec", "carbon_intensity_elec"]
+    sub = df[(df["year"] == year) & df["income_group"].isin(INCOME_GROUP_ORDER)].dropna(subset=cols).copy()
+    sub = sub[(sub["gdp_per_capita"] > 0) & (sub["co2_per_capita"] > 0)].copy()
+    if sub.empty:
+        return apply_swd_layout(go.Figure(), title="Không đủ dữ liệu vẽ SPLOM", vision_mode=mode)
+
+    sub["log_gdp"] = np.log10(sub["gdp_per_capita"])
+    sub["log_co2_pc"] = np.log10(sub["co2_per_capita"])
+
+    cmap = income_color_map(vision_mode=mode)
+    fig = go.Figure()
+    for grp in INCOME_GROUP_ORDER:
+        g = sub[sub["income_group"] == grp]
+        if g.empty:
+            continue
+        fig.add_trace(
+            go.Splom(
+                dimensions=[
+                    dict(label="log₁₀(GDP/người)", values=g["log_gdp"]),
+                    dict(label="log₁₀(CO₂/người)", values=g["log_co2_pc"]),
+                    dict(label="% Điện tái tạo", values=g["renewables_share_elec"]),
+                    dict(label="gCO₂/kWh điện", values=g["carbon_intensity_elec"]),
+                ],
+                name=grp.split(" (")[0],
+                text=g["country"],
+                diagonal_visible=False,
+                showupperhalf=False,
+                marker=dict(color=cmap[grp], size=5.5, opacity=0.72, line=dict(color="#ffffff", width=0.4)),
+                hovertemplate="<b>%{text}</b><br>%{xaxis.title.text}: %{x:.2f}<br>%{yaxis.title.text}: %{y:.2f}<extra></extra>",
+            )
+        )
+
+    fig = apply_swd_layout(
+        fig,
+        title=f"EDA Đa biến — Scatterplot Matrix (SPLOM, {year}, n={len(sub)}): quan hệ cặp giữa 4 biến cốt lõi",
+        subtitle="Áp dụng Handbook of Data Visualization (III.6): biến đổi log₁₀ cho GDP & CO₂/người để tuyến tính hóa tương quan",
+        height=620,
+        show_legend=True,
+        vision_mode=mode,
+    )
+    fig.update_layout(margin=dict(l=90, r=25, t=100, b=65))
+    return fig

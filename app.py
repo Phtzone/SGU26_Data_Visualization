@@ -12,6 +12,7 @@ from src.charts import (
     build_decoupling_bubble_loess,
     build_decoupling_trajectory,
     build_distribution_violin_box,
+    build_eda_splom,
     build_emissions_timeseries_with_forecast,
     build_emitters_bump_chart,
     build_forecast_comparison_and_residuals,
@@ -25,6 +26,12 @@ from src.charts import (
     build_production_vs_consumption_co2,
     build_renewables_slopegraph,
     build_top_countries_horizontal_bar,
+    build_univariate_eda_grid,
+)
+from src.eda_utils import (
+    build_data_quality_audit,
+    build_descriptive_stats_table,
+    detect_iqr_outliers,
 )
 from src.data_pipeline import (
     ASEAN_COUNTRIES,
@@ -175,14 +182,38 @@ def main() -> None:
     render_header(bundle, focus_country, vision_label)
     render_kpi_strip(bundle, co2_year=selected_co2_year, elec_year=latest_elec, focus_country=focus_country)
 
-    tab1, tab2, tab3, tab4 = st.tabs(
+    tab_eda, tab1, tab2, tab3, tab4 = st.tabs(
         [
+            "0. Khám phá Dữ liệu (EDA)",
             "1. Chiến lược Toàn cầu & ASEAN (US1)",
             "2. Chuyển dịch, Kaya & Dự báo 2035 (US1/US2)",
             "3. Thống kê, Đa biến & Kiểm định 95% CI (US2)",
-            "4. EDA Dữ liệu Thiếu & Hệ màu HSL (Mục 2.1 & 2.3)",
+            "4. Dữ liệu Thiếu & Hệ màu HSL (Mục 2.1 & 2.3)",
         ]
     )
+
+    with tab_eda:
+        st.markdown(
+            '<div class="insight-card"><b>Exploratory Data Analysis (EDA):</b> Kiểm toán chất lượng dữ liệu thô, '
+            "thống kê mô tả (Skewness/Kurtosis/IQR), phát hiện ngoại lai Tukey 1.5×IQR, phân bố đơn biến 2×3 và ma trận tán xạ SPLOM.</div>",
+            unsafe_allow_html=True,
+        )
+        e1, e2 = st.columns([1.05, 1.25])
+        with e1:
+            st.subheader("Kiểm toán Chất lượng Dữ liệu")
+            st.dataframe(build_data_quality_audit(raw_df, clean_df), use_container_width=True, hide_index=True)
+        with e2:
+            out_summary, out_table = detect_iqr_outliers(clean_df, year=selected_co2_year, metric="co2_per_capita", top_n=8)
+            st.subheader(f"Phát hiện Ngoại lai Tukey 1.5×IQR ({out_summary['outlier_count']} nước vượt {out_summary['upper_fence']} tấn/người)")
+            st.dataframe(out_table, use_container_width=True, hide_index=True)
+
+        st.subheader(f"Thống kê Mô tả 6 Biến Cốt lõi (Năm {latest_gdp})")
+        st.dataframe(build_descriptive_stats_table(clean_df, year=latest_gdp), use_container_width=True, hide_index=True)
+
+        with st.container(border=True):
+            st.plotly_chart(build_univariate_eda_grid(clean_df, year=latest_gdp, vision_mode=vision_mode), use_container_width=True)
+        with st.container(border=True):
+            st.plotly_chart(build_eda_splom(clean_df, year=latest_gdp, vision_mode=vision_mode), use_container_width=True)
 
     with tab1:
         st.markdown(

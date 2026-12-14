@@ -14,6 +14,7 @@ from src.charts import (
     build_decoupling_bubble_loess,
     build_decoupling_trajectory,
     build_distribution_violin_box,
+    build_eda_splom,
     build_emissions_timeseries_with_forecast,
     build_emitters_bump_chart,
     build_forecast_comparison_and_residuals,
@@ -27,6 +28,12 @@ from src.charts import (
     build_production_vs_consumption_co2,
     build_renewables_slopegraph,
     build_top_countries_horizontal_bar,
+    build_univariate_eda_grid,
+)
+from src.eda_utils import (
+    build_data_quality_audit,
+    build_descriptive_stats_table,
+    detect_iqr_outliers,
 )
 from src.data_pipeline import CORRELATION_COLUMNS, MISSING_EDA_COLUMNS, build_owid_bundle
 from src.stats_utils import (
@@ -151,6 +158,18 @@ class OWIDProjectTests(unittest.TestCase):
         self.assertIsInstance(fig_fc, go.Figure)
         self.assertEqual(len(comp_tbl), 2)
         self.assertIsInstance(build_accessibility_3way_audit(clean, year=2023), go.Figure)
+        self.assertIsInstance(build_univariate_eda_grid(clean, year=2022), go.Figure)
+        self.assertIsInstance(build_eda_splom(clean, year=2022), go.Figure)
+
+    def test_eda_profiling_and_outliers(self) -> None:
+        audit = build_data_quality_audit(self.bundle.raw_countries, self.bundle.clean_countries)
+        self.assertGreaterEqual(len(audit), 5)
+        desc = build_descriptive_stats_table(self.bundle.clean_countries, year=2022)
+        self.assertEqual(len(desc), 6)
+        self.assertIn("Skewness", desc.columns)
+        summary, outliers = detect_iqr_outliers(self.bundle.clean_countries, year=2023, metric="co2_per_capita")
+        self.assertGreater(summary["outlier_count"], 5)
+        self.assertFalse(outliers.empty)
 
 
 if __name__ == "__main__":

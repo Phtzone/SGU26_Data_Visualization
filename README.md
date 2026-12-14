@@ -10,9 +10,9 @@ Thiết kế bám sát 100% yêu cầu trong [Final Project.docx](Final%20Projec
 
 ## Hai sản phẩm song hành
 
-1. **File Đồ án Chính (Jupyter Notebook đã thực thi ~24 biểu đồ Plotly tương tác)**:
+1. **File Đồ án Chính (Jupyter Notebook đã thực thi 8 phần, 26 biểu đồ Plotly tương tác — có mục EDA toàn diện ở Phần 2)**:
    `notebooks/SGU26_Global_Energy_CO2_Visualization.ipynb`
-2. **Dashboard Điều hành Tương tác kiểu Power BI (Streamlit + Plotly)**:
+2. **Dashboard Điều hành Tương tác kiểu Power BI (Streamlit + Plotly — 5 Tabs gồm Tab 0: Khám phá Dữ liệu EDA)**:
    `app.py` — Có bộ lọc tương tác (*Slicers*), Linked Highlighting theo quốc gia, chuyển đổi tức thì 3 chế độ thị giác (*HSL / Mù màu Deuteranopia / Trắng đen*), và nút tải CSV sạch để mở trực tiếp trong **Power BI Desktop** khi cần.
 
 ---
@@ -26,6 +26,7 @@ SGU26_Data_Visualization/
 │   └── SGU26_Global_Energy_CO2_Visualization.ipynb   # File đồ án chính (7 phần, 38 cells, ~24 biểu đồ)
 ├── src/
 │   ├── data_pipeline.py                              # Tải, gộp, phân loại 5 nhóm biến & kiểm định KS-test
+│   ├── eda_utils.py                                  # Kiểm toán chất lượng, thống kê mô tả & ngoại lai Tukey IQR
 │   ├── stats_utils.py                                # Bootstrap 95% CI, Kruskal-Wallis, Backtest, LOESS, Seriation
 │   ├── theme.py                                      # Hệ màu HSL, mô phỏng Deuteranopia & Grayscale Rec. 709
 │   ├── charts.py                                     # Thư viện biểu đồ cốt lõi chuẩn SWD

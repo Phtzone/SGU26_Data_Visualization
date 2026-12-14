@@ -70,6 +70,11 @@ from src.data_pipeline import (
     latest_complete_year,
     save_processed_bundle,
 )
+from src.eda_utils import (
+    build_data_quality_audit,
+    build_descriptive_stats_table,
+    detect_iqr_outliers,
+)
 from src.stats_utils import (
     bootstrap_group_ci,
     compute_missingness_matrix,
@@ -84,6 +89,7 @@ from src.charts import (
     build_correlation_matrix_seriated,
     build_decoupling_bubble_loess,
     build_decoupling_trajectory,
+    build_eda_splom,
     build_emissions_timeseries_with_forecast,
     build_emitters_bump_chart,
     build_forecast_comparison_and_residuals,
@@ -98,6 +104,7 @@ from src.charts import (
     build_renewables_slopegraph,
     build_top_countries_horizontal_bar,
     build_distribution_violin_box,
+    build_univariate_eda_grid,
 )
 
 pio.renderers.default = "plotly_mimetype+notebook_connected"
@@ -151,12 +158,62 @@ print(f"• Năm đại diện mới nhất đủ độ phủ       : CO₂={LAT
         ),
         code("pd.DataFrame(DATA_DICTIONARY)"),
         # =====================================================================
-        # PART 2: 2 USER STORIES, CHART MAPPING & WIREFRAME (MIDTERM 1.2 & 1.3)
+        # PART 2: COMPREHENSIVE EXPLORATORY DATA ANALYSIS (EDA)
         # =====================================================================
         md(
             """
 ---
-## Phần 2. Xây dựng 02 User Stories, Nguyên tắc Chọn Biểu đồ & Wireframe *(Mục 1.2 & 1.3 Giữa kỳ)*
+## Phần 2. Phân tích Khám phá Dữ liệu Toàn diện (Exploratory Data Analysis — EDA)
+
+Theo nguyên tắc của *Storytelling with Data* (Ch.1) và *Handbook of Data Visualization* (I.1), quy trình luôn tách rõ **Khám phá (EDA — mở 100 con hàu)** trước khi sang **Trình bày (Explanatory Storytelling — trình bày các viên ngọc)**. Phần EDA này kiểm tra đầy đủ 5 trụ cột: **(1) Kiểm toán chất lượng dữ liệu**, **(2) Thống kê mô tả (Skewness/Kurtosis/IQR)**, **(3) Phát hiện ngoại lai (Tukey 1.5×IQR)**, **(4) Phân bố đơn biến (2×3 Grid)** và **(5) Quan hệ đa biến khám phá (SPLOM)**.
+
+### 2.1 Kiểm toán chất lượng dữ liệu & Thống kê mô tả toàn diện
+"""
+        ),
+        code(
+            """
+display(build_data_quality_audit(raw_countries, clean_countries))
+print(f"\\nBảng thống kê mô tả 6 biến tỉ lệ cốt lõi (năm {LATEST_GDP_YEAR} — năm đủ GDP & Năng lượng mới nhất):")
+display(build_descriptive_stats_table(clean_countries, year=LATEST_GDP_YEAR))
+"""
+        ),
+        md(
+            """
+### 2.2 Phát hiện & Xử lý Ngoại lai (Outlier Detection — Quy tắc Tukey 1.5×IQR)
+Thay vì xóa mù quáng ngoại lai (sẽ làm mất các quốc gia xuất khẩu dầu khí phát thải rất cao như Qatar, Kuwait, Bahrain hoặc các siêu cường phát thải như Trung Quốc, Mỹ), ta định lượng chính xác ngưỡng ngoại lai và xử lý bằng **thang đo logarit** (cho phân phối/tương quan) kết hợp **chặn thang màu tại phân vị 95%** (cho bản đồ Choropleth).
+"""
+        ),
+        code(
+            """
+out_summary, out_table = detect_iqr_outliers(clean_countries, year=LATEST_CO2_YEAR, metric="co2_per_capita", top_n=10)
+print(
+    f"CO₂/người ({LATEST_CO2_YEAR}): Q1={out_summary['q1']} | Q3={out_summary['q3']} | "
+    f"IQR={out_summary['iqr']} | Ngưỡng ngoại lai trên (Q3 + 1.5×IQR) = {out_summary['upper_fence']} tấn/người | "
+    f"Phát hiện {out_summary['outlier_count']} quốc gia ngoại lai ({out_summary['outlier_pct']}%)"
+)
+display(out_table)
+"""
+        ),
+        md(
+            """
+### 2.3 EDA Đơn biến (2×3 Distribution Grid) & EDA Đa biến (Scatterplot Matrix — SPLOM)
+- **Lưới 2×3 đơn biến** xác nhận trực quan 4 biến (`co2`, `co2_per_capita`, `gdp_per_capita`, `energy_per_capita`) đều **lệch phải cực mạnh (`Skewness > 2`, `Mean >> Median`)**, trong khi `% Điện tái tạo` có **dạng 2 đỉnh (bimodal)** — một cụm nước gần như thuần hóa thạch (<10%) và một cụm nước giàu thủy điện/tái tạo (>70%).
+- **SPLOM (Scatterplot Matrix — Handbook III.6)** trên thang `log₁₀` cho thấy ngay mối quan hệ gần tuyến tính giữa `log₁₀(GDP/người)` và `log₁₀(CO₂/người)` cùng sự phân tách rõ rệt giữa 4 nhóm thu nhập.
+"""
+        ),
+        code(
+            """
+build_univariate_eda_grid(clean_countries, year=LATEST_GDP_YEAR).show()
+build_eda_splom(clean_countries, year=LATEST_GDP_YEAR).show()
+"""
+        ),
+        # =====================================================================
+        # PART 3: 2 USER STORIES, CHART MAPPING & WIREFRAME (MIDTERM 1.2 & 1.3)
+        # =====================================================================
+        md(
+            """
+---
+## Phần 3. Xây dựng 02 User Stories, Nguyên tắc Chọn Biểu đồ & Wireframe *(Mục 1.2 & 1.3 Giữa kỳ)*
 
 ### 2.1 Hai User Stories đại diện 2 tầng quyết định
 1. **User Story 1 — Cấp Quản lý / Hoạch định Chính sách Năng lượng (Chiến lược):**
@@ -179,7 +236,7 @@ print(f"• Năm đại diện mới nhất đủ độ phủ       : CO₂={LAT
         md(
             """
 ---
-## Phần 3. Hệ màu HSL, Tối ưu Data–Ink Ratio & Kiểm chứng Tiếp cận 3 chiều *(Mục 2.1 Cuối kỳ)*
+## Phần 4. Hệ màu HSL, Tối ưu Data–Ink Ratio & Kiểm chứng Tiếp cận 3 chiều *(Mục 2.1 Cuối kỳ)*
 
 ### 3.1 Thiết kế bảng màu chuẩn trên hệ HSL
 Toàn bộ màu sắc được định nghĩa rõ theo bộ 3 thông số **Hue (H) – Saturation (S%) – Lightness (L%)**:
@@ -251,7 +308,7 @@ fig_access.show()
         md(
             """
 ---
-## Phần 4. Bức tranh Chiến lược Toàn cầu & Case Study Việt Nam – ASEAN *(User Story 1)*
+## Phần 5. Bức tranh Chiến lược Toàn cầu & Case Study Việt Nam – ASEAN *(User Story 1)*
 
 ### 4.1 Bảng KPI điều hành (Simple Text + Ngữ cảnh so sánh 10 năm)
 """
@@ -322,7 +379,7 @@ build_asean_small_multiples(clean_countries, metric="renewables_share_elec", sta
         md(
             """
 ---
-## Phần 5. Phân tích Đa biến: Phương trình Kaya Identity, Quỹ đạo Decoupling & Tọa độ Song song *(User Story 2)*
+## Phần 6. Phân tích Đa biến: Phương trình Kaya Identity, Quỹ đạo Decoupling & Tọa độ Song song *(User Story 2)*
 
 ### 5.1 Phân rã Kaya Identity (Chuẩn hóa gốc 1995 = 100)
 Phương trình **Kaya Identity** phân tách tổng phát thải thành 4 đòn bẩy kinh tế – kỹ thuật:
@@ -371,7 +428,7 @@ build_correlation_matrix_seriated(clean_countries, year=LATEST_GDP_YEAR).show()
         md(
             """
 ---
-## Phần 6. Trực quan hóa Thống kê, Kiểm định Giả thuyết & So sánh Mô hình Dự báo *(Mục 2.2 Cuối kỳ)*
+## Phần 7. Trực quan hóa Thống kê, Kiểm định Giả thuyết & So sánh Mô hình Dự báo *(Mục 2.2 Cuối kỳ)*
 
 ### 6.1 Thí nghiệm Độ nhạy `binwidth` của Histogram + KDE & Phân phối Violin/Boxplot
 Theo *Antony Unwin (Handbook II.2)*, việc chọn độ rộng cột (`binwidth`) mặc định của phần mềm có thể che giấu hoàn toàn cấu trúc phân phối lệch phải và đỉnh tập trung gần `0` của các quốc gia đang phát triển.
@@ -444,7 +501,7 @@ display(comp_table)
         md(
             """
 ---
-## Phần 7. EDA Dữ liệu bị thiếu (Missing Data), Kiểm định Độ nhạy & Đánh giá 02 User Stories *(Mục 2.3 Cuối kỳ)*
+## Phần 8. EDA Dữ liệu bị thiếu (Missing Data), Kiểm định Độ nhạy & Đánh giá 02 User Stories *(Mục 2.3 Cuối kỳ)*
 
 ### 7.1 Trực quan hóa dữ liệu bị thiếu (Matrix Visualization + Cơ chế MAR)
 """

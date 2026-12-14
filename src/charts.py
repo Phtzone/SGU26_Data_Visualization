@@ -788,6 +788,7 @@ from src.charts_advanced import (  # noqa: E402, F401
     build_asean_small_multiples,
     build_correlation_matrix_seriated,
     build_decoupling_trajectory,
+    build_eda_splom,
     build_emitters_bump_chart,
     build_forecast_comparison_and_residuals,
     build_fuel_and_electricity_mix,
@@ -795,4 +796,5 @@ from src.charts_advanced import (  # noqa: E402, F401
     build_kaya_identity_small_multiples,
     build_parallel_coordinates_multivariate,
     build_production_vs_consumption_co2,
+    build_univariate_eda_grid,
 )

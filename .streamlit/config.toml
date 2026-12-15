@@ -1,12 +1,32 @@
+[theme]
+base = "light"
+primaryColor = "#1B365D"
+backgroundColor = "#F0F2F5"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1E293B"
+borderColor = "#D8E0E8"
+dataframeHeaderBackgroundColor = "#1B365D"
+dataframeHeaderTextColor = "#FFFFFF"
+dataframeBorderColor = "#D8E0E8"
+font = "sans-serif"
+baseRadius = "4px"
+buttonRadius = "4px"
+paddingTop = "1.75rem"
+paddingBottom = "2rem"
+metricValueFontSize = "1.85rem"
+metricValueFontWeight = 700
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F6F9"
+textColor = "#1E293B"
+borderColor = "#D8E0E8"
+primaryColor = "#1B365D"
+
 [server]
 headless = true
 enableStaticServing = true
 runOnSave = true
 
-[theme]
-base = "light"
-primaryColor = "#0F4C5C"
-backgroundColor = "#FAF9F6"
-secondaryBackgroundColor = "#F2EFE9"
-textColor = "#1C1917"
-font = "sans serif"
+[browser]
+gatherUsageStats = false

@@ -320,150 +320,184 @@ def apply_swd_layout(
 def inject_dashboard_css(mode: VisionMode = "normal") -> str:
     css = """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap');
     .stApp {
-        background-color: #FAF9F6;
-        color: #1C1917;
+        background-color: #F0F2F5;
+        color: #1E293B;
+        font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
     }
     section[data-testid="stSidebar"] {
-        background-color: #F2EFE9;
-        border-right: 1px solid #DED9CE;
+        background-color: #FFFFFF;
+        border-right: 1px solid #D8E0E8;
     }
     .sidebar-brand {
-        font-family: "Source Serif 4", "Cambria", "Times New Roman", serif;
-        font-size: 0.95rem;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        color: #1C1917;
-        padding-bottom: 0.65rem;
+        font-size: 0.92rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: #1B365D;
+        padding: 0.55rem 0.7rem;
         margin-bottom: 0.75rem;
-        border-bottom: 2px solid #1C1917;
+        background: #EEF3F8;
+        border-left: 4px solid #1B365D;
+        border-radius: 2px;
     }
     .sidebar-brand span {
-        color: #0F4C5C;
+        color: #2E6DA4;
     }
+    /* Executive Navy Masthead Banner (inspired by Power BI Executive Header) */
     .bi-header {
-        background: transparent;
-        border-top: 1px solid #D6D1C4;
-        border-bottom: 2px solid #1C1917;
-        padding: 1.05rem 0 0.95rem 0;
-        margin-bottom: 1.05rem;
+        background: #1B365D;
+        color: #FFFFFF;
+        border-radius: 4px;
+        padding: 0.95rem 1.35rem;
+        margin-bottom: 0.85rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        box-shadow: 0 1px 3px rgba(27, 54, 93, 0.16);
+    }
+    .bi-header-left {
+        display: flex;
+        flex-direction: column;
     }
     .bi-kicker {
-        font-size: 0.72rem;
+        font-size: 0.7rem;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: #0F4C5C;
+        color: #A8C5E2;
         font-weight: 700;
-        margin-bottom: 0.35rem;
+        margin-bottom: 0.2rem;
     }
     .bi-title {
-        font-family: "Source Serif 4", "Cambria", "Times New Roman", serif;
-        font-size: clamp(1.55rem, 2.3vw, 2.25rem);
+        font-size: clamp(1.22rem, 1.85vw, 1.65rem);
         font-weight: 700;
-        color: #1C1917;
-        line-height: 1.18;
-        letter-spacing: -0.015em;
-        margin-bottom: 0.35rem;
+        color: #FFFFFF;
+        line-height: 1.22;
+        letter-spacing: -0.01em;
+        margin: 0;
     }
     .bi-sub {
-        font-size: 0.9rem;
-        color: #57534E;
-        margin: 0;
-        line-height: 1.45;
+        font-size: 0.82rem;
+        color: #D7E4F2;
+        margin: 0.22rem 0 0 0;
+        line-height: 1.35;
     }
+    .bi-badge {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #FFFFFF;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 0.32rem 0.75rem;
+        border-radius: 3px;
+        white-space: nowrap;
+    }
+    /* Crisp Executive KPI Cards with Navy Top Rule */
     div[data-testid="stMetric"] {
         background: #FFFFFF;
-        border: 1px solid #E5E0D5;
-        border-top: 2px solid #1C1917;
+        border: 1px solid #D8E0E8;
+        border-top: 3px solid #1B365D;
         border-radius: 3px;
-        padding: 0.85rem 1rem;
-        min-height: 118px;
-        box-shadow: none;
+        padding: 0.75rem 0.95rem;
+        min-height: 104px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     div[data-testid="stMetricLabel"] p {
-        font-size: 0.76rem;
-        font-weight: 600;
-        letter-spacing: 0.04em;
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
         text-transform: uppercase;
-        color: #57534E;
+        color: #475569;
     }
     div[data-testid="stMetricValue"] {
-        font-family: "Source Serif 4", "Cambria", "Times New Roman", serif;
-        font-size: clamp(1.48rem, 1.9vw, 2.02rem);
-        color: #1C1917;
+        font-size: clamp(1.42rem, 1.75vw, 1.85rem);
+        font-weight: 700;
+        color: #0F172A;
         font-variant-numeric: tabular-nums;
     }
     div[data-testid="stMetricDelta"] {
         font-variant-numeric: tabular-nums;
-        font-size: 0.82rem;
+        font-size: 0.8rem;
     }
+    /* Story & Insight Callouts */
     .editorial-note, .insight-card {
-        background: #F5F2EB;
-        border: 1px solid #E5E0D5;
-        border-left: 3px solid #0F4C5C;
-        border-radius: 2px;
-        padding: 0.8rem 1.05rem;
-        margin: 0.55rem 0 0.95rem 0;
-        font-size: 0.92rem;
-        color: #292524;
-        line-height: 1.55;
+        background: #FFFFFF;
+        border: 1px solid #D8E0E8;
+        border-left: 4px solid #2E6DA4;
+        border-radius: 3px;
+        padding: 0.7rem 0.95rem;
+        margin: 0.45rem 0 0.75rem 0;
+        font-size: 0.89rem;
+        color: #1E293B;
+        line-height: 1.5;
     }
     .editorial-warn {
-        background: #FDF6EE;
-        border: 1px solid #EAD7C3;
-        border-left: 3px solid #9A3412;
-        border-radius: 2px;
-        padding: 0.8rem 1.05rem;
-        margin: 0.55rem 0 0.95rem 0;
-        font-size: 0.92rem;
-        color: #292524;
-        line-height: 1.55;
+        background: #FFF9F5;
+        border: 1px solid #F0D6C6;
+        border-left: 4px solid #B45309;
+        border-radius: 3px;
+        padding: 0.7rem 0.95rem;
+        margin: 0.45rem 0 0.75rem 0;
+        font-size: 0.89rem;
+        color: #1E293B;
+        line-height: 1.5;
     }
     .chart-heading {
-        font-family: "Source Serif 4", "Cambria", "Times New Roman", serif;
-        font-size: 1.06rem;
+        font-size: 0.96rem;
         font-weight: 700;
-        color: #1C1917;
-        margin: 0 0 0.15rem 0;
-        line-height: 1.3;
+        color: #1B365D;
+        margin: 0 0 0.1rem 0;
+        line-height: 1.28;
     }
     .chart-subtitle {
-        font-size: 0.84rem;
-        color: #57534E;
-        margin: 0 0 0.45rem 0;
-        line-height: 1.4;
+        font-size: 0.8rem;
+        color: #64748B;
+        margin: 0 0 0.35rem 0;
+        line-height: 1.35;
     }
-    .stMainBlockContainer {
-        padding: 3.4rem 2.2rem 2.2rem;
-        max-width: 1520px;
+    .whatif-title {
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #1B365D;
+        margin-bottom: 0.25rem;
     }
-    h2, h3 {
-        font-family: "Source Serif 4", "Cambria", "Times New Roman", serif !important;
-        color: #1C1917 !important;
-        letter-spacing: -0.01em;
-    }
-    div[data-testid="stProgress"] > div > div > div {
-        background-color: #0F4C5C;
-    }
+    /* Crisp White Bento Cards on #F0F2F5 Canvas */
     div[data-testid="stVerticalBlockBorderWrapper"] {
         background: #FFFFFF;
-        border-color: #E5E0D5 !important;
-        border-radius: 3px !important;
+        border-color: #D8E0E8 !important;
+        border-radius: 4px !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    /* Executive Sub-Navigation Tabs */
+    button[data-baseweb="tab"] {
+        font-size: 0.88rem !important;
+        font-weight: 600 !important;
+        color: #475569 !important;
+        padding: 0.45rem 0.95rem !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        color: #1B365D !important;
+        border-bottom-color: #1B365D !important;
+    }
+    div[data-testid="stProgress"] > div > div > div {
+        background-color: #1B365D;
     }
     [data-testid="stPlotlyChart"] {
         overflow-x: auto;
         background: #FFFFFF;
     }
     [data-testid="stPlotlyChart"] .modebar {
-        opacity: 0.18;
+        opacity: 0.15;
     }
     [data-testid="stPlotlyChart"]:focus-within .modebar,
     [data-testid="stPlotlyChart"]:hover .modebar {
         opacity: 1;
     }
     .stApp :focus-visible {
-        outline: 2px solid #0F4C5C;
+        outline: 2px solid #1B365D;
         outline-offset: 2px;
     }
     @media(max-width:1199px){
@@ -472,9 +506,8 @@ def inject_dashboard_css(mode: VisionMode = "normal") -> str:
       .stMain [data-testid="stColumn"]:has([data-testid="stMetric"]) {flex:1 1 45%}
     }
     @media(max-width:767px){
-      .stMainBlockContainer {padding:3.2rem .9rem 1rem}
       .stMain [data-testid="stColumn"]:has([data-testid="stMetric"]) {flex:1 1 185px}
-      [data-testid="stPlotlyChart"] > div {min-width:540px}
+      [data-testid="stPlotlyChart"] > div {min-width:520px}
     }
     </style>
     """

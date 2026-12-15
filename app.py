@@ -53,6 +53,17 @@ def main() -> None:
                     asean_metric="renewables_share_elec")
     state.setdefault("saved_filters", defaults.copy())
     state.setdefault("story_index",0)
+    if "qp_applied" not in state:
+        qp_route = st.query_params.get("route")
+        qp_page = st.query_params.get("page")
+        if qp_route == "explore":
+            state["route"] = "Khám phá"
+        if qp_page is not None and str(qp_page).isdigit():
+            idx_p = int(qp_page)
+            if 0 <= idx_p < len(PAGES):
+                state.saved_filters["page"] = PAGES[idx_p]
+                state["page"] = PAGES[idx_p]
+        state["qp_applied"] = True
 
     def explore(page_index=None):
         if page_index is not None:

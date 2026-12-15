@@ -6,6 +6,8 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from scipy import stats
 
+from src.narrative import COUNTRIES
+from src.analysis_context import vi
 from src.data_pipeline import (
     ASEAN_COUNTRIES,
     COLUMN_LABELS_VI,
@@ -269,6 +271,9 @@ def build_fuel_and_electricity_mix(
         ),
     )
 
+    display_name = COUNTRIES.get(focus_country, focus_country)
+    fig.layout.annotations[0].text = f"CO₂ theo nguồn tại {display_name} (Mt)"
+    fig.layout.annotations[1].text = f"Cơ cấu điện tại {display_name} (%)"
     fuel_map = [
         ("coal_co2", "Than đá (Coal)"),
         ("oil_co2", "Dầu mỏ (Oil)"),
@@ -321,7 +326,9 @@ def build_fuel_and_electricity_mix(
         fig.add_annotation(x=.8,y=.5, xref="paper",yref="paper",text="Thiếu số liệu điện",showarrow=False)
     fig = apply_swd_layout(
         fig,
-        title=f"{focus_country} · Nguồn phát thải và cơ cấu điện từ {start_year}",
+        title=(f"Điện hóa thạch chiếm {vi(vn.fossil_share_elec.iloc[-1],1)}% sản lượng điện {display_name} năm {end_year}"
+               if vn.year.iloc[-1] == end_year and pd.notna(vn.fossil_share_elec.iloc[-1])
+               else f"{display_name} · Nguồn phát thải và cơ cấu điện từ {start_year}"),
         subtitle=f"Giai đoạn {start_year}–{int(vn['year'].max())} | Trái: CO₂ theo nhiên liệu (Mt) | Phải: các nguồn điện chính (%), không bao gồm mọi nguồn",
         height=440,
         show_legend=True,
@@ -368,7 +375,7 @@ def build_asean_small_multiples(
     for country in ASEAN_COUNTRIES:
         a, b = values[country].iloc[[0,-1]]
         change = ("+" if b>=a else "") + vi(b-a, 1) if complete[country] else "N/A"
-        titles.append(f"{country} · {vi(b,1)}" + (f" ({change})" if len(years)>1 else ""))
+        titles.append(f"{COUNTRIES.get(country,country)} · {vi(b,1)}" + (f" ({change})" if len(years)>1 else ""))
     fig = make_subplots(rows=2,cols=3,subplot_titles=titles,shared_xaxes=True,shared_yaxes=True,
                         horizontal_spacing=.06,vertical_spacing=.21)
     for idx,country in enumerate(ASEAN_COUNTRIES):
@@ -384,11 +391,17 @@ def build_asean_small_multiples(
                 marker=dict(size=[8 if yr in (start_year,end_year) else 0 for yr in years],
                             symbol="circle" if focus else "square"),
                 hoverinfo=None if active else "skip", showlegend=False,
-                hovertemplate=f"<b>{name}</b> · %{{x}} · %{{y:.2f}}<extra></extra>" if active else None
+                hovertemplate=f"<b>{COUNTRIES.get(name,name)}</b> · %{{x}} · %{{y:.2f}}<extra></extra>" if active else None
             ),row=idx//3+1,col=idx%3+1)
     unit = "điểm %" if metric=="renewables_share_elec" else "tấn/người"
     title = "Tỷ trọng điện tái tạo (%)" if metric=="renewables_share_elec" else "CO₂ bình quân (tấn/người)"
     desc = f"Cuối kỳ (thay đổi, {unit}) • {complete.sum()}/6 nước đủ hai mốc" if len(years)>1 else "Một mốc quan sát"
+    if metric == "renewables_share_elec" and complete.all() and len(years)>1:
+        last = values.iloc[-1]
+        change = last - values.iloc[0]
+        if change.max()>0 and (change==change.max()).sum()==1 and (last==last.max()).sum()==1:
+            title = f"{COUNTRIES[last.idxmax()]} dẫn đầu tỷ trọng, {COUNTRIES[change.idxmax()]} tăng nhiều nhất"
+            desc = "Điện tái tạo (%) · " + desc
     apply_swd_layout(fig,title=f"{title} · ASEAN chọn lọc · {start_year}–{end_year}",
                      subtitle=desc+" • Đường nhạt là năm nước đối chiếu",height=520,
                      show_legend=False,vision_mode=mode)
@@ -463,9 +476,14 @@ def build_kaya_identity_small_multiples(
                 col=c,
             )
 
+    kaya_title = f"Các nhân tố Kaya và tổng CO₂ · {base_year} = 100"
+    if "Vietnam" in targets[:4] and "energy_per_gdp" in sub:
+        vn_ratio = sub.loc[sub.country.eq("Vietnam")].set_index("year").energy_per_gdp
+        if vn_ratio.get(base_year,0)>0 and vn_ratio.get(end_year,0)>0:
+            kaya_title = f"Năng lượng/GDP Việt Nam năm {end_year} bằng {vi(vn_ratio[end_year]/vn_ratio[base_year],2)} lần năm {base_year}"
     fig = apply_swd_layout(
         fig,
-        title=f"Các nhân tố Kaya và tổng CO₂ · {base_year} = 100",
+        title=kaya_title,
         subtitle="CO₂ = Dân số × (GDP/người) × (Năng lượng/GDP) × (CO₂/Năng lượng) | Mốc ngang = 100",
         height=520,
         show_legend=True,

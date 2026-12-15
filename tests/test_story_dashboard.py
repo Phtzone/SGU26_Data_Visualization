@@ -18,16 +18,29 @@ class StoryTests(unittest.TestCase):
     def test_opening(self):
         self.assertEqual(self.app.radio(key="route").value, "Câu chuyện")
         self.assertEqual(len(self.app.metric), 4)
-        self.assertEqual(self.app.metric[0].value, "42,28%")
-        self.assertEqual(len(self.app.get("plotly_chart")), 2)
+        self.assertEqual(self.app.metric[0].value, "128,36 TWh")
+        self.assertEqual(len(self.app.get("plotly_chart")), 1)
 
     def test_guided_steps(self):
-        for expected in (2, 2, 2, 1):
+        for expected in (2, 1, 2, 0):
             next(b for b in self.app.button if "Tiếp theo" in b.label).click().run()
             self.assertFalse(self.app.exception)
             self.assertEqual(len(self.app.get("plotly_chart")), expected)
+        self.assertEqual([v.value for v in self.app.metric], ["+11,08 điểm %", "+112,12 TWh", "75,3%"])
         next(b for b in self.app.button if "dữ liệu →" in b.label).click().run()
         self.assertEqual(self.app.slider(key="year_range").value, (2010, 2024))
+
+    def test_deep_link_and_replay(self):
+        app = self.app
+        step = app.radio(key="step")
+        step.set_value(step.options[3]).run()
+        next(b for b in app.button if b.label == "Tìm hiểu sâu hơn").click().run()
+        self.assertEqual(app.radio(key="page").value, "Động lực phát thải")
+        self.switch("Câu chuyện")
+        self.assertEqual(app.radio(key="step").value, step.options[3])
+        next(b for b in app.button if "Tiếp theo" in b.label).click().run()
+        next(b for b in app.button if "Xem lại" in b.label).click().run()
+        self.assertEqual(app.radio(key="step").value, step.options[0])
 
     def test_filters_and_reset(self):
         self.switch("Khám phá")

@@ -64,3 +64,54 @@ section:has(.story-kpi),.story-kpi{margin-bottom:6px}
 .card:focus-visible{outline-offset:-3px}
 
 .quick main details{display:none}
+
+#guide{max-width:1060px;margin:28px auto 60px}
+#guide h1{font-size:clamp(26px,3vw,40px);margin:10px 0 12px;text-wrap:balance}
+.eyebrow{font-size:13px;font-weight:750;letter-spacing:.1em;color:#07665e;white-space:pre-wrap}
+#story-nav{justify-content:space-between;gap:8px}
+#story-nav a{flex:1;padding:6px 0;border-color:#405874}
+#story-nav b{margin-right:8px;font-size:13px;color:#ffbf80}
+#story-nav [aria-current]{border-color:#ffae67;color:white;font-weight:bold}
+#guide p{max-width:none;margin:14px 0}
+.lead{font-size:19px;color:#364e68}
+#guide .card{padding:18px 22px 10px}
+#guide .card[data-figure=trends] figure,#guide .card[data-figure=world] figure{min-width:410px}
+#guide .story-kpi strong{font-size:clamp(20px,2vw,29px)!important}
+#guide .story-kpi td{width:25%;padding:14px!important}
+#guide [data-block=closing] td{width:33%}
+#guide [data-block=split]{padding:16px;background:white;border:1px solid #dae3ef;border-radius:9px}
+.takeaway{border-left:4px solid #07665e;padding:16px 22px;background:#e0f2ee;font-size:18px}
+.limit{padding:12px 18px;background:#fff1da;color:#573712;font-size:15px}
+.limit:before{content:"Lưu ý · ";font-weight:bold}
+.bridge{font-weight:700;font-size:21px}
+.actions{list-style:decimal-leading-zero;padding:12px 20px 12px 60px;background:white}
+.actions li{padding:12px 8px}
+.actions li::marker{color:#07665e;font-weight:bold}
+footer{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:18px 0}
+footer a{font-size:16px;font-weight:600;padding:10px 0}
+footer .next{background:#123e67;color:white;padding:10px 22px;border-radius:6px;margin-left:auto;text-decoration:none}
+#guide small{color:#475569}
+[data-vision=grayscale] #guide{filter:grayscale(1)}
+[data-vision=deuteranopia] [data-block=split] div div div{background:#344358!important}
+[data-vision=deuteranopia] [data-block=split] div div div:last-child{background:#185067!important}
+@media(max-width:850px){
+ #guide{margin-top:16px}
+ #guide .story-kpi td,#guide [data-block=closing] td{width:auto;padding:9px!important}
+ #guide [data-block=closing] td:last-child{grid-column:1/-1}
+ #guide .card{padding:12px}
+ #story-nav a:not([aria-current]) span{display:none}
+ #story-nav a[aria-current]{flex:3}
+ .lead,.bridge{font-size:17px}
+ footer{gap:10px}
+ footer a{font-size:14px}
+}
+
+
+#book [id],#guide h1{scroll-margin-top:14px}
+#book [data-block=anchor]{margin:0;overflow:visible}
+#book #asean,#power,#coal{display:block}
+#guide .card[data-figure=intensity] figure{min-width:600px}
+@media(max-width:550px){
+ #guide [data-figure=trends] figure,#guide [data-figure=world] figure{min-width:360px!important}
+ .tools{gap:6px} .tools button,.tools select{padding:6px}
+}

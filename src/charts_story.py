@@ -39,7 +39,11 @@ def build_vietnam_trends(data, vision_mode="normal"):
             fig.add_annotation(x=year, y=series[year], xanchor=anchor, showarrow=False,
                                xshift=-7 if year==2010 else 7, text=f"<b>{vi(series[year],1)}{unit}</b>",
                                font=dict(color=color, size=12), row=i, col=1)
-    ctx = ChartContext("Điện tái tạo và tổng CO₂ cùng tăng", "Việt Nam · Hai thang đo riêng, chung trục năm", "% và Mt")
+    increase = (vn.co2.at[2024]/vn.co2.at[2010]-1)*100
+    title = "Tỷ trọng điện tái tạo và tổng CO₂"
+    if increase > 0 and vn.renewables_share_elec.at[2024] > vn.renewables_share_elec.at[2010]:
+        title = f"Tỷ trọng tái tạo tăng, CO₂ cũng tăng {vi(increase)}%"
+    ctx = ChartContext(title, "Việt Nam · Hai thang đo riêng, chung trục năm", "% và Mt")
     ctx.apply(fig, vision_mode)
     fig.update_xaxes(range=[2010,2024], tickvals=[2010,2014,2018,2022,2024])
     fig.update_yaxes(rangemode="tozero", nticks=4)
@@ -61,7 +65,11 @@ def build_world_comparison(data, vision_mode="normal"):
               marker=dict(color=colors,pattern_shape=["","/"]), cliponaxis=False,
               hovertemplate="%{y} · %{text}<extra>"+metric+"</extra>"), row=row, col=1)
         fig.update_xaxes(range=[min(0, values.min()*1.4), max(1,values.max()*1.4)], row=row,col=1)
-    ctx = ChartContext("Việt Nam và thế giới thay đổi thế nào?", "Thay đổi từ 2010 đến 2024", "Điểm phần trăm và %")
+    local, world = changes.iloc[:,1]
+    title = "Việt Nam và thế giới thay đổi thế nào?"
+    if local > world > 0:
+        title = f"Tốc độ tăng CO₂ của Việt Nam gấp {vi(local/world,1)} lần thế giới"
+    ctx = ChartContext(title, "Thay đổi từ 2010 đến 2024", "Điểm phần trăm và %")
     ctx.apply(fig,vision_mode)
     fig.update_xaxes(showticklabels=False)
     fig.update_yaxes(showgrid=False)

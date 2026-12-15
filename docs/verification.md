@@ -4,9 +4,9 @@ Từ thư mục gốc, chạy các lệnh trong [README](../README.md) để chu
 
 | Phạm vi | Điều cần kiểm tra |
 |---|---|
-| Notebook | 75 ô, 40 ô mã đã thực thi, không có đầu ra lỗi, 30 biểu đồ Plotly. |
-| HTML | Mở khi ngoại tuyến, kiểm tra hai bản đồ, 15 liên kết mục lục, Đọc nhanh, Đọc đầy đủ và đổi màu. Hình so sánh ba chế độ giữ nguyên để đối chiếu. |
-| Câu chuyện | Mở ở Việt Nam 2010–2024, lần lượt qua thế giới, ASEAN, động lực và triển vọng. Đối chiếu KPI với bảng số liệu. |
+| Notebook | 77 ô, 41 ô mã đã thực thi, không có đầu ra lỗi, 30 biểu đồ Plotly. |
+| HTML | Mở khi ngoại tuyến, kiểm tra hai bản đồ, 15 liên kết mục lục, Câu chuyện 5 phút, Phân tích chuyên sâu và đổi màu. Hình so sánh ba chế độ giữ nguyên để đối chiếu. |
+| Câu chuyện | Mở ở Việt Nam 2010–2024, lần lượt qua đối chiếu thế giới và ASEAN, sản lượng, nguồn CO₂ và kết luận. Thử mở bằng chứng rồi quay lại đúng bước. Đối chiếu KPI với bảng số liệu. |
 | Khám phá | Kiểm tra năm 1995, năm 2025, kỳ một năm, quốc gia thiếu dữ liệu, lưu lựa chọn khi chuyển chế độ và đặt lại bộ lọc. |
 | Việt Nam | Sản lượng hóa thạch tăng 112,12 TWh. Năm nguồn cộng lại tăng 216,473 Mt CO₂. Cường độ điện năm 2024 cao hơn 2010 và thấp hơn 2019. |
 | Thời gian | CO₂ đến 2025, điện đến 2024 theo độ phủ, GDP đến 2022. So sánh Việt Nam với thế giới và sáu nước ASEAN dùng cùng hai mốc 2010 và 2024 trong câu chuyện. |

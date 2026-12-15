@@ -6,9 +6,9 @@
 
 ## Cách đọc
 
-Streamlit mở **Câu chuyện** Việt Nam 2010–2024. Bốn KPI so với 2010 và hai hình đầu dùng cùng khoảng thời gian. Đi tiếp qua thế giới, sáu nước ASEAN, động lực phát thải và dự báo. Chọn **Khám phá dữ liệu** để đổi quốc gia, năm, khoảng thời gian và Top N. Khi quay lại, ứng dụng giữ bộ lọc trong phiên. **Đặt lại bộ lọc** đưa về Việt Nam, năm 2024 và kỳ 2010–2024.
+Streamlit mở **Câu chuyện** Việt Nam 2010–2024. Bốn KPI so với 2010 và hai hình đầu dùng cùng khoảng thời gian. Tiếp tục với đối chiếu thế giới và sáu nước ASEAN, sản lượng điện tăng thêm, nguồn CO₂ và ba con số kết luận. Nút **Tìm hiểu sâu hơn** dẫn tới trang Khám phá liên quan. Chọn **Khám phá dữ liệu** để đổi quốc gia, năm, khoảng thời gian và Top N. Khi quay lại, ứng dụng giữ bộ lọc trong phiên. **Đặt lại bộ lọc** đưa về Việt Nam, năm 2024 và kỳ 2010–2024.
 
-Bản HTML dùng **Đọc nhanh** để thu gọn phần kỹ thuật và **Thị giác** để đổi màu biểu đồ. Dùng mục lục để đến từng phần. Bộ lọc dữ liệu nằm trong Streamlit. Trên màn hình nhỏ có thể mở thanh bên và cuộn ngang bên trong các biểu đồ nhiều ô.
+HTML mở ở **Câu chuyện 5 phút**. Chọn **Xem bằng chứng** để tới phần tương ứng hoặc **Phân tích chuyên sâu** để đọc đầy đủ. Nút **Câu chuyện 5 phút** đưa bạn về đúng hồi đang xem. Dùng **Thị giác** để đổi màu biểu đồ. Dùng mục lục để đến từng phần. Bộ lọc dữ liệu nằm trong Streamlit. Trên màn hình nhỏ có thể mở thanh bên và cuộn ngang bên trong các biểu đồ nhiều ô.
 
 ## Bàn giao
 
@@ -45,7 +45,7 @@ Lệnh restore giải nén hai CSV từ bản lưu và kiểm tra SHA-256. Nếu
 .venv/Scripts/python scripts/export_powerbi_dataset.py
 ```
 
-Notebook có 75 ô, gồm 40 ô mã và 35 ô Markdown, chia thành phần tóm tắt và 14 phần nội dung. Bản HTML có mục lục tương tác và 30 biểu đồ. Tệp sinh notebook là nguồn chỉnh sửa chính. Lệnh đầu ghi lại notebook chưa thực thi, cần chạy đủ các lệnh trước khi kiểm thử. Báo cáo và slide dùng nội dung đã biên tập cho bản lưu 14/12/2026, không tự cập nhật khi thay dữ liệu. Script xuất Word dùng python-docx và Pillow. Script PPTX dùng Node với @oai/artifact-tool. Các tệp Office và PDF đã có sẵn, không cần các công cụ xuất bản để chạy phân tích.
+Notebook có 77 ô, gồm 41 ô mã và 36 ô Markdown, chia thành phần tóm tắt và 14 phần nội dung. Bản HTML có mục lục tương tác và 30 biểu đồ. Tệp sinh notebook là nguồn chỉnh sửa chính. Lệnh đầu ghi lại notebook chưa thực thi, cần chạy đủ các lệnh trước khi kiểm thử. Báo cáo và slide dùng nội dung đã biên tập cho bản lưu 14/12/2026, không tự cập nhật khi thay dữ liệu. Script xuất Word dùng python-docx và Pillow. Script PPTX dùng Node với @oai/artifact-tool. Các tệp Office và PDF đã có sẵn, không cần các công cụ xuất bản để chạy phân tích.
 
 ## Dữ liệu và cách đọc
 

@@ -473,9 +473,14 @@ def build_distribution_violin_box(
             )
         )
 
+    title = f"Phân phối {metric_label.lower()} theo nhóm thu nhập ({year})"
+    medians = slice_df.groupby("income_group")[metric].median()
+    high, low = (medians.get(key) for key in (INCOME_GROUP_ORDER[0], INCOME_GROUP_ORDER[-1]))
+    if metric=="co2_per_capita" and pd.notna(high) and pd.notna(low) and low>0:
+        title = f"Trung vị CO₂/người nhóm thu nhập cao bằng {high/low:.1f} lần nhóm thấp ({year})".replace(".", ",")
     fig = apply_swd_layout(
         fig,
-        title=f"Phân phối {metric_label.lower()} phân tầng rõ rệt theo nhóm thu nhập (năm {year})",
+        title=title,
         subtitle="Violin + Boxplot + từng quốc gia (thang log để nhìn rõ độ lệch phải, kèm cỡ mẫu n ở mỗi nhóm)",
         height=450,
         show_legend=False,

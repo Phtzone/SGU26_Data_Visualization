@@ -35,9 +35,9 @@ Phát thải CO₂ toàn cầu và chuyển dịch năng lượng tại Việt N
 
 ## 0. Tóm tắt nghiên cứu
 
-**Việt Nam tăng tỷ trọng điện tái tạo, nhưng tổng CO₂ vẫn tăng.** Sản lượng điện và lượng phát thải trên mỗi kWh đã thay đổi thế nào? Nguồn nào đóng góp nhiều nhất vào mức tăng CO₂ trên toàn nền kinh tế?
+**Câu chuyện 5 phút** · [1. Việt Nam](#part-0) → [2. Thế giới và ASEAN](#world) → [3. Phần điện tăng thêm](#power) → [4. Nguồn CO₂](#coal) → [5. Ba con số](#part-13)
 
-**Đọc nhanh trong 5 phút** · [Thế giới](#part-7) → [Việt Nam và ASEAN](#part-8) → [Động lực](#part-9) → [Triển vọng](#part-11) → [Khuyến nghị](#part-13). [Mục lục chuyên sâu](#contents)
+[Mục lục chuyên sâu](#contents)
 """
         ),
         code(
@@ -109,9 +109,11 @@ pd.set_option("display.width", 140)
 FOCUS_COUNTRY = "Vietnam"
 from IPython.display import HTML, Markdown, display
 from src.data_quality import verify_snapshot, quality_report
-from src.insights import changes, kaya_check, vietnam_evidence
+from src.insights import changes, kaya_check
+from dataclasses import asdict
+from src.narrative import ACTIONS, chapters, kpi_html, split_html, story_metrics
 from src.charts_story import build_vietnam_waterfall, build_vietnam_indicators
-from src.analysis_context import resolve_analysis_period, story_changes, story_data
+from src.analysis_context import resolve_analysis_period
 from src.charts_story import build_vietnam_trends, build_world_comparison
 from src.forecasting import compare_forecast_models
 
@@ -145,35 +147,19 @@ LATEST_CO2_YEAR, LATEST_ELEC_YEAR, LATEST_GDP_YEAR = [
 ]
 df = clean_countries
 vn = df.loc[df.iso_code.eq('VNM')].set_index('year')
-story = story_data(bundle)
-compare = story_changes(story)
-evidence = vietnam_evidence(raw_countries)
+metrics = story_metrics(bundle)
+steps = chapters(metrics)
+story, compare, evidence = metrics.trends, metrics.comparison, metrics.evidence
 power = evidence.generation_change
-coal = evidence.breakdown.loc["Than đá"]
-net = evidence.annual.co2.loc[2024] - evidence.annual.co2.loc[2010]
-coal_share = vi(coal.iloc[1],1) + "%" if pd.notna(coal.iloc[1]) else "không xác định"
-note(f"1. **Việt Nam và thế giới.** Trong 2010–2024, CO₂ lãnh thổ của Việt Nam tăng {vi(compare.iloc[0,1])}%, thế giới tăng {vi(compare.iloc[1,1])}%.\n"
-     f"2. **Sản lượng điện.** Điện tái tạo tăng {vi(power.renewables_electricity)} TWh và điện hóa thạch tăng {vi(power.fossil_electricity)} TWh.\n"
-     f"3. **Nguồn phát thải.** Trên toàn nền kinh tế Việt Nam, mức tăng CO₂ từ than đá tương đương {coal_share} mức tăng ròng.")
-metrics = [
-    ("Điện tái tạo", "renewables_share_elec", "%"),
-    ("Tổng CO₂", "co2", " Mt"),
-    ("CO₂/người", "co2_per_capita", " tấn"),
-    ("Cường độ điện", "carbon_intensity_elec", " g CO₂e/kWh")
-]
-kpi_row = "".join(
-    f'<td style="background:#eef4fa;color:#142944;padding:14px;border:3px solid white;text-align:left">'
-    f'{label} · 2024<br><strong style="font-size:22px">{vi(vn.at[2024,key])}{unit}</strong>'
-    f'<br>2010 · {vi(vn.at[2010,key])}{unit}</td>'
-    for label,key,unit in metrics)
-display(HTML(f'<table class="story-kpi" style="width:100%"><tr>{kpi_row}</tr></table>'))
+note(f"### {steps[0].title}")
+display(HTML(kpi_html(metrics)), metadata={"chapters": [asdict(step) for step in steps]})
 build_vietnam_trends(story).show()
+note(steps[0].takeaway + " **" + steps[0].question + "**")
+display(HTML('<a id="world"></a>'))
 build_world_comparison(story).show()
+note(steps[1].lead + " [Tiếp tục với sáu nước ASEAN](#asean)")
 display(compare.round(2))
-note(f"**Cùng kỳ 2010–2024**, tổng CO₂ của Việt Nam tăng {vi(compare.iloc[0,1])}% "
-     f"và của thế giới tăng {vi(compare.iloc[1,1])}%. Tỷ trọng điện tái tạo tăng lần lượt "
-     f"{vi(compare.iloc[0,0])} và {vi(compare.iloc[1,0])} điểm phần trăm. "
-     "Tốc độ tăng so với năm gốc không cho biết lượng đóng góp tuyệt đối vào tăng trưởng toàn cầu.")
+note(steps[0].lead + ". " + steps[1].note)
 """
         ),
         md(
@@ -204,7 +190,7 @@ Một nước có thể sản xuất thêm điện tái tạo trong lúc nhu c�
 | Mã | Câu hỏi | Thước đo và kỳ so sánh |
 |---|---|---|
 | Q1 | Nước dẫn đầu năm gần nhất có dẫn đầu trong lịch sử? | Tổng CO₂ năm 2025 và CO₂ tích lũy đến 2025 |
-| Q2 | Việt Nam đứng ở đâu về mức đạt được và mức tăng điện tái tạo? | Tỷ trọng cuối kỳ và thay đổi 2010–2024 của sáu nước ASEAN |
+| Q2 | Việt Nam đứng ở đâu trong khu vực và vì sao tỷ trọng tái tạo tăng vẫn đi cùng CO₂ tăng? | Sáu nước ASEAN, sản lượng điện và phân rã CO₂ tại Việt Nam trong 2010–2024 |
 | Q3 | GDP tăng có đi cùng tổng CO₂ giảm theo cả hai cách tính? | Biến động GDP thực, CO₂ lãnh thổ và CO₂ tiêu dùng 1990–2022 |
 | Q4 | Phân phối CO₂/người khác nhau đến đâu giữa các nhóm thu nhập? | Trung vị, khoảng tin cậy và kiểm định hạng năm 2025 |
 | Q5 | Ngoại suy đến 2035 ổn định đến đâu? | Sai số ngoài mẫu và độ nhạy với năm bắt đầu |
@@ -426,7 +412,7 @@ wireframe('US2 · Kiểm tra dữ liệu và mô hình',
 | Động lực phát thải | Bốn ô Kaya, bảng tổng lượng | Quỹ đạo, LOESS và tương quan | Đơn vị và mẫu số có nhất quán? |
 | Thống kê và dự báo | Mô hình, dải PI và phần dư | Phân phối, CI, kiểm định cặp | Chênh lệch có ổn định? |
 
-Đây là sơ đồ khái niệm. Chế độ Câu chuyện có năm bước cố định. Hai sơ đồ trên mô tả các trang Khám phá cho từng vai trò. Dashboard dùng một thanh bên chung và xếp các biểu đồ lớn theo chiều dọc để dành chỗ cho nhãn. Trong notebook, các phần 7–11 ghi lại một lượt phân tích ở các mốc đã chọn. Bộ lọc Streamlit không thay đổi kết quả lưu trong notebook.
+Đây là sơ đồ khái niệm. Chế độ Câu chuyện đi qua Việt Nam, đối chiếu quốc tế, sản lượng điện, nguồn CO₂ và kết luận. Hai sơ đồ trên mô tả các trang Khám phá cho từng vai trò. Dashboard dùng một thanh bên chung và xếp các biểu đồ lớn theo chiều dọc để dành chỗ cho nhãn. Trong notebook, các phần 7–11 ghi lại một lượt phân tích ở các mốc đã chọn. Bộ lọc Streamlit không thay đổi kết quả lưu trong notebook.
 
 ## 6. Thiết kế thị giác và khả năng tiếp cận
 
@@ -649,20 +635,19 @@ note(f"{increase.idxmax()} tăng mạnh nhất trong nhóm đủ điều kiện,
         ),
         code(
             r"""
+display(HTML('<a id="asean"></a>'), metadata={"story_block":"anchor"})
 build_asean_small_multiples(clean_countries, metric="renewables_share_elec", start_year=2010, end_year=e).show()
 region = shares.loc[ASEAN_COUNTRIES].copy()
 region['Thay đổi (điểm phần trăm)'] = region[e] - region[2010]
 region = region.sort_values(e, ascending=False)
 display(region.rename(index=countries_vi).rename_axis('Quốc gia').round(3))
-leader = region.iloc[:,2].idxmax()
-note(f"**{region.index[0]} đứng đầu về tỷ trọng năm {e}** ({vi(region.iloc[0,1])}%). "
-     f"**{leader} tăng nhiều nhất** ({vi(region.loc[leader].iloc[2])} điểm phần trăm). "
-     f"Việt Nam tăng {vi(region.loc['Vietnam'].iloc[2])} điểm. "
-     "Sáu nước được chọn để so sánh, không đại diện cho toàn ASEAN.")
+note(steps[1].takeaway + " " + steps[1].note + " **" + steps[1].question + "**")
 """
         ),
         md(
             r"""
+<a id="power"></a>
+
 ### 8.2. Tỷ trọng tái tạo tăng, sản lượng điện hóa thạch có giảm?
 
 Dùng cùng khoảng 2010–2024 để tách thay đổi về tỷ trọng điện khỏi biến động tổng phát thải. Các ô có chung trục tung để nhìn đúng chênh lệch về quy mô trên người.
@@ -677,18 +662,20 @@ note(f"CO₂/người Việt Nam tăng từ **{vi(vn.at[2010,'co2_per_capita'])}
         ),
         code(
             r"""
+display(HTML(split_html(metrics)), metadata={"story_block": "split"})
+note("**" + steps[2].lead + "**")
 build_fuel_and_electricity_mix(clean_countries, world_df, focus_country=FOCUS_COUNTRY, start_year=2010, end_year=e).show()
 milestones = evidence.annual.loc[[2010, 2019, 2024]]
 display(milestones[power.index].rename(columns={
     'electricity_generation':'Tổng điện (TWh)', 'renewables_electricity':'Tái tạo (TWh)',
     'fossil_electricity':'Hóa thạch (TWh)'}).rename_axis('Năm').round(2))
-note(f"**Quy mô sản xuất** · Tổng điện tăng {vi(power.electricity_generation)} TWh. "
-     f"Điện tái tạo tăng {vi(power.renewables_electricity)} TWh, điện hóa thạch tăng {vi(power.fossil_electricity)} TWh. "
-     "Tỷ trọng hóa thạch giảm trong một hệ thống điện đang mở rộng. Sản lượng điện hóa thạch vẫn tăng.")
+note(steps[2].takeaway + " **" + steps[2].question + "**")
 """
         ),
         md(
             r"""
+<a id="coal"></a>
+
 ### 8.3. Nguồn nào đóng góp nhiều nhất vào mức tăng CO₂?
 
 Đối chiếu lượng CO₂ theo nguồn trên toàn lãnh thổ, gồm cả hoạt động ngoài ngành điện. Mỗi bước là lượng năm 2024 trừ năm 2010. Chia chênh lệch từng nguồn cho thay đổi ròng để tính tỷ lệ đóng góp. Khi mẫu số bằng 0, tỷ lệ không xác định.
@@ -698,8 +685,7 @@ note(f"**Quy mô sản xuất** · Tổng điện tăng {vi(power.electricity_ge
             r"""
 build_vietnam_waterfall(evidence).show()
 display(evidence.breakdown.rename_axis('Nguồn').round(3))
-note(f"CO₂ từ **than đá** tăng {vi(coal.iloc[0],3)} Mt trong tổng mức tăng {vi(net,3)} Mt, tương đương **{coal_share}**. "
-     "Các nguồn có đóng góp âm bù một phần mức tăng. Cần dữ liệu theo ngành để tách phần của nhiệt điện than.")
+note(steps[3].lead + " " + steps[3].note)
 if "Chưa phân bổ" in evidence.breakdown.index:
     note("Phần chưa phân bổ là chênh lệch giữa tổng thay đổi và năm nguồn quan sát được.")
 """
@@ -727,7 +713,7 @@ for base, pct in evidence.intensity_change.items():
             r"""
 ### 8.5. Việt Nam cần theo dõi thêm điều gì?
 
-Theo dõi đồng thời tỷ trọng và sản lượng từng nguồn điện. Đối chiếu với cường độ điện theo cả hai mốc và kiểm kê than theo ngành. Phần tiếp theo phân tích mức tiêu thụ năng lượng trên một đơn vị GDP để đặt biến động này trong bối cảnh tăng trưởng kinh tế.
+Theo dõi đồng thời tỷ trọng và sản lượng từng nguồn điện. Đối chiếu với cường độ điện theo cả hai mốc và kiểm kê than theo ngành. [Đến ba con số cần nhớ](#part-13). Phần tiếp theo phân tích mức tiêu thụ năng lượng trên một đơn vị GDP để đặt biến động này trong bối cảnh tăng trưởng kinh tế.
 
 ## 9. Q3 · Động lực tăng trưởng và phát thải
 
@@ -943,6 +929,16 @@ fig_fc_comp, comp_table = build_forecast_comparison_and_residuals(
     fit_start_year=2000,
     horizon_years=10,
 )
+trials = []
+for start in (1995, 2000, 2005):
+    trial = compare_forecast_models(world_df, fit_start_year=start)
+    chosen = trial[trial['selected']]
+    target = chosen['forecast_df'].set_index('year').loc[2035]
+    trials.append([start, chosen['label'], target.forecast/1000, target.pi_low/1000, target.pi_high/1000])
+sensitivity = pd.DataFrame(trials, columns=['Năm bắt đầu','Mô hình','2035 (Gt)','PI dưới (Gt)','PI trên (Gt)'])
+if sensitivity["Mô hình"].nunique() > 1:
+    detail = fig_fc_comp.layout.title.text.partition("<br>")[2]
+    fig_fc_comp.update_layout(title_text="<b>Đổi năm bắt đầu huấn luyện làm thay đổi mô hình dự báo CO₂ toàn cầu</b><br>" + detail)
 fig_fc_comp.show()
 
 result = compare_forecast_models(world_df, fit_start_year=2000)
@@ -969,7 +965,7 @@ note("**MAE thấp nhất theo kỳ hạn** · " + " · ".join(
         ),
         md(
             r"""
-### 11.2. Dự báo và độ nhạy khi đổi năm bắt đầu
+### 11.2. Dự báo CO₂ toàn cầu thay đổi thế nào theo năm bắt đầu huấn luyện?
 
 Đường World lấy trực tiếp từ OWID. Chuỗi nhóm cộng các mã được phân loại có cả CO₂ lẫn dân số. Độ phủ khác nhau nên tổng nhóm có thể khác World. Phần nét đứt và dải màu thể hiện dự báo toàn cầu từ 2026. PI dành cho quan sát tương lai, khác CI của trung bình ở phần 10.
 """
@@ -997,13 +993,6 @@ note(f"**Năm 2035** · {vi(last.forecast)} Gt, khoảng dự báo 95% từ {vi(
         ),
         code(
             r"""
-trials = []
-for start in (1995, 2000, 2005):
-    trial = compare_forecast_models(world_df, fit_start_year=start)
-    chosen = trial[trial['selected']]
-    target = chosen['forecast_df'].set_index('year').loc[2035]
-    trials.append([start, chosen['label'], target.forecast/1000, target.pi_low/1000, target.pi_high/1000])
-sensitivity = pd.DataFrame(trials, columns=['Năm bắt đầu','Mô hình','2035 (Gt)','PI dưới (Gt)','PI trên (Gt)'])
 display(sensitivity.set_index('Năm bắt đầu').round(2))
 span = sensitivity['2035 (Gt)'].max() - sensitivity['2035 (Gt)'].min()
 note(f"**Độ chênh giữa các dự báo trung tâm là {vi(span)} Gt.** "
@@ -1036,6 +1025,18 @@ note(f"**Độ chênh giữa các dự báo trung tâm là {vi(span)} Gt.** "
 
 ## 13. Kết luận và khuyến nghị
 
+### Ba con số cần nhớ · Việt Nam 2010–2024
+"""
+        ),
+        code(
+            r"""
+display(HTML(kpi_html(metrics, closing=True)), metadata={"story_block": "closing", "actions": list(ACTIONS)})
+note(steps[4].takeaway)
+note("**Ba việc cần theo dõi**\n\n" + "\n".join(f"- {item}" for item in ACTIONS))
+"""
+        ),
+        md(
+            r"""
 ### Năm câu trả lời từ dữ liệu
 
 1. **Q1 · Trách nhiệm hiện tại và lịch sử.** Trung Quốc dẫn đầu năm 2025 với khoảng 12,42 Gt, trong khi Mỹ dẫn đầu tích lũy với 439,34 Gt. Cần nêu rõ cửa sổ thời gian khi xếp hạng.

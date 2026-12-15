@@ -47,63 +47,147 @@ function draw(id, audit) {
     const node=document.getElementById(id);
     const item={el:node,source:document.getElementById(id+"-data").textContent,audit};
     charts.push(item);
-    show(item,selector.value);
 }
-selector.addEventListener("change",async()=>{
-    const mode=selector.value;
-    document.body.dataset.vision=mode;
-    selector.disabled=true;
-    try {
-        // Yield between charts so the reader can scroll while switching palettes.
-        for(const chart of charts) {
-            await show(chart,mode);
-            if (charts.indexOf(chart)%5===4) await new Promise(requestAnimationFrame);
-        }
-        document.getElementById("status").textContent="Đã cập nhật "+charts.length+" hình";
-    } finally {
-        selector.disabled=false;
-        selector.focus({preventScroll:true});
-    }
-});
-document.addEventListener("DOMContentLoaded",()=>{
-    const cards=document.querySelector(".story-kpi")?.closest("section");
-    const panels=document.querySelector(".panels");
-    if(cards && panels) document.getElementById("part-0").after(cards,panels);
-    const toc=document.getElementById("contents");
-    document.querySelectorAll('main a[href="#contents"]').forEach(a=>{
-        a.addEventListener("click",()=>{
-            if(toc.hidden) document.getElementById("fast").click();
-        });
-    });
-    const sections=[...document.querySelectorAll("h2[id]")];
-    const links=[...document.querySelectorAll("nav a")];
-    function active() {
-        const current=sections.filter(s=>!s.hidden && s.getBoundingClientRect().top<175).at(-1)||sections[0];
-        for(const link of links){
-            if(link.hash==="#"+current.id)link.setAttribute("aria-current","location");
-            else link.removeAttribute("aria-current");
-        }
-    }
-    addEventListener("scroll",active,{passive:true});
-    active();
-    document.getElementById("fast").onclick=()=>{
-        document.body.classList.toggle("quick");
-        const quick=document.body.classList.contains("quick");
-        document.getElementById("fast").textContent=quick?"Đọc đầy đủ":"Đọc nhanh";
-        document.getElementById("fast").setAttribute("aria-pressed",String(quick));
-        const stop=new Set([1,2,3,4,5,6,10,12,14]);
-        let hidden=false;
-        for(const node of document.querySelector("main").children) {
-            if(node.matches("h2[id]")) hidden=quick && stop.has(Number(node.id.split("-")[1]));
-            if(node===toc || (node.matches("h3") && /^(7\.3|9\.3)\./.test(node.textContent))) hidden=quick;
-            if(node.matches("p") && node.querySelector('a[href="#contents"]') && node.children.length===1)
-                node.classList.add("return-link");
-            node.hidden=hidden || (quick && node.classList.contains("return-link"));
-        }
-        for (const link of links) link.hidden=quick && stop.has(Number(link.hash.split("-")[1]));
-        if(!quick)requestAnimationFrame(()=>charts.forEach(c=>Plotly.Plots.resize(c.el)));
-        window.scrollTo(0,0);
-        active();
-    };
-});
 
+// Move existing cards between chapters and the academic reader, preserving their original order.
+document.addEventListener("DOMContentLoaded",()=>{
+    const byId=id=>document.getElementById(id);
+    const {chapters,actions}=JSON.parse(byId("narrative").textContent);
+    const guide=byId("guide"), book=byId("book"), toggle=byId("fast");
+    const nav=byId("story-nav"), bookNav=byId("book-nav");
+    const homes=new Map();
+    const material=new Map();
+    const node=(tag,content,cls)=>{
+        const el=document.createElement(tag);
+        if(content) el.textContent=content;
+        if(cls) el.className=cls;
+        return el;
+    };
+    const link=(text,hash,cls)=>{
+        const el=node("a",text,cls);
+        el.href="#"+hash;
+        return el;
+    };
+    book.querySelectorAll("[data-figure],[data-block]").forEach(el=>{
+        const mark=document.createComment("original position");
+        el.before(mark);
+        homes.set(el,mark);
+        material.set(el.dataset.figure || el.dataset.block,el);
+    });
+    chapters.forEach((c,i)=>{
+        const a=link("", "story-"+(i+1));
+        a.append(node("b","0"+(i+1)),node("span",c.label));
+        a.setAttribute("aria-label",c.label);
+        nav.append(a);
+    });
+    let step=0, revision=0, savedHash="part-0", savedScroll=null;
+    function build(){
+        const c=chapters[step];
+        guide.append(node("div","VIỆT NAM   /   2010–2024     •     HỒI 0"+(step+1)+" / 05","eyebrow"),
+                     node("h1",c.title),node("p",c.lead,"lead"));
+        if(step===0) guide.append(material.get("opening"));
+        if(step===2) guide.append(material.get("split"));
+        if(step===4){
+            const list=node("ol",null,"actions");
+            actions.forEach(text=>list.append(node("li",text)));
+            guide.append(material.get("closing"),list);
+        }
+        for(const name of c.figures){
+            guide.append(material.get(name));
+            if(name==="coal") guide.append(node("p",c.note,"limit"));
+        }
+        guide.append(node("p",c.takeaway,"takeaway"));
+        if(step===1) guide.append(node("p",c.note,"limit"));
+        if(c.question) guide.append(node("p",c.question,"bridge"));
+        const footer=node("footer");
+        if(step) footer.append(link("← Quay lại","story-"+step));
+        footer.append(link("Xem bằng chứng",c.target));
+        if(step<4) footer.append(link("Tiếp theo →","story-"+(step+2),"next"));
+        else footer.append(link("Xem lại câu chuyện","story-1"),link("Khám phá dữ liệu →","contents","next"));
+        guide.append(footer,node("small","Nguồn · Our World in Data, CO₂ và Energy · Bản lưu 14/12/2026"));
+    }
+    function active(){
+        if(book.hidden) return;
+        const section=[...book.querySelectorAll("h2[id]")].filter(h=>h.getBoundingClientRect().top<170).at(-1);
+        for(const a of bookNav.children){
+            if(a.hash==="#"+(section?.id || "part-0")) a.setAttribute("aria-current","location");
+            else a.removeAttribute("aria-current");
+        }
+    }
+    async function refresh(){
+        const id=++revision;
+        window.readerReady=false;
+        for(const item of charts){
+            if(id!==revision) return;
+            if(!item.el.getClientRects().length) continue;
+            if(item.mode!==selector.value){
+                item.mode=selector.value;
+                await show(item,selector.value);
+            }else if(item.width!==item.el.clientWidth){
+                await Plotly.relayout(item.el,{autosize:true});
+            }
+            item.width=item.el.clientWidth;
+        }
+        if(id===revision) window.readerReady=true;
+    }
+    async function route(){
+        const hash=location.hash.slice(1);
+        const match=/^story-([1-5])$/.exec(hash);
+        const story=!!match || !hash || !book.contains(byId(hash));
+        if(match) step=Number(match[1])-1;
+        for(const [el,mark] of homes) if(guide.contains(el)) mark.after(el);
+        guide.replaceChildren();
+        nav.hidden=guide.hidden=!story;
+        bookNav.hidden=book.hidden=story;
+        toggle.textContent=story?"Phân tích chuyên sâu":"Câu chuyện 5 phút";
+        toggle.setAttribute("aria-pressed",String(story));
+        if(story){
+            build();
+            [...nav.children].forEach((a,i)=>i===step?a.setAttribute("aria-current","step"):a.removeAttribute("aria-current"));
+        }
+        const target=story?guide.querySelector("h1"):byId(hash);
+        target.tabIndex=-1;
+        if (revision) target.focus({preventScroll:true});
+        if(story) window.scrollTo(0,0);
+        if(!story) {
+            // The first two figures return from a wide stage to the two-column notebook.
+            for(const item of charts.slice(0,2)) item.width=0;
+        }
+        const done=refresh();
+        const routeId=revision;
+        await done;
+        if(routeId!==revision) return;
+        if(!story){
+            if(savedScroll!==null && hash===savedHash) window.scrollTo(0,savedScroll);
+            else target.scrollIntoView();
+            savedScroll=null;
+        }
+        active();
+    }
+    selector.addEventListener("change",async()=>{
+        document.body.dataset.vision=selector.value;
+        selector.disabled=true;
+        try{
+            await refresh();
+            byId("status").textContent="Đã đổi chế độ màu";
+        }finally{
+            selector.disabled=false;
+            selector.focus({preventScroll:true});
+        }
+    });
+    guide.addEventListener("click",event=>{
+        const a=event.target.closest("a");
+        if(a && !a.hash.startsWith("#story-")) savedScroll=null;
+    });
+    toggle.onclick=()=>{
+        if(book.hidden) location.hash=savedHash;
+        else{
+            savedHash=location.hash.slice(1);
+            savedScroll=window.scrollY;
+            location.hash="story-"+(step+1);
+        }
+    };
+    addEventListener("hashchange",route);
+    addEventListener("scroll",active,{passive:true});
+    route();
+});

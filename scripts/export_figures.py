@@ -16,7 +16,8 @@ def export(reader, destination):
         page = browser.new_page(viewport={"width": 1440, "height": 1050})
         page.route("**/*", lambda route: route.continue_()
                    if route.request.url.startswith("file:") else route.abort())
-        page.goto(reader.resolve().as_uri())
+        page.goto(reader.resolve().as_uri() + "#part-0")
+        page.wait_for_function("window.readerReady === true", timeout=60000)
         page.wait_for_selector("path.choroplethlocation", state="attached")
         cards = page.locator("section.card")
         if cards.count() != len(IDS):

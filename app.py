@@ -54,7 +54,10 @@ def main() -> None:
     state.setdefault("saved_filters", defaults.copy())
     state.setdefault("story_index",0)
 
-    def explore():
+    def explore(page_index=None):
+        if page_index is not None:
+            state.saved_filters["page"] = PAGES[page_index]
+        state.pop("shown_story", None)
         state["route"] = "Khám phá"
 
     def reset():
@@ -66,11 +69,11 @@ def main() -> None:
         st.markdown("**SGU26　 /　 ENERGY & CO₂**")
         route = st.radio("Chế độ", ["Câu chuyện","Khám phá"], key="route", horizontal=True)
         if route == "Câu chuyện":
-            selected = st.radio("Hành trình", [s.label for s in STEPS], key="step",index=state.story_index)
-            state.story_index = [s.label for s in STEPS].index(selected)
+            selected = st.radio("Hành trình", STEPS, key="step",index=state.story_index)
+            state.story_index = STEPS.index(selected)
             st.caption("Phạm vi cố định trong câu chuyện")
             st.text_input("Trọng tâm", "Việt Nam · ASEAN · Thế giới", disabled=True)
-            st.text_input("Giai đoạn", STEPS[state.story_index].period, disabled=True)
+            st.text_input("Giai đoạn", "2010–2024", disabled=True)
             st.button("Khám phá dữ liệu",on_click=explore,type="primary",width="stretch")
         else:
             for key,value in state.saved_filters.items():

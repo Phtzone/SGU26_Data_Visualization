@@ -37,26 +37,34 @@ def build_notebook(output: Path = NOTEBOOK_PATH) -> nbf.NotebookNode:
 
 ## Tóm tắt nghiên cứu (Abstract)
 
-Nghiên cứu này khảo sát mối quan hệ giữa quá trình chuyển dịch cơ cấu điện năng và biến động phát thải khí nhà kính ($\text{CO}_2$) trên quy mô toàn cầu giai đoạn 1990–2025, với trọng tâm phân tích thực nghiệm tại Việt Nam và năm nền kinh tế ASEAN so sánh (Thái Lan, Indonesia, Malaysia, Philippines, Singapore) trong giai đoạn 2010–2024. Bằng cách tích hợp bộ dữ liệu định lượng gồm 56.269 quan sát phát thải và 23.377 quan sát năng lượng từ *Our World in Data* cùng phân nhóm thu nhập cố định của Ngân hàng Thế giới, nghiên cứu xây dựng quy trình phân tích gồm: kiểm toán chất lượng và cấu trúc khuyết thiếu dữ liệu; thiết kế hệ thống trực quan hóa tuân thủ nguyên lý Gestalt, hệ màu HSL và chuẩn tương phản WCAG 2.2; phân tích động lực phát thải qua đồng nhất thức Kaya; kiểm định phi tham số (Kruskal–Wallis, Mann–Whitney U hiệu chỉnh Bonferroni, Bootstrap 2.000 lần); và kiểm định cuốn chiếu (expanding-window backtesting) cho mô hình dự báo đến năm 2035.
+**Khi điện tái tạo tăng, tổng phát thải CO₂ có giảm theo?** Tại Việt Nam, từ năm 2010 đến 2024, tỷ trọng điện tái tạo tăng từ 31,20% lên 42,28%. Cùng kỳ, lượng CO₂ phát thải trên lãnh thổ tăng từ 140,98 lên 357,45 triệu tấn.
 
-Kết quả thực nghiệm làm sáng tỏ nghịch lý trung tâm tại Việt Nam giai đoạn 2010–2024: mặc dù tỷ trọng điện tái tạo tăng 11,08 điểm phần trăm (từ 31,20% lên 42,28%, tương ứng sản lượng gấp 4,48 lần), tổng phát thải $\text{CO}_2$ theo ranh giới lãnh thổ vẫn tăng 153,55% (từ 140,98 lên 357,45 triệu tấn). Nguyên nhân trực tiếp bắt nguồn từ tốc độ mở rộng quy mô hệ thống điện (+211,86 TWh) khiến sản lượng điện hóa thạch vẫn tăng thêm 112,12 TWh, đồng thời phát thải từ than đá trên toàn nền kinh tế đóng góp tương đương 75,3% mức tăng ròng. Trên bình diện toàn cầu, nghiên cứu khẳng định sự phân hóa mạnh về trách nhiệm phát thải thường niên và tích lũy lịch sử, tính nhạy cảm của kết luận tách rời tăng trưởng (decoupling) đối với ranh giới hạch toán sản xuất–tiêu dùng, cũng như độ nhạy của dự báo dài hạn đối với cửa sổ huấn luyện.
+Nhóm đối chiếu Việt Nam với thế giới và năm nước ASEAN khác, sử dụng dữ liệu của Our World in Data và phân nhóm thu nhập của Ngân hàng Thế giới. Bộ dữ liệu gồm 8.028 quan sát theo quốc gia và năm trong giai đoạn 1990–2025. Nhóm chọn năm 2024 để so sánh điện và CO₂ trên cùng khoảng thời gian.
+
+Trong 14 năm, sản lượng điện tái tạo đạt gấp 4,48 lần mức ban đầu. Tổng sản lượng điện tăng 211,86 TWh, trong đó điện hóa thạch tăng 112,12 TWh. Như vậy, tỷ trọng điện hóa thạch giảm dù sản lượng vẫn tăng. Trên toàn nền kinh tế, mức tăng CO₂ từ than tương đương 75,3% mức tăng ròng CO₂. Phép phân rã này bao gồm cả than dùng ngoài ngành điện. Để đánh giá chuyển dịch năng lượng, cần xem đồng thời cơ cấu nguồn điện, sản lượng từng nguồn và tổng phát thải.
 
 **Từ khóa:** *Trực quan hóa dữ liệu, phát thải $\text{CO}_2$, chuyển dịch năng lượng, đồng nhất thức Kaya, tách rời tăng trưởng, kiểm định phi tham số, dự báo chuỗi thời gian, Việt Nam.*
 
 ---
 
+<a id="muc-luc"></a>
+
 ## Cấu trúc báo cáo nghiên cứu
+
+**Đọc nhanh**  [Việt Nam và ASEAN](#viet-nam) → [Kết luận](#chuong-8) → [Tài liệu tham khảo](#tai-lieu)
+
+Nếu chạy lại phân tích, hãy thực thi các ô theo thứ tự từ đầu.
 
 | Chương | Nội dung chính | Câu hỏi / Mục tiêu trọng tâm |
 |---|---|---|
-| **Chương 1** | Đặt vấn đề và Câu hỏi Nghiên cứu | Xác lập bài toán thực tiễn và hệ thống 5 câu hỏi nghiên cứu ($Q_1$–$Q_5$) |
-| **Chương 2** | Dữ liệu và Phương pháp luận | Nguồn dữ liệu, kiểm định toàn vẹn SHA-256, phân loại thang đo và quy tắc lọc mốc thời gian |
-| **Chương 3** | Phân tích Khám phá Dữ liệu (EDA) và Độ tin cậy | Thống kê mô tả, ngoại lai Tukey, cấu trúc dữ liệu khuyết và phân tích độ nhạy nội suy |
-| **Chương 4** | Cơ sở Thiết kế Trực quan hóa và Khả năng Tiếp cận | Đặc tả 02 User Stories, lựa chọn biểu đồ, nguyên lý Gestalt, hệ màu HSL và kiểm chứng WCAG |
-| **Chương 5** | Phát thải Toàn cầu và Nghiên cứu Trường hợp Việt Nam ($Q_1$, $Q_2$) | Xếp hạng hiện tại vs. tích lũy, thương mại carbon, đối chiếu ASEAN-6 và phân rã nguồn $\text{CO}_2$ |
-| **Chương 6** | Động lực Phát thải và Phân tích Đa biến ($Q_3$) | Kiểm chứng đồng nhất thức Kaya, tách rời tuyệt đối, làm mượt LOESS và tương quan đa biến |
-| **Chương 7** | Suy luận Thống kê và Dự báo Chuỗi thời gian ($Q_4$, $Q_5$) | Độ nhạy histogram, khoảng tin cậy $t$/Bootstrap, kiểm định nhóm thu nhập và dự báo 2026–2035 |
-| **Chương 8** | Đánh giá Mức độ Đáp ứng, Kết luận và Hàm ý Chính sách | Nghiệm thu theo User Stories, tổng hợp kết quả $Q_1$–$Q_5$, giới hạn và khuyến nghị |
+| [**Chương 1**](#chuong-1) | Đặt vấn đề và Câu hỏi Nghiên cứu | Xác lập bài toán thực tiễn và hệ thống 5 câu hỏi nghiên cứu ($Q_1$–$Q_5$) |
+| [**Chương 2**](#chuong-2) | Dữ liệu và Phương pháp luận | Nguồn dữ liệu, kiểm định toàn vẹn SHA-256, phân loại thang đo và quy tắc lọc mốc thời gian |
+| [**Chương 3**](#chuong-3) | Phân tích Khám phá Dữ liệu (EDA) và Độ tin cậy | Thống kê mô tả, ngoại lai Tukey, cấu trúc dữ liệu khuyết và phân tích độ nhạy nội suy |
+| [**Chương 4**](#chuong-4) | Cơ sở Thiết kế Trực quan hóa và Khả năng Tiếp cận | Đặc tả 02 User Stories, lựa chọn biểu đồ, nguyên lý Gestalt, hệ màu HSL và đối chiếu độ tương phản với WCAG |
+| [**Chương 5**](#chuong-5) | Phát thải Toàn cầu và Nghiên cứu Trường hợp Việt Nam ($Q_1$, $Q_2$) | Xếp hạng hiện tại vs. tích lũy, thương mại carbon, đối chiếu ASEAN-6 và phân rã nguồn $\text{CO}_2$ |
+| [**Chương 6**](#chuong-6) | Động lực Phát thải và Phân tích Đa biến ($Q_3$) | Kiểm chứng đồng nhất thức Kaya, tách rời tuyệt đối, làm mượt LOESS và tương quan đa biến |
+| [**Chương 7**](#chuong-7) | Suy luận Thống kê và Dự báo Chuỗi thời gian ($Q_4$, $Q_5$) | Độ nhạy histogram, khoảng tin cậy $t$/Bootstrap, kiểm định nhóm thu nhập và dự báo 2026–2035 |
+| [**Chương 8**](#chuong-8) | Đánh giá Mức độ Đáp ứng, Kết luận và Hàm ý Chính sách | Nghiệm thu theo User Stories, tổng hợp kết quả $Q_1$–$Q_5$, giới hạn và khuyến nghị |
 """
         ),
         code(
@@ -179,6 +187,10 @@ power_delta = evidence.generation_change
         ),
         md(
             r"""
+[↑ Mục lục](#muc-luc)
+
+<a id="chuong-1"></a>
+
 ## Chương 1. Đặt vấn đề và Câu hỏi Nghiên cứu
 
 ### 1.1. Bối cảnh thực tiễn và khoảng trống nhận thức
@@ -206,6 +218,10 @@ Nghiên cứu này đặt bài toán chuyển dịch năng lượng của Việt
 **Đơn vị quan sát và giới hạn suy luận:** Đơn vị quan sát cơ sở là cặp *(mã quốc gia/vùng lãnh thổ ISO-3, năm)*. Các phân tích trong nghiên cứu mang bản chất mô tả định lượng, phân rã kế toán và suy luận thống kê trên dữ liệu quan sát; do đó không hàm ý xác định quan hệ nhân quả trực tiếp của từng chính sách đơn lẻ.
 
 ---
+
+[↑ Mục lục](#muc-luc)
+
+<a id="chuong-2"></a>
 
 ## Chương 2. Dữ liệu và Phương pháp luận
 
@@ -273,6 +289,10 @@ pd.DataFrame(DATA_DICTIONARY)
         md(
             r"""
 ---
+
+[↑ Mục lục](#muc-luc)
+
+<a id="chuong-3"></a>
 
 ## Chương 3. Phân tích Khám phá Dữ liệu (EDA) và Đánh giá Độ tin cậy
 
@@ -375,6 +395,10 @@ render_finding(
             r"""
 ---
 
+[↑ Mục lục](#muc-luc)
+
+<a id="chuong-4"></a>
+
 ## Chương 4. Cơ sở Thiết kế Trực quan hóa và Khả năng Tiếp cận
 
 ### 4.1. Đặc tả bài toán người dùng (User Stories) và ma trận ánh xạ biểu đồ
@@ -396,6 +420,10 @@ Hệ thống trực quan hóa được thiết kế xoay quanh hai vai trò đ�
 ### 4.2. Kiến trúc bố cục Dashboard tương tác (Streamlit)
 
 Hệ thống Dashboard (`app.py`) tổ chức theo bố cục hai vùng: thanh điều khiển bộ lọc cố định bên trái (*sidebar*) và vùng nội dung phân tích chính bên phải xếp theo trục đọc từ tổng quan đến chi tiết. Hai bảng đặc tả dưới đây trình bày cấu trúc bố cục tương ứng với hai bài toán người dùng (US1 và US2); bên cạnh chế độ **Khám phá**, ứng dụng cung cấp chế độ **Câu chuyện** gồm 5 chương cố định (2010–2024) phục vụ trình bày tuyến tính phát hiện trung tâm.
+
+![Phác thảo vị trí bộ lọc, chỉ số và biểu đồ theo vai trò](../docs/wireframe.png)
+
+[Mở sơ đồ bố cục dạng PDF](../docs/wireframe.pdf)
 
 **Bảng 4.1.** *Đặc tả kiến trúc bố cục cho luồng phân tích US1 (Cấp quản lý / Hoạch định chính sách)*
 
@@ -434,6 +462,8 @@ Thiết kế thị giác tuân thủ khung lý thuyết *Storytelling with Data*
 | **Tỷ lệ dữ liệu–mực in** | Lược bỏ khung viền nặng, lưới đậm và chú giải rời; ưu tiên gán nhãn trực tiếp | Rút ngắn đường quét mắt và tăng mật độ thông tin hữu ích |
 
 #### Kiểm chứng hệ màu HSL theo tiêu chuẩn tương phản WCAG 2.2
+
+Kết quả chỉ áp dụng cho các cặp màu đã đo. Đánh giá toàn bộ giao diện còn cần kiểm tra bàn phím và trình đọc màn hình.
 
 Hệ màu được định nghĩa tường minh trong không gian **HSL** (*Hue* phân tách vai trò ngữ nghĩa, *Saturation* kiểm soát độ nổi, *Lightness* tạo phân cấp độ sáng). Vì độ sáng $L$ trong HSL không tương đương với độ chói tương đối cảm nhận (*relative luminance*), bảng dưới đây tính trực tiếp tỷ lệ tương phản trên nền trắng từ các kênh sRGB đã tuyến tính hóa theo đặc tả W3C WCAG 2.2 (ngưỡng $\ge 4{,}5:1$ cho văn bản và $\ge 3{,}0:1$ cho thành phần đồ họa) trên cả ba chế độ: thị giác chuẩn, mô phỏng mù màu đỏ–lục (*Deuteranopia*, ma trận Viénot/Machado) và in trắng đen (*Grayscale*, chuẩn Rec. 709).
 """
@@ -524,6 +554,10 @@ build_accessibility_3way_audit(clean_countries, year=LATEST_CO2_YEAR, metric="co
         md(
             r"""
 ---
+
+[↑ Mục lục](#muc-luc)
+
+<a id="chuong-5"></a>
 
 ## Chương 5. Phát thải Toàn cầu và Nghiên cứu Trường hợp Việt Nam – ASEAN ($Q_1$ & $Q_2$)
 
@@ -634,6 +668,8 @@ render_finding(
         ),
         md(
             r"""
+<a id="viet-nam"></a>
+
 ### 5.4. Trả lời $Q_2$: Nghịch lý chuyển dịch điện sạch tại Việt Nam và đối chiếu ASEAN-6 (2010–2024)
 
 Phần này phân tích có hệ thống câu hỏi trung tâm của nghiên cứu: tại sao tỷ trọng điện tái tạo tại Việt Nam gia tăng mạnh mẽ trong giai đoạn 2010–2024 nhưng tổng phát thải $\text{CO}_2$ vẫn tăng hơn gấp đôi?
@@ -766,6 +802,10 @@ for base, pct in evidence.intensity_change.items():
         md(
             r"""
 ---
+
+[↑ Mục lục](#muc-luc)
+
+<a id="chuong-6"></a>
 
 ## Chương 6. Động lực Phát thải và Phân tích Đa biến ($Q_3$)
 
@@ -902,6 +942,10 @@ render_finding(
         md(
             r"""
 ---
+
+[↑ Mục lục](#muc-luc)
+
+<a id="chuong-7"></a>
 
 ## Chương 7. Suy luận Thống kê và Dự báo Chuỗi thời gian ($Q_4$ & $Q_5$)
 
@@ -1096,6 +1140,10 @@ render_finding(
             r"""
 ---
 
+[↑ Mục lục](#muc-luc)
+
+<a id="chuong-8"></a>
+
 ## Chương 8. Đánh giá Mức độ Đáp ứng, Kết luận và Hàm ý Chính sách
 
 ### 8.1. Đánh giá mức độ đáp ứng hai User Stories
@@ -1125,7 +1173,7 @@ render_finding("**Ba chỉ tiêu giám sát trọng tâm rút ra từ trường 
         md(
             r"""
 1. **$Q_1$ (Trách nhiệm hiện tại và lịch sử):** Trung Quốc dẫn đầu phát thải thường niên năm 2025 (~12,42 Gt), trong khi Hoa Kỳ dẫn đầu về phát thải tích lũy lịch sử (~439,34 Gt). Mọi so sánh trách nhiệm phát thải đều cần nêu minh bạch khung thời gian tham chiếu.
-2. **$Q_2$ (Nghịch lý chuyển dịch điện tại Việt Nam):** Trong giai đoạn 2010–2024, Việt Nam đạt tỷ trọng điện tái tạo cao nhất nhóm ASEAN-6 (42,28%), dù Malaysia có mức tăng điểm phần trăm cao hơn. Tuy nhiên, quy mô hệ thống điện mở rộng mạnh khiến điện hóa thạch vẫn tăng +112,12 TWh và phát thải từ than đá trên toàn nền kinh tế tương đương 75,3% mức tăng ròng $\text{CO}_2$. Cường độ carbon điện năm 2024 giảm so với mốc 2019 nhưng vẫn cao hơn mốc 2010.
+2. **$Q_2$ (Nghịch lý chuyển dịch điện tại Việt Nam):** Trong giai đoạn 2010–2024, Việt Nam đạt tỷ trọng điện tái tạo cao nhất nhóm ASEAN-6 (42,28%), dù Malaysia có mức tăng điểm phần trăm cao hơn. Tuy nhiên, sản lượng điện hóa thạch vẫn tăng 112,12 TWh và mức tăng phát thải từ than đá trên toàn nền kinh tế tương đương 75,3% mức tăng ròng $\text{CO}_2$. Cường độ carbon điện năm 2024 giảm so với mốc 2019 nhưng vẫn cao hơn mốc 2010.
 3. **$Q_3$ (Tách rời tăng trưởng):** Trong sáu nền kinh tế chuẩn giai đoạn 1990–2022, Đức và Vương quốc Anh đạt tách rời tuyệt đối trên cả hai chuẩn lãnh thổ và tiêu dùng; Hoa Kỳ giảm 1,25% theo lãnh thổ nhưng tăng 10,31% theo tiêu dùng.
 4. **$Q_4$ (Phân tầng theo nhóm thu nhập):** Sự khác biệt phân phối $\text{CO}_2$/người giữa bốn nhóm thu nhập năm 2025 có ý nghĩa thống kê rất mạnh (trung vị nhóm cao 5,94 tấn/người so với 0,18 tấn/người ở nhóm thấp; $\varepsilon^2$ lớn).
 5. **$Q_5$ (Độ ổn định của dự báo 2035):** Giá trị dự báo trung tâm thay đổi từ 36,83 Gt lên ~39,00 Gt tùy theo cửa sổ huấn luyện (1995, 2000 hoặc 2005), khẳng định sự cần thiết phải trình bày dự báo bằng khoảng bất định và phân tích kịch bản.
@@ -1143,11 +1191,13 @@ render_finding("**Ba chỉ tiêu giám sát trọng tâm rút ra từ trường 
   <img src="../assets/images/vietnam_solar_potential_solargis.png" alt="Bản đồ tiềm năng điện mặt trời Việt Nam (World Bank / Solargis)" width="480" />
 </p>
 
-*Hình 8.1: Bản đồ tiềm năng quang điện Việt Nam (PVOUT, 2007–2018). Bức xạ cao tập trung tại Nam Trung Bộ và Tây Nguyên, trong khi trung tâm phụ tải công nghiệp lớn nằm ở miền Bắc và Đông Nam Bộ — nhấn mạnh vai trò của hạ tầng lưới truyền tải 500 kV và lưu trữ năng lượng (BESS) trong giải tỏa công suất tái tạo. Nguồn: Global Solar Atlas 2.0 / World Bank Group – ESMAP – Solargis (CC BY 4.0).*
+*Hình 8.1: Bản đồ tiềm năng quang điện Việt Nam (PVOUT, 2007–2018). Bản đồ thể hiện tiềm năng theo vùng. Cần dữ liệu phụ tải, truyền tải và lưu trữ để đánh giá khả năng sử dụng điện thực tế. Nguồn: Global Solar Atlas 2.0 / World Bank Group – ESMAP – Solargis (CC BY 4.0).*
 
 **Giới hạn và hướng nghiên cứu tiếp theo:** Chuỗi GDP trong bản dữ liệu hiện tại dừng ở năm 2022; phân nhóm thu nhập được cố định tại thời điểm lưu trữ; và dữ liệu hiện chưa tách chi tiết tiêu thụ than giữa phát điện với công nghiệp nặng. Các nghiên cứu kế tiếp nên tích hợp phân nhóm thu nhập biến thiên theo thời gian, bổ sung bảng cân đối năng lượng chi tiết theo ngành và tiến hành thực nghiệm đánh giá khả năng đọc hiểu trên người dùng thực tế.
 
 ---
+
+<a id="tai-lieu"></a>
 
 ## Tài liệu tham khảo (References)
 

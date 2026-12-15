@@ -1,8 +1,8 @@
 # SGU26 · Chuyển dịch năng lượng và phát thải CO₂
 
-**Điện sạch hơn có đi cùng CO₂ thấp hơn?** Tại Việt Nam, điện tái tạo tăng từ 31,20% lên 42,28% sản lượng điện trong 2010–2024. Cùng kỳ, tổng CO₂ theo lãnh thổ tăng từ 141 lên 357 triệu tấn. Cả sản lượng điện tái tạo và điện hóa thạch đều tăng. Trên toàn nền kinh tế, CO₂ từ than đá tăng 162,916 Mt, tương đương 75,3% mức tăng ròng. Xem mục 8.2–8.5 để đối chiếu sản lượng, đóng góp và hai năm gốc.
+**Điện tái tạo tăng, CO₂ Việt Nam có giảm?** Tại Việt Nam, tỷ trọng điện tái tạo tăng từ 31,20% lên 42,28% sản lượng điện trong 2010–2024. Cùng kỳ, tổng CO₂ theo lãnh thổ tăng từ 141 lên 357 triệu tấn. Sản lượng điện tái tạo đạt gấp 4,48 lần mức 2010. Điện hóa thạch vẫn tăng 112,12 TWh. Trên toàn nền kinh tế, CO₂ từ than đá tăng 162,916 Mt, tương đương 75,3% mức tăng ròng. Xem mục 5.4 của notebook hoặc mục 5.3 của báo cáo cuối kỳ để đối chiếu sản lượng, đóng góp và hai năm gốc.
 
-[Notebook nghiên cứu (Jupyter)](notebooks/SGU26_Global_Energy_CO2_Visualization.ipynb) · [Kịch bản 5 phút](demo/README.md) · [25 câu phản biện](demo/QA.md)
+[Notebook nghiên cứu (Jupyter)](notebooks/SGU26_Global_Energy_CO2_Visualization.ipynb) · [Kịch bản 5 phút](demo/README.md) · [30 câu phản biện](demo/QA.md)
 
 ## Cách đọc
 
@@ -10,14 +10,16 @@ Streamlit mở **Câu chuyện** Việt Nam 2010–2024. Bốn KPI so với 2010
 
 Jupyter Notebook trình bày toàn bộ nghiên cứu theo cấu trúc 8 chương học thuật kèm Tóm tắt (Abstract), công thức định lượng, 30 biểu đồ Plotly tương tác và tài liệu tham khảo chuẩn APA.
 
-## Bàn giao
+## Trình bày và bàn giao
+
+Bộ slide cuối kỳ mở bằng câu hỏi ở trang 1 và chốt bằng ba con số ở trang 9. Trang 10–16 dành cho phản biện. [Kịch bản](demo/README.md) có mốc thời gian, cách chuyển sang Streamlit và cách ghi nhận phản hồi ẩn danh. Chưa có kết quả kiểm thử với người dùng thực tế.
 
 | Giai đoạn | Báo cáo | Trình chiếu |
 |---|---|---|
 | Giữa kỳ | [DOCX](reports/midterm/midterm.docx) · [PDF 15 trang](reports/midterm/midterm.pdf) | [PPTX](slides/midterm.pptx) · [PDF 12 slide](slides/midterm.pdf) |
-| Cuối kỳ | [DOCX](reports/final/final.docx) · [PDF 33 trang](reports/final/final.pdf) | [PPTX](slides/final.pptx) · [PDF 16 slide](slides/final.pdf) |
+| Cuối kỳ | [DOCX](reports/final/final.docx) · [PDF 53 trang](reports/final/final.pdf) | [PPTX](slides/final.pptx) · [PDF 16 slide](slides/final.pdf) |
 
-- [Đề bài](Final%20Project.docx) và [ma trận đối chiếu](docs/project_blueprint.md).
+- [Đề bài](Final%20Project.docx).
 - [Wireframe](docs/wireframe.pdf), [30 biểu đồ](docs/figures) và [ảnh demo](demo).
 - [Từ điển](docs/dictionary.md) · [CSV](docs/dictionary.csv) · [Độ phủ theo nhóm và năm](docs/coverage.csv) · [Kiểm thử](docs/verification.md).
 
@@ -43,6 +45,16 @@ Lệnh restore giải nén hai CSV từ bản lưu và kiểm tra SHA-256. Nếu
 ```
 
 Notebook được tổ chức thành Tóm tắt (Abstract), 8 chương nội dung học thuật và Tài liệu tham khảo APA với 30 biểu đồ Plotly tương tác. Tệp `scripts/build_notebook.py` là nguồn chỉnh sửa chính. Lệnh đầu ghi lại notebook chưa thực thi, cần chạy đủ hai lệnh trước khi kiểm thử. Báo cáo và slide dùng nội dung đã biên tập cho bản lưu 14/12/2026, không tự cập nhật khi thay dữ liệu. Script xuất Word dùng python-docx và Pillow. Script PPTX dùng Node với @oai/artifact-tool. Các tệp Office và PDF đã có sẵn, không cần các công cụ xuất bản để chạy phân tích.
+
+Khi sửa nội dung, dùng `scripts/build_reports.py` cho Word cuối kỳ và `scripts/build_slides.cjs` cho hai bộ slide. Word giữa kỳ chỉnh trực tiếp. Đóng tệp đang sửa trước khi tạo lại. Kiểm tra các hình trong `docs/figures` trước khi chạy vì hai script dùng chung bộ hình này.
+
+```powershell
+.venv/Scripts/python scripts/build_reports.py
+node --check scripts/build_slides.cjs
+node scripts/build_slides.cjs
+```
+
+Trong Word, cập nhật toàn bộ mục lục rồi lưu DOCX. Xuất PDF từ Word và PowerPoint cùng tên với tệp nguồn. Đối chiếu số trang ở bảng bàn giao, mở thử PDF khi không có mạng và chạy lại kiểm thử. Chỉ dùng hai bộ tệp có tên `midterm` và `final` để nộp. Tệp tham khảo `assets/templates/Bigdata.docx` được lưu riêng.
 
 ## Dữ liệu và cách đọc
 

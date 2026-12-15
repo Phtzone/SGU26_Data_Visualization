@@ -44,7 +44,7 @@ Khi hai màu gần nhau về độ sáng, người xem còn có vị trí, tên 
 Bản mô phỏng giúp phát hiện các cặp màu khó phân biệt. Để xác nhận khả năng sử dụng thực tế cần kiểm tra thêm với người dùng, thiết bị trình chiếu và máy in dự kiến.
 Phương pháp|Ba bước kiểm chứng trước khi công bố|demo
 Bước một kiểm tra khóa, phạm vi giá trị và độ phủ. Bước hai đối chiếu kết luận với dữ liệu tại các năm 1995 và 2025, kiểm tra quốc gia thiếu và đo sai số tái tạo Kaya.
-Bước ba chạy notebook từ đầu, so sánh dự báo với dữ liệu xuất Power BI và mở dashboard trong trình duyệt. Tệp HTML cùng các hình tĩnh là phương án dự phòng khi không có mạng.
+Nhóm chạy lại notebook từ đầu, đối chiếu số liệu với Streamlit và kiểm tra các bộ lọc. Khi không thể chạy ứng dụng, nhóm dùng bản PDF và ảnh chụp trong thư mục demo.
 Kết quả cần được diễn giải cùng giới hạn. Một lượt chạy phần mềm xác nhận luồng chức năng nhưng chưa cho biết người dùng có hiểu và hoàn thành nhiệm vụ trong thời gian mong muốn hay không.
 Khám phá|Bảy ô nội suy chỉ thay đổi một phần nhỏ dữ liệu|2
 Trong giai đoạn phân tích, CO₂ theo tiêu dùng thiếu 47,88% trước xử lý, trong khi tổng CO₂ chỉ thiếu 1,56%. Chỉ số năng lượng tái tạo trong năng lượng sơ cấp thiếu 65,56%, cao hơn tỷ trọng tái tạo trong điện là 25,42%.

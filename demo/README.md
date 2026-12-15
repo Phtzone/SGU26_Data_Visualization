@@ -2,6 +2,19 @@
 
 Mở Streamlit ở **Câu chuyện** (5 chương cố định 2010–2024). Giữ chế độ màu chuẩn trong lúc thuyết trình và để người xem đọc số trước khi chuyển chương.
 
+Nếu dùng [slide cuối kỳ](../slides/final.pptx), thay phần trình bày tương ứng bằng thao tác trên Streamlit. Tránh kể lại cả hai lượt. Khi không chạy ứng dụng, dùng [PDF](../slides/final.pdf) và hình ở trang 7.
+
+| Mốc bắt đầu | Trang | Thao tác |
+|---|---|---|
+| 0:00 | 1–2 | Đặt câu hỏi trước khi cho xem hai đường. |
+| 0:40 | 3–4 | So sánh thế giới, sau đó phân biệt mức cuối kỳ và mức tăng ở ASEAN. |
+| 1:30 | 5 | Chỉ hai hàng có tổng bằng 211,86 TWh. |
+| 2:25 | 6–7 | Đọc mẫu số trên hình rồi mở bảng nguồn CO₂ của chương 4 lúc 3:00. |
+| 3:30 | 8 | Chỉ hai năm gốc trên cùng đường cường độ điện. |
+| 4:15 | 9 | Chốt ba con số, dừng lúc 5:00. Chỉ mở trang 10–16 khi được hỏi. |
+
+**Luyện phản biện.** Bấm giờ một lượt, tạm dừng ở trang 6 để tự giải thích mẫu số mà không nhìn ghi chú. Lượt tiếp theo dùng PDF, trả lời ngẫu nhiên hai câu 26–30 trong [bộ câu hỏi](QA.md), mỗi câu tối đa 20 giây. Nếu quá giờ, bỏ thao tác chuyển ứng dụng và giữ phần giới hạn dữ liệu.
+
 ## 0:00–0:40 · Việt Nam
 
 *Chỉ vào hai thẻ sản lượng tái tạo và tổng CO₂. Dừng ba giây.*
@@ -76,14 +89,26 @@ Việt Nam đã sản xuất nhiều điện tái tạo hơn. Để đánh giá 
 | Kiểm định và độ nhạy dự báo | Thống kê và dự báo | Chương 7 |
 | Dữ liệu thiếu và kiểm tra màu | EDA và chất lượng dữ liệu | Chương 3 và Chương 4 |
 
-Xem thêm [câu hỏi bảo vệ](QA.md). Nếu gặp sự cố trình chiếu, dùng [hồi 1](overview-1366.png), [hồi 2](story-2.png), [hồi 3](story-3.png), [hồi 4](story-4.png), [biểu đồ năm gốc](../docs/figures/29.png) và [hồi 5](story-5.png).
+Xem thêm [câu hỏi bảo vệ](QA.md). Nếu gặp sự cố trình chiếu, dùng [hồi 1](overview-1366.png), [hồi 2](story-2.png), [hồi 3](story-3.png), [hồi 4](story-4.png), [biểu đồ năm gốc](../docs/figures/27.png) và [hồi 5](story-5.png).
 
 ## Phiếu thử nghiệm với 3–5 người
 
 Cho từng người xem độc lập, không đưa trước đáp án. Sau 15 giây hỏi câu chuyện đang tìm hiểu điều gì. Cho người thử tiếp tục đến cuối và ghi thời gian. Ẩn màn hình rồi hỏi lại các bằng chứng. Mỗi ô kiến thức ghi đúng hoặc sai, kèm lời giải thích nguyên văn nếu có nhầm lẫn.
 
-| Mã | Nêu câu hỏi trong 15 giây | Thời lượng | Phân biệt tỷ trọng với TWh | Nêu đúng mẫu số và phạm vi của 75,3% | Nhớ ≥2 KPI kèm ý nghĩa | Giải thích hai mốc | Ghi chú |
-|---|---|---|---|---|---|---|---|
-| Chưa thử | — | — | — | — | — | — | — |
+Ghi từng lượt bằng lệnh sau từ thư mục gốc. Người điều phối giữ đáp án riêng, không cho người thử xem README hay slide kết luận trước khi bắt đầu. Tệp kết quả nằm tại `.tmp/user-tests.csv`, ngoài Git. Không ghi tên hay thông tin liên hệ.
 
-Mục tiêu là hoàn thành trong khoảng 5 phút và ít nhất 80% người thử trả lời đúng từng tiêu chí kiến thức. Ghi cả số đúng trên tổng số người. Mẫu nhỏ chỉ dùng để tìm điểm gây nhầm lẫn.
+```powershell
+.venv/Scripts/python scripts/user_test.py
+```
+
+Hỏi theo thứ tự sau, không gợi ý con số.
+
+1. Sau 15 giây, bạn nghĩ câu chuyện đang hỏi điều gì?
+2. Khi đã xem hết và ẩn màn hình, bạn nhớ những con số nào? Mỗi số đo điều gì?
+3. Tỷ trọng một nguồn giảm thì lượng điện của nguồn đó thay đổi thế nào?
+4. Tỷ lệ đóng góp của than được tính trên đại lượng nào và bao gồm những ngành nào?
+5. Bạn sẽ trả lời thế nào nếu được hỏi cường độ phát thải điện đã giảm chưa?
+
+Chấm đạt khi người xem nêu được câu hỏi về tái tạo và tổng CO₂, nhớ ít nhất hai số kèm ý nghĩa, phân biệt tỷ trọng giảm với TWh tăng, nêu đúng mẫu số là mức tăng ròng CO₂ toàn nền kinh tế và chỉ ra hai chiều thay đổi so với 2010 và 2019. Chấm từng tiêu chí riêng. Mục tiêu là khoảng 5 phút và ít nhất 80% trả lời đúng từng tiêu chí. Mẫu nhỏ chỉ giúp phát hiện chỗ dễ hiểu nhầm. Sau khi sửa, thử lại với người mới và ghi riêng đợt thử.
+
+**Trạng thái** — chưa thu thập phản hồi. Không dùng kết quả kiểm thử tự động để tính tỷ lệ hiểu đúng.

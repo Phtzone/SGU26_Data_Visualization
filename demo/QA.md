@@ -1,4 +1,4 @@
-# 25 câu hỏi phản biện
+# 30 câu hỏi phản biện
 
 1. **Vì sao chọn OWID?** Có chuỗi quốc gia–năm, tài liệu nguồn và cả hai cách hạch toán CO₂. Cần kiểm tra độ phủ từng biến.
 2. **Vì sao không cộng hai số dòng CSV?** Một quốc gia–năm có thể hiện diện trong cả hai. Ghép trái bảo toàn đơn vị quan sát.
@@ -25,3 +25,11 @@
 23. **Việt Nam tăng nhanh nhất ASEAN không?** Trong sáu nước, Malaysia tăng nhiều điểm hơn Việt Nam giai đoạn 2010–2024. Việt Nam có tỷ lệ cuối kỳ cao nhất mẫu.
 24. **Vì sao không dùng mô hình phức tạp hơn?** Chuỗi 2000–2025 có 26 điểm. Mô hình đơn giản cho phép so sánh ngoài mẫu với mốc giữ nguyên và giải thích độ nhạy.
 25. **Dự báo 2035 đáng tin đến đâu?** Chỉ kiểm tra đến kỳ hạn sáu năm. Đổi năm bắt đầu thay đổi mô hình, nên đọc 36,83 Gt như một ngoại suy có điều kiện.
+
+## Phản biện nhanh sau trang 9
+
+26. **Điện hóa thạch giảm tỷ trọng, sao vẫn tăng sản lượng?** Tổng điện tăng từ 91,72 lên 303,58 TWh. Phần hóa thạch trong tổng lớn hơn ấy tăng từ 63,10 lên 175,22 TWh. Xem trang 5.
+27. **52,92% có phải tỷ trọng hóa thạch năm 2024?** Đây là phần tăng điện hóa thạch chia cho phần tăng tổng điện, tức 112,12 / 211,86. Tỷ trọng năm 2024 dùng 175,22 / 303,58, khoảng 57,72%.
+28. **75,3% có phải tỷ lệ phát thải của nhà máy điện than?** CO₂ từ than tăng 162,916 triệu tấn trên toàn nền kinh tế. Chia cho mức tăng ròng 216,473 triệu tấn CO₂ của cả nước được 75,3%. Chưa tách riêng nhà máy điện.
+29. **Có thể kết luận đầu tư tái tạo không hiệu quả?** Chưa thể. Muốn ước lượng lượng CO₂ tránh được cần kịch bản đối chứng về nguồn điện thay thế, phụ tải và phát thải từng nguồn.
+30. **Cường độ điện giảm mà phát thải vẫn tăng có mâu thuẫn?** Cường độ đo CO₂e vòng đời trên mỗi kWh. Tổng CO₂ lãnh thổ tính nhiều ngành. Ngay với cường độ điện, 484,32 năm 2024 thấp hơn 553,89 năm 2019 nhưng cao hơn 450,72 năm 2010.

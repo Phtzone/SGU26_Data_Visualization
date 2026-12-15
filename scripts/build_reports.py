@@ -552,8 +552,8 @@ def build_final_report() -> Path:
     add_major_title(doc, "TÓM TẮT", page_break=True, as_heading=False)
     add_body(doc, "Đồ án được thực hiện trong học kỳ 1 năm học 2026–2027 tại Khoa Toán – Ứng dụng, Trường Đại học Sài Gòn, tập trung khảo sát mối quan hệ giữa chuyển dịch điện sạch và biến động phát thải CO₂ toàn cầu giai đoạn 1990–2025, với trọng tâm thực nghiệm tại Việt Nam và năm nước ASEAN so sánh (Thái Lan, Indonesia, Malaysia, Philippines, Singapore) giai đoạn 2010–2024.")
     add_body(doc, "Xuất phát từ một nghịch lý dễ gây ngộ nhận trong thực tế — tỷ trọng điện tái tạo của Việt Nam tăng rất nhanh nhưng tổng phát thải CO₂ vẫn đi lên mạnh — nhóm đặt mục tiêu xây dựng quy trình phân tích dữ liệu minh bạch và hệ thống trực quan hóa phục vụ đồng thời hai nhóm người dùng: nhà hoạch định chính sách và chuyên viên phân tích dữ liệu.")
-    add_body(doc, "Về phương pháp, nhóm tích hợp 56.269 quan sát CO₂ và 23.377 quan sát năng lượng từ Our World in Data cùng bảng phân nhóm thu nhập cố định từ World Bank API (kiểm chứng toàn vẹn bằng SHA-256). Dữ liệu được kiểm toán khuyết thiếu, nội suy nội bộ có giới hạn (<= 2 năm) và nhận diện ngoại lai bằng quy tắc Tukey 1,5×IQR. Các biểu đồ tuân thủ nguyên lý Gestalt, tỷ lệ dữ liệu–mực in, hệ màu HSL và chuẩn tương phản WCAG 2.2. Phần phân tích định lượng kết hợp đồng nhất thức Kaya, kiểm định phi tham số (Kruskal–Wallis, Mann–Whitney U hiệu chỉnh Bonferroni, Bootstrap 2.000 lần) và kiểm định cuốn chiếu cho mô hình dự báo đến năm 2035.")
-    add_body(doc, "Kết quả cho thấy giai đoạn 2010–2024, tỷ trọng điện tái tạo Việt Nam tăng 11,08 điểm phần trăm (31,20% lên 42,28%), nhưng tổng phát thải CO₂ lãnh thổ vẫn tăng 153,55% (140,98 lên 357,45 triệu tấn). Lý do trực tiếp nằm ở tốc độ mở rộng quy mô hệ thống điện khiến điện hóa thạch vẫn phải tăng thêm 112,12 TWh, còn phát thải từ than đá trên toàn nền kinh tế đóng góp tương đương 75,3% mức tăng ròng. Từ đó, báo cáo chỉ ra rằng không thể đánh giá tiến độ chuyển dịch năng lượng chỉ bằng một tỷ trọng đơn lẻ mà cần theo dõi song hành sản lượng tuyệt đối, cường độ carbon và ranh giới thương mại.")
+    add_body(doc, "Về phương pháp, nhóm tích hợp 56.269 quan sát CO₂ và 23.377 quan sát năng lượng từ Our World in Data cùng bảng phân nhóm thu nhập cố định từ World Bank API (kiểm chứng toàn vẹn bằng SHA-256). Dữ liệu được kiểm toán khuyết thiếu, nội suy nội bộ có giới hạn (<= 2 năm) và nhận diện ngoại lai bằng quy tắc Tukey 1,5×IQR. Các biểu đồ tuân thủ nguyên lý Gestalt, tỷ lệ dữ liệu–mực in, hệ màu HSL và có đối chiếu độ tương phản của bảng màu với WCAG 2.2. Phần phân tích định lượng kết hợp đồng nhất thức Kaya, kiểm định phi tham số (Kruskal–Wallis, Mann–Whitney U hiệu chỉnh Bonferroni, Bootstrap 2.000 lần) và kiểm định cuốn chiếu cho mô hình dự báo đến năm 2035.")
+    add_body(doc, "Từ 2010 đến 2024, tỷ trọng điện tái tạo của Việt Nam tăng 11,08 điểm phần trăm (31,20% lên 42,28%). Trong cùng kỳ, điện hóa thạch tăng 112,12 TWh. Tổng phát thải CO₂ lãnh thổ tăng 153,55% (140,98 lên 357,45 triệu tấn). Mức tăng CO₂ từ than trên toàn nền kinh tế tương đương 75,3% mức tăng ròng. Để đánh giá chuyển dịch năng lượng, cần theo dõi đồng thời tỷ trọng, sản lượng và phát thải tuyệt đối.")
 
     # 7. Mục lục (automatic Word TOC field)
     add_major_title(doc, "MỤC LỤC", page_break=True, as_heading=False)
@@ -589,7 +589,7 @@ def build_final_report() -> Path:
             ["WCAG 2.2", "Web Content Accessibility Guidelines 2.2 (Chuẩn tiếp cận thị giác W3C)"],
         ],
         col_widths_cm=[3.8, 11.7],
-        font_size=11.5,
+        font_size=10.5,
         record=False,
     )
 
@@ -854,7 +854,8 @@ def build_final_report() -> Path:
     if (FIG_DIR / "28.png").exists():
         rb.add_figure("Hình 5.10", "Biểu đồ độ dốc (Slopegraph) so sánh bước nhảy tỷ trọng điện tái tạo giai đoạn 2010–2024 giữa các quốc gia tiêu biểu", FIG_DIR / "28.png")
 
-    add_body(doc, "Để trả lời dứt khoát câu hỏi 'vì sao điện sạch tăng mà tổng CO₂ vẫn tăng mạnh?', ta cần mở lớp dữ liệu sản lượng tuyệt đối (TWh) và phân rã từng nguồn nhiên liệu ở Hình 5.11, Hình 5.12 và Hình 5.13. Con số ở đây nói lên tất cả: tổng sản lượng điện Việt Nam đã mở rộng thêm +211,86 TWh chỉ trong 14 năm. Dù sản lượng điện tái tạo tăng gấp 4,48 lần (với điện mặt trời đạt 8,52% và điện gió đạt 4,20% vào năm 2024), tốc độ đó vẫn chưa kịp phủ hết nhu cầu điện tăng mới, buộc sản lượng điện hóa thạch tuyệt đối phải tăng thêm +112,12 TWh. Nhìn rộng ra toàn nền kinh tế, riêng lượng phát thải tăng thêm từ than đá đã tương đương 75,3% mức tăng ròng CO₂ của cả nước. Nói cách khác, nếu chỉ nhìn cường độ carbon điện năm 2024 (484,32 g CO₂e/kWh) so với đỉnh 2019 (553,89 g CO₂e/kWh), ta thấy tín hiệu cải thiện; nhưng nếu đặt lại mốc so sánh về năm 2010, hệ thống điện năm 2024 thực chất vẫn nặng carbon hơn trước.")
+    add_body(doc, "Từ 2010 đến 2024, tổng sản lượng điện Việt Nam tăng 211,86 TWh. Sản lượng điện tái tạo tăng từ 28,62 lên 128,36 TWh, đạt gấp 4,48 lần mức năm 2010. Điện hóa thạch tăng từ 63,10 lên 175,22 TWh. Như vậy, điện hóa thạch chiếm 112,12 TWh, tương đương 52,92% phần sản lượng tăng thêm, dù tỷ trọng của nguồn này trong cơ cấu điện giảm (Hình 5.11–5.13).")
+    add_body(doc, "Trên toàn nền kinh tế, CO₂ từ than tăng 162,916 triệu tấn, tương đương 75,3% mức tăng ròng 216,473 triệu tấn CO₂. Số liệu này bao gồm cả than dùng ngoài ngành điện. Cường độ phát thải vòng đời của điện năm 2024 đạt 484,32 g CO₂e/kWh, thấp hơn mức 553,89 năm 2019 nhưng vẫn cao hơn mức 450,72 năm 2010.")
     rb.add_figure("Hình 5.11", "Cơ cấu nguồn phát điện và cơ cấu phát thải theo nhiên liệu của Việt Nam (2010–2024)", FIG_DIR / "13.png")
     rb.add_figure("Hình 5.12", "Phân rã đóng góp của các nguồn nhiên liệu vào mức tăng ròng phát thải CO₂ Việt Nam (2010–2024)", FIG_DIR / "26.png")
     rb.add_figure("Hình 5.13", "Biến động cường độ phát thải carbon ngành điện Việt Nam (g CO₂e/kWh) theo hai mốc đối chiếu 2010 và 2019", FIG_DIR / "27.png")
@@ -865,7 +866,7 @@ def build_final_report() -> Path:
     add_body(doc, "Ở Chương 5, chúng ta đã thấy rõ dấu vết của nghịch lý điện sạch ngay trong ngành điện Việt Nam. Nhưng bước tiếp theo tự nhiên sẽ là: ngoài ngành điện, những động lực vĩ mô nào của cả nền kinh tế đang kéo tổng CO₂ đi lên? Để không phải phỏng đoán cảm tính, các nhà kinh tế năng lượng dùng một công cụ kế toán rất gọn gọi là đồng nhất thức Kaya, tách tổng CO₂ thành tích của đúng bốn nhân tố — và khi lấy logarit tự nhiên, phép nhân đó trở thành phép cộng trực quan của bốn tốc độ tăng trưởng:")
     add_formula(doc, "CO₂ = P × (GDP / P) × (E / GDP) × (CO₂ / E)", "6.1")
     add_formula(doc, "Δln(CO₂) = Δln(P) + Δln(GDP / P) + Δln(E / GDP) + Δln(CO₂ / E)", "6.2")
-    add_body(doc, "Trong đó P là dân số, GDP/P là thu nhập thực bình quân đầu người, E/GDP là lượng năng lượng cần để tạo ra một đồng GDP (cường độ năng lượng) và CO₂/E là lượng carbon thải ra trên mỗi đơn vị năng lượng (cường độ carbon). Dạng cộng tính (6.2) phơi bày bản chất của bài toán: muốn tổng phát thải CO₂ giảm xuống (Δln(CO₂) < 0), tốc độ 'làm sạch' và 'tiết kiệm năng lượng' bắt buộc phải chạy nhanh hơn tổng tốc độ tăng dân số và tăng trưởng kinh tế. Nhìn vào sơ đồ thực nghiệm Việt Nam giai đoạn 2010–2022 ở Hình 6.1, ta thấy ngay lý do: ba lực đẩy đi lên (P +14,0%, GDP/P +76,8%, E/GDP +18,8%) đã áp đảo hoàn toàn lực kéo đi xuống khiêm tốn −4,2% của cường độ carbon (CO₂/E), khiến tổng CO₂ vọt lên +129,4%.")
+    add_body(doc, "Trong đồng nhất thức Kaya, P là dân số, GDP/P là thu nhập thực bình quân, E/GDP là cường độ năng lượng và CO₂/E là cường độ carbon. Tại Việt Nam giai đoạn 2010–2022, ba đại lượng đầu tăng lần lượt 14,0%, 76,8% và 18,8%, trong khi CO₂/E giảm 4,2%. Tích các hệ số thay đổi tương ứng với mức tăng CO₂ khoảng 129,4% (Hình 6.1). Phép phân rã không xác định tác động riêng của từng chính sách.")
     rb.add_figure("Hình 6.1", "Phân rã định lượng bốn nhân tố đồng nhất thức Kaya đối với Việt Nam giai đoạn 2010–2022", IMG_DIR / "diagram_kaya_vietnam.png", max_width_cm=15.4, max_height_cm=6.2)
     rb.add_figure("Hình 6.2", f"Biến động tương đối bốn nhân tố Kaya (chỉ số 1995 = 100) tại bốn nền kinh tế đại diện (1995–{latest_gdp})", FIG_DIR / "16.png")
 
@@ -893,7 +894,7 @@ def build_final_report() -> Path:
     )
     rb.add_figure("Hình 6.3", f"Quỹ đạo tăng trưởng kinh tế và phát thải CO₂ bình quân đầu người (1990–{latest_gdp})", FIG_DIR / "17.png")
 
-    add_body(doc, "Trên mặt cắt ngang năm 2022, Hình 6.4 (thang log kèm đường làm mượt LOESS) cho thấy mối liên hệ đồng biến rất chặt giữa GDP bình quân đầu người và CO₂ bình quân đầu người (hệ số tương quan hạng Spearman xấp xỉ 0,897). Ma trận tương quan sắp xếp theo cụm (Hình 6.5) khẳng định nhóm biến kinh tế – năng lượng – phát thải liên kết chặt chẽ với nhau, trong khi tỷ trọng điện tái tạo có tương quan yếu với thu nhập do chịu chi phối lớn bởi điều kiện địa lý thủy điện.")
+    add_body(doc, "Trên mặt cắt ngang năm 2022, Hình 6.4 (thang log kèm đường làm mượt LOESS) cho thấy mối liên hệ đồng biến rất chặt giữa GDP bình quân đầu người và CO₂ bình quân đầu người (hệ số tương quan hạng Spearman xấp xỉ 0,897). Ma trận tương quan sắp xếp theo cụm (Hình 6.5) cho thấy nhóm biến kinh tế – năng lượng – phát thải liên kết chặt chẽ với nhau, trong khi tỷ trọng điện tái tạo có tương quan yếu với thu nhập do chịu chi phối lớn bởi điều kiện địa lý thủy điện.")
     rb.add_figure("Hình 6.4", f"Quan hệ cắt ngang giữa GDP/người và CO₂/người (thang log, đường làm mượt LOESS, năm {latest_gdp})", FIG_DIR / "18.png")
     rb.add_figure("Hình 6.5", f"Ma trận tương quan hạng Spearman được sắp xếp phân cụm giữa các chỉ tiêu chính năm {latest_gdp}", FIG_DIR / "19.png", max_height_cm=9.8)
     if (FIG_DIR / "29.png").exists():
@@ -993,14 +994,14 @@ def build_final_report() -> Path:
 
     add_h2(doc, "8.2. Kết luận tổng hợp theo năm câu hỏi nghiên cứu")
     add_bullet(doc, "Về Q1 (Trách nhiệm hiện tại và lịch sử): ", "Trung Quốc dẫn đầu phát thải thường niên năm 2025 (~12,42 Gt) nhưng Hoa Kỳ dẫn đầu tổng tích lũy lịch sử (~439,34 Gt); mọi so sánh trách nhiệm đều cần chỉ rõ khung thời gian.")
-    add_bullet(doc, "Về Q2 (Nghịch lý điện sạch tại Việt Nam): ", "Tỷ trọng điện tái tạo Việt Nam tăng lên 42,28% (cao nhất ASEAN-6), nhưng quy mô hệ thống điện mở rộng mạnh khiến điện hóa thạch tăng thêm +112,12 TWh và than đá toàn nền kinh tế đóng góp tương đương 75,3% mức tăng ròng CO₂.")
+    add_bullet(doc, "Về Q2 (Nghịch lý điện sạch tại Việt Nam): ", "Tỷ trọng điện tái tạo Việt Nam tăng lên 42,28% (cao nhất ASEAN-6), nhưng sản lượng điện hóa thạch vẫn tăng 112,12 TWh. Mức tăng CO₂ từ than trên toàn nền kinh tế đóng góp tương đương 75,3% mức tăng ròng CO₂.")
     add_bullet(doc, "Về Q3 (Tách rời tăng trưởng): ", "Đức và Vương quốc Anh đạt tách rời tuyệt đối trên cả chuẩn lãnh thổ và tiêu dùng (1990–2022); kết luận về Hoa Kỳ đảo chiều khi xét thêm carbon ẩn trong thương mại.")
     add_bullet(doc, "Về Q4 (Phân tầng nhóm thu nhập): ", "Bốn nhóm thu nhập khác biệt rất có ý nghĩa thống kê về phân phối CO₂/người (H = 143,62; ε² = 0,708), với trung vị nhóm cao (5,94 tấn) gấp hơn 32 lần nhóm thấp (0,18 tấn).")
     add_bullet(doc, "Về Q5 (Độ ổn định dự báo 2035): ", "Kết quả ngoại suy nhạy với mốc huấn luyện (36,83 Gt so với 39,00 Gt) và tồn tại tự tương quan phần dư; cần luôn báo cáo kèm 95% PI và phân tích độ nhạy.")
 
     add_h2(doc, "8.3. Kiến nghị chính sách và giới hạn nghiên cứu")
-    add_body(doc, "Nếu chỉ nhìn trên bảng số liệu, giải pháp nghe có vẻ đơn giản: cứ xây thêm thật nhiều nhà máy điện mặt trời và điện gió. Nhưng thực tế vận hành hệ thống điện Việt Nam lại vướng một bài toán địa lý rất cụ thể. Quan sát bản đồ tiềm năng quang điện do Ngân hàng Thế giới và Solargis công bố tại Hình 8.1, ta thấy ngay sự lệch pha không gian: vùng nắng tốt nhất tập trung dày đặc ở Nam Trung Bộ và Tây Nguyên (1.534–1.680 kWh/kWp/năm), trong khi các trung tâm phụ tải công nghiệp lớn lại nằm ở đồng bằng sông Hồng và Đông Nam Bộ. Vì vậy, xây nguồn sạch mà không đầu tư đồng bộ trục truyền tải 500 kV Bắc–Nam và hệ thống lưu trữ pin (BESS) sẽ dẫn tới cảnh thừa điện cục bộ vào giờ nắng đỉnh nhưng vẫn phải chạy hết công suất nhiệt điện than ở miền Bắc vào giờ cao điểm tối.")
-    rb.add_figure("Hình 8.1", "Bản đồ tiềm năng quang điện Việt Nam (PVOUT, 2007–2018) minh họa sự lệch pha không gian giữa nguồn tái tạo và trung tâm phụ tải (Nguồn: Global Solar Atlas 2.0 / World Bank Group – ESMAP – Solargis, CC BY 4.0)", IMG_DIR / "vietnam_solar_potential_solargis.png", max_width_cm=10.5, max_height_cm=11.5)
+    add_body(doc, "Hình 8.1 cho thấy tiềm năng điện mặt trời khác nhau giữa các vùng. Để đánh giá khả năng đưa sản lượng này vào sử dụng, nhóm đề xuất đối chiếu phụ tải theo giờ, giới hạn truyền tải và dung lượng lưu trữ. Bản đồ tiềm năng chưa cho biết công suất thực tế bị cắt giảm hay mức huy động điện than.")
+    rb.add_figure("Hình 8.1", "Bản đồ tiềm năng quang điện Việt Nam (PVOUT, 2007–2018) (Nguồn: Global Solar Atlas 2.0 / World Bank Group – ESMAP – Solargis, CC BY 4.0)", IMG_DIR / "vietnam_solar_potential_solargis.png", max_width_cm=10.5, max_height_cm=9.3)
 
     rb.add_table(
         code="Bảng 8.2",
@@ -1015,7 +1016,7 @@ def build_final_report() -> Path:
         col_widths_cm=[3.6, 6.2, 5.7],
         font_size=10.5,
     )
-    add_body(doc, "Giới hạn nghiên cứu và hướng phát triển: Chuỗi GDP thực trong bản lưu hiện tại dừng ở năm 2022; phân nhóm thu nhập được giữ cố định tại thời điểm lưu trữ; và dữ liệu OWID chưa tách chi tiết tiêu thụ than giữa phát điện với công nghiệp nặng. Các nghiên cứu tiếp theo nên tích hợp phân nhóm thu nhập biến thiên theo thời gian, bảng cân đối năng lượng chi tiết theo ngành và thực nghiệm đánh giá khả năng đọc hiểu trên người dùng thực.")
+    add_body(doc, "GDP dừng ở năm 2022 và nhóm thu nhập được cố định theo bản lưu. Cần bổ sung dữ liệu than theo ngành và kiểm thử với người dùng để đánh giá mức độ hiểu đúng các chỉ tiêu.")
 
     # -------------------- TÀI LIỆU THAM KHẢO (NLU APPENDIX 11: A-Z, UNNUMBERED) --------------------
     add_major_title(doc, "TÀI LIỆU THAM KHẢO", page_break=True, as_heading=True)

@@ -70,7 +70,8 @@ def capture_streamlit_shots() -> None:
         time.sleep(1.5)
 
         shots = [
-            (f"http://127.0.0.1:{port}/", ROOT / "demo" / "story-01-editorial.png", 1366, 980),
+            (f"http://127.0.0.1:{port}/", ROOT / "demo" / "story-01-navy.png", 1366, 920),
+            (f"http://127.0.0.1:{port}/?route=explore&page=0", ROOT / "demo" / "explore-global-navy.png", 1366, 920),
         ]
         asyncio.run(_grab_shots(shots))
     finally:

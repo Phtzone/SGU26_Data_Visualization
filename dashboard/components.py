@@ -7,10 +7,10 @@ def render_header(bundle: OWIDDatasetBundle, focus_country: str, vision_label: s
     st.markdown(
         f"""
         <div class="bi-header">
-            <div class="bi-kicker">SGU26 Data Visualization • Executive BI Dashboard (Our World in Data)</div>
-            <div class="bi-title">Năng lượng và phát thải CO₂</div>
+            <div class="bi-kicker">SGU26 · Nghiên cứu Chuyển dịch Năng lượng &amp; Phát thải CO₂</div>
+            <div class="bi-title">Phát thải CO₂ Toàn cầu và Chuyển dịch Năng lượng</div>
             <p class="bi-sub">
-                {vi(bundle.raw_full_row_count,0)} dòng dữ liệu thô • Quốc gia trọng tâm: <b>{focus_country}</b> •
+                {vi(bundle.raw_full_row_count,0)} quan sát thô (Our World in Data) · Quốc gia trọng tâm: <b>{focus_country}</b> ·
                 Chế độ thị giác: <b>{vision_label}</b>
             </p>
         </div>

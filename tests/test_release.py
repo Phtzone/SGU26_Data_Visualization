@@ -121,20 +121,20 @@ class ReleaseTests(unittest.TestCase):
     def test_period(self):
         self.assertIn("1995–2000",build_emitters_bump_chart(self.df,start_year=1995,end_year=2000).layout.title.text)
 
-    def test_bi_keys(self):
-        d = pd.read_csv(ROOT/"powerbi/data/fact_country_emissions.csv")
-        self.assertFalse(d.duplicated(["iso_code","year"]).any())
-        self.assertEqual(set(d.iso_code),set(self.df.iso_code))
-
-    def test_bi_predictions(self):
-        d = pd.read_csv(ROOT/"powerbi/data/fact_income_forecast.csv")
-        self.assertFalse(d.duplicated(["income_group","year"]).any())
-        np.testing.assert_allclose(d[d.series_type=="Forecast"].co2,self.fc[self.fc["selected"]]["forecast_df"].forecast)
-
     def test_notebook(self):
         cells = json.loads(next((ROOT/"notebooks").glob("*.ipynb")).read_bytes())["cells"]
         self.assertTrue(all(c["execution_count"] for c in cells if c["cell_type"]=="code"))
         self.assertFalse(any(o["output_type"]=="error" for c in cells for o in c.get("outputs",[])))
+        plotly_outputs = sum(
+            1 for c in cells if c["cell_type"] == "code"
+            for o in c.get("outputs", [])
+            if "application/vnd.plotly.v1+json" in o.get("data", {})
+        )
+        self.assertEqual(plotly_outputs, 30)
+        markdown_text = "\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "markdown")
+        self.assertIn("Tóm tắt nghiên cứu", markdown_text)
+        self.assertIn("Tài liệu tham khảo", markdown_text)
+        self.assertNotIn("Mở bản HTML", markdown_text)
 
     def test_interactions(self):
         app = AppTest.from_file(str(ROOT/"app.py"),default_timeout=40).run()

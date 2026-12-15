@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
+from src.analysis_context import vi
 from src.data_pipeline import COLUMN_LABELS_VI
 from src.stats_utils import compute_group_ci, compute_loess_curve, forecast_series_with_ci
 from src.theme import (
@@ -17,6 +18,12 @@ from src.theme import (
     resolve_vision_mode,
     sequential_scale,
 )
+
+
+def _inline_metric_label(label: str) -> str:
+    if not label or label.startswith(("CO₂", "GDP")):
+        return label
+    return label[0].lower() + label[1:]
 
 
 def build_global_choropleth(
@@ -64,9 +71,9 @@ def build_global_choropleth(
     focus_row = slice_df.loc[slice_df.country.eq(focus_country)]
     if not focus_row.empty:
         val = float(focus_row[metric].iloc[0])
-    subtitle = f"{len(slice_df)} mã • Xám nhạt là thiếu dữ liệu • Màu bão hòa từ P95 = {zmax:.1f}" + (
-        f" • {focus_country}: {val:.2f}" if focus_country and not slice_df.empty and not focus_row.empty
-        else f" • {focus_country}: N/A" if focus_country else "")
+    subtitle = f"{len(slice_df)} mã · Xám nhạt là thiếu dữ liệu · Màu bão hòa từ P95 = {vi(zmax, 1)}" + (
+        f" · {focus_country}: {vi(val, 2)}" if focus_country and not slice_df.empty and not focus_row.empty
+        else f" · {focus_country}: N/A" if focus_country else "")
     title = f"{metric_label} · {year}"
     fig.update_geos(
         showframe=False,
@@ -129,7 +136,7 @@ def build_top_countries_horizontal_bar(
             y=top_df["country"],
             orientation="h",
             marker=dict(color=colors, line=dict(width=0)),
-            text=top_df[metric].map(lambda v: f"{v:,.1f}"),
+            text=top_df[metric].map(lambda v: vi(v, 1)),
             textposition="outside",
             cliponaxis=False,
             hovertemplate="<b>%{y}</b><br>" + metric_label + ": <b>%{x:,.2f}</b><extra></extra>",
@@ -138,7 +145,7 @@ def build_top_countries_horizontal_bar(
 
     leader = top_df.iloc[0]["country"] if not top_df.empty else "N/A"
     leader_val = float(top_df.iloc[0][metric]) if not top_df.empty else 0.0
-    title = f"{leader} dẫn đầu về {metric_label.lower()} năm {year} ({leader_val:,.1f})"
+    title = f"{leader} dẫn đầu về {_inline_metric_label(metric_label)} năm {year} ({vi(leader_val, 1)})"
     subtitle = (
         f"Top {top_n} quốc gia (trục gốc = 0, sắp xếp giảm dần) | "
         + (f"Đánh dấu {focus_country}" if focus_country in top_df.country.values else "Màu nhấn đánh dấu vị trí số 1")
@@ -473,7 +480,7 @@ def build_distribution_violin_box(
             )
         )
 
-    title = f"Phân phối {metric_label.lower()} theo nhóm thu nhập ({year})"
+    title = f"Phân phối {_inline_metric_label(metric_label)} theo nhóm thu nhập ({year})"
     medians = slice_df.groupby("income_group")[metric].median()
     high, low = (medians.get(key) for key in (INCOME_GROUP_ORDER[0], INCOME_GROUP_ORDER[-1]))
     if metric=="co2_per_capita" and pd.notna(high) and pd.notna(low) and low>0:
@@ -553,7 +560,7 @@ def build_ci_error_bar_chart(
 
     fig = apply_swd_layout(
         fig,
-        title=f"Khoảng tin cậy 95% CI của {metric_label.lower()} theo nhóm thu nhập ({year})",
+        title=f"Khoảng tin cậy 95% CI của {_inline_metric_label(metric_label)} theo nhóm thu nhập ({year})",
         subtitle="Chấm tròn = Trung bình ± 95% CI | Hình thoi = Trung vị (khoảng cách giữa Trung bình & Trung vị cho thấy độ lệch phải)",
         height=390,
         show_legend=True,

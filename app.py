@@ -13,7 +13,7 @@ from src.theme import VisionMode, inject_dashboard_css
 
 
 st.set_page_config(
-    page_title="Global Energy & CO₂ Transition — Executive BI",
+    page_title="SGU26 · Chuyển dịch Năng lượng & Phát thải CO₂",
     page_icon="🌍",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -66,7 +66,7 @@ def main() -> None:
         state.update({k:v for k,v in defaults.items() if k != "year_range"})
 
     with st.sidebar:
-        st.markdown("**SGU26　 /　 ENERGY & CO₂**")
+        st.markdown('<div class="sidebar-brand">SGU26 <span>/</span> ENERGY &amp; CO₂</div>', unsafe_allow_html=True)
         route = st.radio("Chế độ", ["Câu chuyện","Khám phá"], key="route", horizontal=True)
         if route == "Câu chuyện":
             selected = st.radio("Hành trình", STEPS, key="step",index=state.story_index)
@@ -88,7 +88,8 @@ def main() -> None:
             top = st.slider("Top N",6,15,key="top_n")
             st.caption("GDP, Kaya và dự báo có kỳ riêng. Xem mốc trên từng hình.")
         st.divider()
-        vision_label = st.radio("Chế độ thị giác", list(VISION_LABELS), key="vision_label")
+        with st.expander("Kiểm chứng tiếp cận màu sắc", expanded=False):
+            vision_label = st.radio("Chế độ thị giác", list(VISION_LABELS), key="vision_label")
         mode = VISION_LABELS[vision_label]
         if route == "Khám phá":
             subset = clean_df[clean_df.country.eq(focus) & clean_df.year.between(*period)]

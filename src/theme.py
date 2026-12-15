@@ -320,80 +320,161 @@ def apply_swd_layout(
 def inject_dashboard_css(mode: VisionMode = "normal") -> str:
     css = """
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap');
     .stApp {
-        background-color: #F4F6F9;
-        color: #0F172A;
+        background-color: #FAF9F6;
+        color: #1C1917;
     }
     section[data-testid="stSidebar"] {
-        background-color: #FFFFFF;
-        border-right: 1px solid #E2E8F0;
+        background-color: #F2EFE9;
+        border-right: 1px solid #DED9CE;
+    }
+    .sidebar-brand {
+        font-family: "Source Serif 4", "Cambria", "Times New Roman", serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #1C1917;
+        padding-bottom: 0.65rem;
+        margin-bottom: 0.75rem;
+        border-bottom: 2px solid #1C1917;
+    }
+    .sidebar-brand span {
+        color: #0F4C5C;
     }
     .bi-header {
-        background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
-        color: #FFFFFF;
-        border-radius: 12px;
-        padding: 1.25rem 1.6rem;
-        margin-bottom: 1rem;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        background: transparent;
+        border-top: 1px solid #D6D1C4;
+        border-bottom: 2px solid #1C1917;
+        padding: 1.05rem 0 0.95rem 0;
+        margin-bottom: 1.05rem;
     }
     .bi-kicker {
-        font-size: 0.74rem;
-        letter-spacing: 0.1em;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: #93C5FD;
-        font-weight: 600;
-        margin-bottom: 0.25rem;
+        color: #0F4C5C;
+        font-weight: 700;
+        margin-bottom: 0.35rem;
     }
     .bi-title {
-        font-size: 1.65rem;
+        font-family: "Source Serif 4", "Cambria", "Times New Roman", serif;
+        font-size: clamp(1.55rem, 2.3vw, 2.25rem);
         font-weight: 700;
-        color: #FFFFFF;
-        line-height: 1.2;
-        margin-bottom: 0.3rem;
+        color: #1C1917;
+        line-height: 1.18;
+        letter-spacing: -0.015em;
+        margin-bottom: 0.35rem;
     }
     .bi-sub {
-        font-size: 0.92rem;
-        color: #E2E8F0;
+        font-size: 0.9rem;
+        color: #57534E;
         margin: 0;
+        line-height: 1.45;
     }
     div[data-testid="stMetric"] {
         background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-top: 3px solid #2563EB;
-        border-radius: 10px;
-        padding: 0.9rem 1.05rem;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        border: 1px solid #E5E0D5;
+        border-top: 2px solid #1C1917;
+        border-radius: 3px;
+        padding: 0.85rem 1rem;
+        min-height: 118px;
+        box-shadow: none;
     }
-    .insight-card {
+    div[data-testid="stMetricLabel"] p {
+        font-size: 0.76rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #57534E;
+    }
+    div[data-testid="stMetricValue"] {
+        font-family: "Source Serif 4", "Cambria", "Times New Roman", serif;
+        font-size: clamp(1.48rem, 1.9vw, 2.02rem);
+        color: #1C1917;
+        font-variant-numeric: tabular-nums;
+    }
+    div[data-testid="stMetricDelta"] {
+        font-variant-numeric: tabular-nums;
+        font-size: 0.82rem;
+    }
+    .editorial-note, .insight-card {
+        background: #F5F2EB;
+        border: 1px solid #E5E0D5;
+        border-left: 3px solid #0F4C5C;
+        border-radius: 2px;
+        padding: 0.8rem 1.05rem;
+        margin: 0.55rem 0 0.95rem 0;
+        font-size: 0.92rem;
+        color: #292524;
+        line-height: 1.55;
+    }
+    .editorial-warn {
+        background: #FDF6EE;
+        border: 1px solid #EAD7C3;
+        border-left: 3px solid #9A3412;
+        border-radius: 2px;
+        padding: 0.8rem 1.05rem;
+        margin: 0.55rem 0 0.95rem 0;
+        font-size: 0.92rem;
+        color: #292524;
+        line-height: 1.55;
+    }
+    .chart-heading {
+        font-family: "Source Serif 4", "Cambria", "Times New Roman", serif;
+        font-size: 1.06rem;
+        font-weight: 700;
+        color: #1C1917;
+        margin: 0 0 0.15rem 0;
+        line-height: 1.3;
+    }
+    .chart-subtitle {
+        font-size: 0.84rem;
+        color: #57534E;
+        margin: 0 0 0.45rem 0;
+        line-height: 1.4;
+    }
+    .stMainBlockContainer {
+        padding: 3.4rem 2.2rem 2.2rem;
+        max-width: 1520px;
+    }
+    h2, h3 {
+        font-family: "Source Serif 4", "Cambria", "Times New Roman", serif !important;
+        color: #1C1917 !important;
+        letter-spacing: -0.01em;
+    }
+    div[data-testid="stProgress"] > div > div > div {
+        background-color: #0F4C5C;
+    }
+    div[data-testid="stVerticalBlockBorderWrapper"] {
         background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-left: 4px solid #2563EB;
-        border-radius: 8px;
-        padding: 0.85rem 1.05rem;
-        margin: 0.5rem 0 0.9rem 0;
-        font-size: 0.9rem;
-        color: #334155;
+        border-color: #E5E0D5 !important;
+        border-radius: 3px !important;
     }
-    .stMainBlockContainer {padding: 4rem 2rem 2rem;max-width:1760px;}
-    .stApp {background:#f3f6fa;color:#142944}
-    .bi-header {padding:1.05rem 1.35rem;margin-bottom:0;background:linear-gradient(115deg,#142944,#124575)}
-    .bi-title {font-size:clamp(1.4rem,2.1vw,2rem)}
-    div[data-testid="stMetric"] {border-top:3px solid #1d4ed8;padding:.8rem;min-height:125px}
-    div[data-testid="stMetricValue"] {font-size:clamp(1.55rem,2vw,2.1rem)}
-    div[data-testid="stVerticalBlockBorderWrapper"],[data-testid="stVerticalBlock"]:has(>div>div>.stPlotlyChart) {background:white}
-    [data-testid="stPlotlyChart"] {overflow-x:auto; background:white}
-    [data-testid="stPlotlyChart"] .modebar {opacity:.2}
-    [data-testid="stPlotlyChart"]:focus-within .modebar, [data-testid="stPlotlyChart"]:hover .modebar {opacity:1}
-    .stApp :focus-visible {outline:3px solid #1d4ed8;outline-offset:2px}
+    [data-testid="stPlotlyChart"] {
+        overflow-x: auto;
+        background: #FFFFFF;
+    }
+    [data-testid="stPlotlyChart"] .modebar {
+        opacity: 0.18;
+    }
+    [data-testid="stPlotlyChart"]:focus-within .modebar,
+    [data-testid="stPlotlyChart"]:hover .modebar {
+        opacity: 1;
+    }
+    .stApp :focus-visible {
+        outline: 2px solid #0F4C5C;
+        outline-offset: 2px;
+    }
     @media(max-width:1199px){
       .stMain [data-testid="stHorizontalBlock"] {flex-wrap:wrap}
       .stMain [data-testid="stColumn"] {flex:1 1 100%;min-width:0}
       .stMain [data-testid="stColumn"]:has([data-testid="stMetric"]) {flex:1 1 45%}
     }
     @media(max-width:767px){
-      .stMainBlockContainer {padding:4rem .9rem 1rem}
+      .stMainBlockContainer {padding:3.2rem .9rem 1rem}
       .stMain [data-testid="stColumn"]:has([data-testid="stMetric"]) {flex:1 1 185px}
-      .stMain [data-testid="stPlotlyChart"] > div {min-width:540px}
+      [data-testid="stPlotlyChart"] > div {min-width:540px}
     }
     </style>
     """

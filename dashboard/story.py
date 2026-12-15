@@ -1,4 +1,5 @@
-"""The guided route uses the same five chapters as the offline reader."""
+"""The guided route presents the five-part Vietnam energy & CO₂ narrative."""
+from html import escape
 import streamlit as st
 
 from dashboard.views import plot
@@ -27,15 +28,15 @@ def render_story(bundle, idx, mode, explore):
         st.html(f"""<script>/* step {idx} */
         requestAnimationFrame(()=>document.querySelector('[data-testid="stMain"]')?.scrollTo(0,0))
         </script>""", unsafe_allow_javascript=True)
-    st.markdown(f'<div class="bi-header"><div class="bi-kicker">VIỆT NAM　/　2010–2024　•　{idx+1:02} / 05</div>'
-                f'<div class="bi-title">{step.title}</div></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="bi-header"><div class="bi-kicker">VIỆT NAM · 2010–2024 · CHƯƠNG {idx+1:02} / 05</div>'
+                f'<div class="bi-title">{escape(step.title)}</div></div>', unsafe_allow_html=True)
     st.progress((idx+1)/5)
     if idx in (0,4):
         metrics = cards(m, closing=idx==4)
         for col, (label,value,detail) in zip(st.columns(len(metrics)),metrics):
             col.metric(label, value, detail, delta_color="off", delta_arrow="off")
     else:
-        st.info(step.lead)
+        st.markdown(f'<div class="editorial-note">{escape(step.lead)}</div>', unsafe_allow_html=True)
     e = m.evidence
     if idx == 2:
         strip = split_html(m)
@@ -56,13 +57,13 @@ def render_story(bundle, idx, mode, explore):
         with st.container(border=True):
             plot(builders[name]())
         if name == "coal":
-            st.warning(step.note)
+            st.markdown(f'<div class="editorial-warn">{escape(step.note)}</div>', unsafe_allow_html=True)
     if idx == 1:
         st.caption(step.note)
     if idx == 4:
         for i, action in enumerate(ACTIONS,1):
             st.markdown(f"**{i}.** {action}")
-    st.info(step.takeaway)
+    st.markdown(f'<div class="editorial-note">{escape(step.takeaway)}</div>', unsafe_allow_html=True)
     with st.expander("Xem số liệu và đơn vị"):
         if idx == 1:
             st.dataframe(m.comparison)

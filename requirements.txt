@@ -9,4 +9,3 @@ pyarrow>=17.0.0
 ipykernel>=6.29.0
 nbformat>=5.10.0
 nbconvert>=7.16.0
-mistune>=3.0

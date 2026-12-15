@@ -58,18 +58,3 @@ class StoryTests(unittest.TestCase):
         self.switch("Khám phá")
         self.app.slider(key="selected_co2_year").set_value(2025).run()
         self.assertTrue(any("2025" in c.value and "2024" in c.value for c in self.app.caption))
-
-
-class ReaderTests(unittest.TestCase):
-    def test_offline_reader(self):
-        reader = (ROOT / "notebooks/SGU26_Global_Energy_CO2_Visualization.html").read_text(encoding="utf8")
-        self.assertEqual(reader.count('<h2 id="part-'), 15)
-        self.assertEqual(reader.count('class="card '), 30)
-        self.assertEqual(reader.count('id="contents"'), 1)
-        for i in range(15):
-            self.assertEqual(reader.count(f'id="part-{i}"'), 1)
-        self.assertEqual(reader.count('class="wireframe"'), 2)
-        self.assertIn('window.PlotlyGeoAssets', reader)
-        self.assertIn('id="vision"', reader)
-        self.assertIn('id="fast"', reader)
-        self.assertNotIn('<script src="https://', reader)

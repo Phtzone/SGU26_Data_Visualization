@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from html import escape
 import re
 
 import pandas as pd
@@ -61,9 +62,12 @@ build_correlation_matrix_seriated = st.cache_data(show_spinner=False)(build_corr
 
 def plot(figure, **kwargs):
     heading, _, note = (figure.layout.title.text or "").partition("<br>")
-    st.markdown("**" + re.sub("<[^>]*>", "", heading) + "**")
+    clean_heading = re.sub("<[^>]*>", "", heading).strip()
+    if clean_heading:
+        st.markdown(f'<div class="chart-heading">{escape(clean_heading)}</div>', unsafe_allow_html=True)
     if note:
-        st.caption(re.sub("<[^>]*>", "", note))
+        clean_note = re.sub("<[^>]*>", "", note).strip()
+        st.markdown(f'<div class="chart-subtitle">{escape(clean_note)}</div>', unsafe_allow_html=True)
     figure.update_layout(title_text="", margin_b=65, margin_t=42 if figure.layout.annotations else 20)
     if any(t.type in ("choropleth","bar") for t in figure.data) and len(figure.data)==1:
         figure.update_layout(height=400)
@@ -88,7 +92,11 @@ def render(page: int, bundle: OWIDDatasetBundle, filters: DashboardFilters,
     year_range, top_n, vision_mode = filters.period, filters.top_n, filters.vision
     if page == 0:
         leader = clean_df.query("year == @selected_co2_year").nlargest(1, "co2").iloc[0]
-        st.info(f"{int(leader.year)} · {leader.country} dẫn đầu với {leader.co2:,.0f} Mt CO₂ theo lãnh thổ.")
+        st.markdown(
+            f'<div class="editorial-note"><b>Năm {int(leader.year)}:</b> {escape(str(leader.country))} dẫn đầu toàn cầu với '
+            f'<b>{vi(leader.co2, 0)} Mt CO₂</b> theo ranh giới lãnh thổ.</div>',
+            unsafe_allow_html=True,
+        )
         map_metric = st.segmented_control(
             "Chọn chỉ số bản đồ toàn cầu",
             options=["co2_per_capita", "renewables_share_elec"],
@@ -175,8 +183,11 @@ def render(page: int, bundle: OWIDDatasetBundle, filters: DashboardFilters,
             change = values[end].sub(values[start]).dropna()
             if start < end and not change.empty:
                 unit = "điểm phần trăm" if asean_metric=="renewables_share_elec" else "tấn/người"
-                st.info(f"{start}–{end} · {values[end].idxmax()} cao nhất cuối kỳ. "
-                        f"{change.idxmax()} có thay đổi lớn nhất ({vi(change.max())} {unit}).")
+                st.markdown(
+                    f'<div class="editorial-note"><b>Giai đoạn {start}–{end}:</b> {escape(str(values[end].idxmax()))} đạt mức cao nhất cuối kỳ; '
+                    f'{escape(str(change.idxmax()))} ghi nhận mức thay đổi lớn nhất ({vi(change.max())} {unit}).</div>',
+                    unsafe_allow_html=True,
+                )
             else:
                 st.caption("Chỉ có một mốc hoặc thiếu dữ liệu đầu kỳ, không tính thay đổi.")
             with st.container(border=True):

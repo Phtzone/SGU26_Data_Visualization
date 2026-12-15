@@ -1,6 +1,6 @@
 # Việt Nam 2010–2024 · Kịch bản demo 5 phút
 
-Mở Streamlit ở **Câu chuyện**. Nếu không chạy được ứng dụng, mở [HTML ngoại tuyến](../notebooks/SGU26_Global_Energy_CO2_Visualization.html) trong Chrome hoặc Edge. Cả hai có cùng năm hồi và nút **Tiếp theo**. Giữ màu gốc trong lúc kể. Để người xem đọc số trước khi chuyển hình.
+Mở Streamlit ở **Câu chuyện** (5 chương cố định 2010–2024). Giữ chế độ màu chuẩn trong lúc thuyết trình và để người xem đọc số trước khi chuyển chương.
 
 ## 0:00–0:40 · Việt Nam
 
@@ -68,13 +68,13 @@ Việt Nam đã sản xuất nhiều điện tái tạo hơn. Để đánh giá 
 
 ## Khi được hỏi sâu
 
-| Câu hỏi | Streamlit · Khám phá | HTML · Phân tích chuyên sâu |
+| Câu hỏi | Streamlit · Khám phá | Jupyter Notebook |
 |---|---|---|
-| So sánh hiện tại với lịch sử | Tổng quan toàn cầu | Mục 7 |
-| Đóng góp của than và lựa chọn năm gốc | Câu chuyện, hồi 4, mở bảng số liệu | Mục 8.3–8.4 |
-| Tăng trưởng GDP và Kaya | Động lực phát thải | Mục 9 |
-| Kiểm định và độ nhạy dự báo | Thống kê và dự báo | Mục 10–11 |
-| Dữ liệu thiếu và kiểm tra màu | EDA và chất lượng dữ liệu | Mục 3 và 6 |
+| So sánh hiện tại với lịch sử | Tổng quan toàn cầu | Chương 5 (Mục 5.2) |
+| Đóng góp của than và lựa chọn năm gốc | Câu chuyện, chương 4, mở bảng số liệu | Chương 5 (Mục 5.4) |
+| Tăng trưởng GDP và Kaya | Động lực phát thải | Chương 6 |
+| Kiểm định và độ nhạy dự báo | Thống kê và dự báo | Chương 7 |
+| Dữ liệu thiếu và kiểm tra màu | EDA và chất lượng dữ liệu | Chương 3 và Chương 4 |
 
 Xem thêm [câu hỏi bảo vệ](QA.md). Nếu gặp sự cố trình chiếu, dùng [hồi 1](overview-1366.png), [hồi 2](story-2.png), [hồi 3](story-3.png), [hồi 4](story-4.png), [biểu đồ năm gốc](../docs/figures/29.png) và [hồi 5](story-5.png).
 

@@ -187,6 +187,12 @@ Trong đánh giá tiến độ chuyển dịch năng lượng quốc gia, tỷ t
 
 Nghiên cứu này đặt bài toán chuyển dịch năng lượng của Việt Nam trong khung tham chiếu toàn cầu và khu vực ASEAN nhằm kiểm chứng mối liên hệ thực nghiệm giữa cơ cấu điện năng, tăng trưởng kinh tế và phát thải $\text{CO}_2$.
 
+| Điện gió ngoài khơi Bạc Liêu — Mở rộng năng lượng tái tạo | Nhiệt điện than Mông Dương (Quảng Ninh) — Quy mô điện hóa thạch |
+|---|---|
+| ![Điện gió Bạc Liêu](../assets/images/vietnam_wind_baclieu.jpg) | ![Nhiệt điện than Mông Dương](../assets/images/vietnam_coal_mongduong.png) |
+
+*Hình 1.1: Bối cảnh thực tiễn của "Nghịch lý điện sạch" tại Việt Nam — năng lượng tái tạo mở rộng nhanh song song với quy mô nhiệt điện than vẫn giữ vai trò phụ tải nền. Nguồn ảnh: Wikimedia Commons (CC BY-SA 3.0 / CC BY-SA 4.0).*
+
 ### 1.2. Hệ thống câu hỏi nghiên cứu
 
 | Ký hiệu | Câu hỏi nghiên cứu | Biến số, đơn vị và phạm vi đối chiếu |
@@ -221,6 +227,10 @@ Quy trình tiền xử lý được tự động hóa hoàn toàn trong `src/dat
 4. **Cố định phân nhóm thu nhập:** Giữ nguyên tập thành viên của bốn nhóm thu nhập theo phân loại Ngân hàng Thế giới tại thời điểm lưu trữ để đảm bảo tính nhất quán khi theo dõi biến động theo thời gian (lưu ý rằng cách thiết kế này không tái hiện sự chuyển hạng thu nhập lịch sử của từng quốc gia qua từng năm).
 
 **Quy tắc xác định mốc năm đại diện:** Thay vì chọn năm tùy ý, nghiên cứu tự động xác định năm mới nhất thỏa mãn ngưỡng độ phủ tối thiểu: $\ge 150$ mã quốc gia có dữ liệu hợp lệ cho $\text{CO}_2$/người và tỷ trọng điện tái tạo, và $\ge 120$ mã cho GDP/người. Mọi phép so sánh giữa hai chỉ tiêu theo thời gian đều sử dụng chung cửa sổ năm mà cả hai chỉ tiêu đều đạt độ phủ.
+
+![Sơ đồ quy trình dữ liệu và kiểm định SGU26](../assets/images/diagram_data_pipeline.svg)
+
+*Hình 2.1: Kiến trúc quy trình tích hợp, xác thực SHA-256, kiểm toán chất lượng và phân tích ba tầng của nghiên cứu.*
 """
         ),
         code(
@@ -604,6 +614,10 @@ render_finding(
         md(
             r"""
 **Ranh giới hạch toán sản xuất và tiêu dùng:** Phát thải theo lãnh thổ (*production-based*) đo lượng $\text{CO}_2$ phát sinh bên trong biên giới quốc gia; phát thải theo tiêu dùng (*consumption-based*) điều chỉnh thêm lượng carbon hàm chứa trong hàng hóa nhập khẩu và trừ đi phần xuất khẩu. Sự phân kỳ giữa hai đường phản ánh vai trò dịch chuyển phát thải thông qua thương mại quốc tế.
+
+![Sơ đồ ranh giới hạch toán carbon sản xuất và tiêu dùng](../assets/images/diagram_carbon_boundary.svg)
+
+*Hình 5.1: Cơ chế phân biệt ranh giới hạch toán $\text{CO}_2$ theo sản xuất (lãnh thổ) và theo tiêu dùng qua dòng thương mại quốc tế.*
 """
         ),
         code(
@@ -762,6 +776,10 @@ for base, pct in evidence.intensity_change.items():
 $$\text{CO}_2 = P \times \left(\frac{\text{GDP}}{P}\right) \times \left(\frac{E}{\text{GDP}}\right) \times \left(\frac{\text{CO}_2}{E}\right)$$
 
 trong đó $P$ là dân số, $\text{GDP}/P$ là thu nhập bình quân đầu người, $E/\text{GDP}$ là cường độ năng lượng của nền kinh tế và $\text{CO}_2/E$ là cường độ carbon của nguồn năng lượng. Sau khi quy đổi đơn vị sang triệu tấn ($\text{Mt}$), bốn chuỗi nhân tố được chỉ số hóa về mốc $1995 = 100$ để so sánh tốc độ biến động tương đối trên cùng một thang đo.
+
+![Sơ đồ phân rã đồng nhất thức Kaya cho Việt Nam 2010-2022](../assets/images/diagram_kaya_vietnam.svg)
+
+*Hình 6.1: Phân rã định lượng bốn nhân tố đồng nhất thức Kaya đối với Việt Nam giai đoạn 2010–2022.*
 """
         ),
         code(
@@ -989,6 +1007,10 @@ if p_value < 0.05:
 | **OLS bậc hai** | Tốc độ biến động thay đổi tuyến tính (cho phép độ cong) | Thành phần bậc hai có thể làm phân kỳ mạnh ở kỳ hạn xa |
 
 Quy tắc chọn mô hình ưu tiên MAE trung bình thấp nhất trên ba kỳ hạn (trọng số bằng nhau); nếu mô hình phức tạp hơn không cải thiện MAE quá 1% so với mô hình đơn giản hơn, mô hình đơn giản được ưu tiên theo nguyên lý tiết kiệm (*parsimony*).
+
+![Sơ đồ kiểm định cuốn chiếu và phân biệt CI với PI](../assets/images/diagram_expanding_backtest.svg)
+
+*Hình 7.1: Thiết kế kiểm định cuốn chiếu mở rộng (Expanding-Window Backtesting) và sự khác biệt giữa Khoảng tin cậy (CI) với Khoảng dự báo (PI).*
 """
         ),
         code(
@@ -1116,6 +1138,12 @@ render_finding("**Ba chỉ tiêu giám sát trọng tâm rút ra từ trường 
 | **Kiểm kê phát thải than theo phân ngành** | $\text{CO}_2$ từ than tách riêng giữa ngành điện, luyện kim, xi măng và công nghiệp khác | Than đá tiếp tục chiếm tỷ trọng áp đảo trong mức tăng phát thải ròng |
 | **Đánh giá hiệu quả năng lượng toàn nền kinh tế** | Tổng $\text{CO}_2$, $\text{CO}_2$/người và cường độ năng lượng trên GDP ($E/\text{GDP}$) | Cường độ ngành điện cải thiện nhưng tổng phát thải toàn nền kinh tế vẫn đi lên |
 | **Theo dõi ranh giới thương mại carbon** | $\text{CO}_2$ lãnh thổ song song $\text{CO}_2$ tiêu dùng tại các năm chung | Hai chuỗi biến động ngược chiều, phản ánh rủi ro dịch chuyển phát thải |
+
+<p align="center">
+  <img src="../assets/images/vietnam_solar_potential_solargis.png" alt="Bản đồ tiềm năng điện mặt trời Việt Nam (World Bank / Solargis)" width="480" />
+</p>
+
+*Hình 8.1: Bản đồ tiềm năng quang điện Việt Nam (PVOUT, 2007–2018). Bức xạ cao tập trung tại Nam Trung Bộ và Tây Nguyên, trong khi trung tâm phụ tải công nghiệp lớn nằm ở miền Bắc và Đông Nam Bộ — nhấn mạnh vai trò của hạ tầng lưới truyền tải 500 kV và lưu trữ năng lượng (BESS) trong giải tỏa công suất tái tạo. Nguồn: Global Solar Atlas 2.0 / World Bank Group – ESMAP – Solargis (CC BY 4.0).*
 
 **Giới hạn và hướng nghiên cứu tiếp theo:** Chuỗi GDP trong bản dữ liệu hiện tại dừng ở năm 2022; phân nhóm thu nhập được cố định tại thời điểm lưu trữ; và dữ liệu hiện chưa tách chi tiết tiêu thụ than giữa phát điện với công nghiệp nặng. Các nghiên cứu kế tiếp nên tích hợp phân nhóm thu nhập biến thiên theo thời gian, bổ sung bảng cân đối năng lượng chi tiết theo ngành và tiến hành thực nghiệm đánh giá khả năng đọc hiểu trên người dùng thực tế.
 

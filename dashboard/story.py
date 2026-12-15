@@ -1,6 +1,9 @@
 """The guided route presents the five-part Vietnam energy & CO₂ narrative."""
 from html import escape
+from pathlib import Path
 import streamlit as st
+
+ASSETS_DIR = Path(__file__).resolve().parents[1] / "assets" / "images"
 
 from dashboard.views import plot
 from src.charts import build_asean_small_multiples, build_fuel_and_electricity_mix
@@ -35,6 +38,13 @@ def render_story(bundle, idx, mode, explore):
         metrics = cards(m, closing=idx==4)
         for col, (label,value,detail) in zip(st.columns(len(metrics)),metrics):
             col.metric(label, value, detail, delta_color="off", delta_arrow="off")
+        if idx == 0:
+            wind_img = ASSETS_DIR / "vietnam_wind_baclieu.jpg"
+            coal_img = ASSETS_DIR / "vietnam_coal_mongduong.png"
+            if wind_img.exists() and coal_img.exists():
+                p1, p2 = st.columns(2)
+                p1.image(str(wind_img), caption="Điện gió ngoài khơi Bạc Liêu — Mở rộng năng lượng tái tạo (Wikimedia Commons, CC BY-SA 3.0)", width="stretch")
+                p2.image(str(coal_img), caption="Nhiệt điện than Mông Dương, Quảng Ninh — Phụ tải nền hóa thạch (Wikimedia Commons, CC BY-SA 4.0)", width="stretch")
     else:
         st.markdown(f'<div class="editorial-note">{escape(step.lead)}</div>', unsafe_allow_html=True)
     e = m.evidence
@@ -61,8 +71,21 @@ def render_story(bundle, idx, mode, explore):
     if idx == 1:
         st.caption(step.note)
     if idx == 4:
-        for i, action in enumerate(ACTIONS,1):
-            st.markdown(f"**{i}.** {action}")
+        solar_map = ASSETS_DIR / "vietnam_solar_potential_solargis.png"
+        if solar_map.exists():
+            col_act, col_map = st.columns([1.45, 1])
+            with col_act:
+                for i, action in enumerate(ACTIONS, 1):
+                    st.markdown(f"**{i}.** {action}")
+            with col_map:
+                st.image(
+                    str(solar_map),
+                    caption="Tiềm năng quang điện Việt Nam — tập trung ở Nam Trung Bộ & Tây Nguyên (World Bank / ESMAP / Solargis, CC BY 4.0)",
+                    width="stretch",
+                )
+        else:
+            for i, action in enumerate(ACTIONS, 1):
+                st.markdown(f"**{i}.** {action}")
     st.markdown(f'<div class="editorial-note">{escape(step.takeaway)}</div>', unsafe_allow_html=True)
     with st.expander("Xem số liệu và đơn vị"):
         if idx == 1:

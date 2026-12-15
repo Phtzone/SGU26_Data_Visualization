@@ -808,9 +808,73 @@ def build_forecast_comparison_and_residuals(
         ),
     )
 
+    last_year = int(fit_df["year"].iloc[-1])
+    last_actual = float(fit_df["co2"].iloc[-1])
+
+    # Vertical boundary separating observed period from forecast horizon
+    fig.add_vline(
+        x=last_year,
+        line_dash="dot",
+        line_width=1,
+        line_color=color_hex("muted_context", vision_mode=mode),
+        row=1,
+        col=1,
+    )
+    fig.add_annotation(
+        x=last_year,
+        y=1.0,
+        yref="y domain",
+        text=f"Ranh giới dự báo ({last_year})",
+        showarrow=False,
+        xanchor="right",
+        xshift=-6,
+        yanchor="top",
+        font=dict(size=10.5, color=color_hex("ink_secondary", vision_mode=mode)),
+        row=1,
+        col=1,
+    )
+
     naive = comp["naive"]["forecast_df"]
-    fig.add_trace(go.Scatter(x=naive.year, y=naive.forecast, mode="lines", name="Giữ nguyên",
-                             line=dict(color=color_hex("ink_secondary", vision_mode=mode), dash="dot")), row=1, col=1)
+    naive_x = pd.concat([pd.Series([last_year]), naive["year"]], ignore_index=True)
+    naive_y = pd.concat([pd.Series([last_actual]), naive["forecast"]], ignore_index=True)
+    fig.add_trace(
+        go.Scatter(
+            x=naive_x,
+            y=naive_y,
+            mode="lines",
+            name="Giữ nguyên",
+            line=dict(color=color_hex("ink_secondary", vision_mode=mode), dash="dot", width=1.6),
+        ),
+        row=1,
+        col=1,
+    )
+    # In-sample fitted curves (2000–last_year) connecting seamlessly to forecasts
+    fig.add_trace(
+        go.Scatter(
+            x=fit_df["year"],
+            y=quad["fitted"],
+            mode="lines",
+            name="Đường khớp Bậc 2",
+            line=dict(color=color_rgba("accent_primary", 0.45, vision_mode=mode), width=1.6),
+            showlegend=False,
+            hovertemplate="Khớp Bậc 2 (%{x}): %{y:,.0f} Mt<extra></extra>",
+        ),
+        row=1,
+        col=1,
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=fit_df["year"],
+            y=lin["fitted"],
+            mode="lines",
+            name="Đường khớp OLS",
+            line=dict(color=color_rgba("accent_warning", 0.45, vision_mode=mode), width=1.4),
+            showlegend=False,
+            hovertemplate="Khớp OLS Tuyến tính (%{x}): %{y:,.0f} Mt<extra></extra>",
+        ),
+        row=1,
+        col=1,
+    )
     # Actual
     fig.add_trace(
         go.Scatter(
@@ -839,10 +903,12 @@ def build_forecast_comparison_and_residuals(
         row=1,
         col=1,
     )
+    q_x = pd.concat([pd.Series([last_year]), q_df["year"]], ignore_index=True)
+    q_y = pd.concat([pd.Series([float(quad["fitted"][-1])]), q_df["forecast"]], ignore_index=True)
     fig.add_trace(
         go.Scatter(
-            x=q_df["year"],
-            y=q_df["forecast"],
+            x=q_x,
+            y=q_y,
             mode="lines",
             name="Dự báo Bậc 2 (Quadratic)",
             line=dict(color=quad_col, width=2.6, dash="dash"),
@@ -851,10 +917,12 @@ def build_forecast_comparison_and_residuals(
         col=1,
     )
     l_df = lin["forecast_df"]
+    l_x = pd.concat([pd.Series([last_year]), l_df["year"]], ignore_index=True)
+    l_y = pd.concat([pd.Series([float(lin["fitted"][-1])]), l_df["forecast"]], ignore_index=True)
     fig.add_trace(
         go.Scatter(
-            x=l_df["year"],
-            y=l_df["forecast"],
+            x=l_x,
+            y=l_y,
             mode="lines",
             name="Dự báo OLS Tuyến tính",
             line=dict(color=lin_col, width=2.2, dash="dot"),

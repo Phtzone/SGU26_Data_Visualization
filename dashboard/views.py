@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 from html import escape
+from pathlib import Path
 import re
 
 import pandas as pd
 import streamlit as st
+
+ASSETS_DIR = Path(__file__).resolve().parents[1] / "assets" / "images"
 
 from src.charts import (
     build_accessibility_3way_audit,
@@ -147,6 +150,10 @@ def render(page: int, bundle: OWIDDatasetBundle, filters: DashboardFilters,
                     width="stretch",
                 )
         with c_b:
+            boundary_svg = ASSETS_DIR / "diagram_carbon_boundary.svg"
+            if boundary_svg.exists():
+                with st.expander("Sơ đồ cơ chế: Phân biệt CO₂ theo Sản xuất và Tiêu dùng", expanded=False):
+                    st.image(str(boundary_svg), caption="Sơ đồ phân biệt ranh giới hạch toán CO₂ theo sản xuất lãnh thổ và theo tiêu dùng.", width="stretch")
             with st.container(border=True):
                 plot(
                     build_production_vs_consumption_co2(clean_df, vision_mode=vision_mode),
@@ -206,9 +213,31 @@ def render(page: int, bundle: OWIDDatasetBundle, filters: DashboardFilters,
                      start_year=start,end_year=energy_end,vision_mode=vision_mode))
         else:
             st.warning(f"Điện chỉ đủ độ phủ đến {energy_end}. Hãy chọn năm bắt đầu sớm hơn.")
+        solar_map = ASSETS_DIR / "vietnam_solar_potential_solargis.png"
+        if solar_map.exists():
+            with st.container(border=True):
+                st.markdown('<div class="chart-heading">Bản đồ tiềm năng điện mặt trời Việt Nam (PVOUT)</div>', unsafe_allow_html=True)
+                st.markdown('<div class="chart-subtitle">Bức xạ quang điện tập trung tại Nam Trung Bộ và Tây Nguyên, lệch pha không gian với các trung tâm phụ tải lớn ở miền Bắc.</div>', unsafe_allow_html=True)
+                c_map, c_txt = st.columns([1.05, 1.35])
+                with c_map:
+                    st.image(
+                        str(solar_map),
+                        caption="Nguồn: Global Solar Atlas 2.0 · World Bank Group / ESMAP / Solargis (CC BY 4.0).",
+                        width="stretch",
+                    )
+                with c_txt:
+                    st.markdown(
+                        "- **Phân bố không đều theo vĩ độ:** Miền Nam Trung Bộ (Ninh Thuận, Bình Thuận) và Tây Nguyên đạt tiềm năng quang điện cao nhất cả nước (`1.534–1.680 kWh/kWp/năm`), trong khi đồng bằng sông Hồng chỉ đạt mức trung bình thấp (`949–1.241 kWh/kWp/năm`).\n"
+                        "- **Hệ quả lên hệ thống điện:** Sự bùng nổ điện mặt trời giai đoạn 2019–2021 tập trung dày đặc tại khu vực có phụ tải địa phương nhỏ, tạo áp lực giải tỏa công suất lên trục truyền tải **500 kV Bắc–Nam**.\n"
+                        "- **Liên kết với nghịch lý phát thải:** Trong khi công suất tái tạo dư thừa cục bộ vào giờ nắng đỉnh, phụ tải nền ở miền Bắc và các giờ cao điểm tối vẫn phụ thuộc lớn vào nhiệt điện than."
+                    )
 
     elif page == 2:
         st.caption(f"Chỉ tiêu GDP dừng ở {latest_gdp}. Quỹ đạo bình quân đầu người không đủ để kết luận tổng CO₂ giảm.")
+        kaya_svg = ASSETS_DIR / "diagram_kaya_vietnam.svg"
+        if kaya_svg.exists():
+            with st.container(border=True):
+                st.image(str(kaya_svg), caption="Phân rã đồng nhất thức Kaya đối với Việt Nam giai đoạn 2010–2022.", width="stretch")
         with st.container(border=True):
             plot(
                 build_kaya_identity_small_multiples(clean_df, base_year=1995, end_year=latest_gdp, vision_mode=vision_mode),
@@ -249,6 +278,10 @@ def render(page: int, bundle: OWIDDatasetBundle, filters: DashboardFilters,
 
     elif page == 3:
         st.caption("Mỗi quốc gia có trọng số như nhau. Dự báo toàn cầu dùng chuỗi từ 2000, độc lập với năm so sánh.")
+        backtest_svg = ASSETS_DIR / "diagram_expanding_backtest.svg"
+        if backtest_svg.exists():
+            with st.container(border=True):
+                st.image(str(backtest_svg), caption="Sơ đồ kiểm định cuốn chiếu mở rộng (Expanding-Window Backtesting) và phân biệt CI với PI.", width="stretch")
         with st.container(border=True):
             fig_fc, comp_table = build_forecast_comparison_and_residuals(world_df, fit_start_year=2000, horizon_years=10, vision_mode=vision_mode)
             plot(fig_fc, width="stretch")
@@ -292,10 +325,14 @@ def render(page: int, bundle: OWIDDatasetBundle, filters: DashboardFilters,
         st.caption(f"ε² = {kw_res['epsilon_squared']:.3f} · Dấu của hệ số rank-biserial dương khi nhóm A có xu hướng cao hơn nhóm B.")
     else:
         st.markdown(
-            '<div class="insight-card"><b>Exploratory Data Analysis (EDA):</b> Kiểm toán chất lượng dữ liệu thô, '
-            "thống kê mô tả (Skewness/Kurtosis/IQR), phát hiện ngoại lai Tukey 1.5×IQR, phân bố đơn biến 2×3 và ma trận tán xạ SPLOM.</div>",
+            '<div class="editorial-note"><b>Exploratory Data Analysis (EDA):</b> Kiểm toán chất lượng dữ liệu thô, '
+            "thống kê mô tả (Skewness/Kurtosis/IQR), phát hiện ngoại lai Tukey 1,5×IQR, phân bố đơn biến 2×3 và ma trận tán xạ SPLOM.</div>",
             unsafe_allow_html=True,
         )
+        pipeline_svg = ASSETS_DIR / "diagram_data_pipeline.svg"
+        if pipeline_svg.exists():
+            with st.container(border=True):
+                st.image(str(pipeline_svg), caption="Quy trình tích hợp, xác thực SHA-256, kiểm toán chất lượng và phân tích ba tầng (SGU26).", width="stretch")
         e1, e2 = st.columns([1.05, 1.25])
         with e1:
             st.subheader("Kiểm toán Chất lượng Dữ liệu")

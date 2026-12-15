@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 235" width="920" height="235" role="img" aria-label="Sơ đồ phân rã đồng nhất thức Kaya cho Việt Nam 2010-2022">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1F2937" />
+    </marker>
+    <marker id="arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#2C5282" />
+    </marker>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#2C5282" stroke-width="1.3" stroke-opacity="0.55"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="920" height="235" fill="#FFFFFF"/>
+  
+  <!-- Equation nodes -->
+  <!-- P -->
+  <rect x="18" y="34" width="144" height="118" rx="2" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.2"/>
+  <text x="90" y="56" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#4B5563">Dân số</text>
+  <text x="90" y="84" text-anchor="middle" font-family="'Cambria', 'Times New Roman', Georgia, serif" font-size="20" font-style="italic" font-weight="700" fill="#111827">P</text>
+  <line x1="36" y1="98" x2="144" y2="98" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="90" y="120" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">+14,0%</text>
+  <text x="90" y="138" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10" fill="#4B5563">87,5 → 99,7 triệu</text>
+
+  <text x="176" y="96" text-anchor="middle" font-family="'Cambria', 'Times New Roman', Georgia, serif" font-size="18" fill="#4B5563">×</text>
+
+  <!-- GDP/P -->
+  <rect x="190" y="34" width="154" height="118" rx="2" fill="#F5F6F7" stroke="#1F2937" stroke-width="1.6"/>
+  <text x="267" y="56" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#111827">Thu nhập / người</text>
+  <text x="267" y="84" text-anchor="middle" font-family="'Cambria', 'Times New Roman', Georgia, serif" font-size="19" font-weight="700" fill="#111827">GDP / <tspan font-style="italic">P</tspan></text>
+  <line x1="208" y1="98" x2="326" y2="98" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="267" y="120" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">+76,8%</text>
+  <text x="267" y="138" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10" fill="#4B5563">Động lực tăng chính</text>
+
+  <text x="358" y="96" text-anchor="middle" font-family="'Cambria', 'Times New Roman', Georgia, serif" font-size="18" fill="#4B5563">×</text>
+
+  <!-- E/GDP -->
+  <rect x="372" y="34" width="154" height="118" rx="2" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.2"/>
+  <text x="449" y="56" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#4B5563">Cường độ năng lượng</text>
+  <text x="449" y="84" text-anchor="middle" font-family="'Cambria', 'Times New Roman', Georgia, serif" font-size="19" font-weight="700" fill="#111827"><tspan font-style="italic">E</tspan> / GDP</text>
+  <line x1="390" y1="98" x2="508" y2="98" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="449" y="120" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">+18,8%</text>
+  <text x="449" y="138" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10" fill="#4B5563">1,31 → 1,55 kWh/USD</text>
+
+  <text x="540" y="96" text-anchor="middle" font-family="'Cambria', 'Times New Roman', Georgia, serif" font-size="18" fill="#4B5563">×</text>
+
+  <!-- CO2/E -->
+  <rect x="554" y="34" width="154" height="118" rx="2" fill="#EDF2F7" stroke="#2C5282" stroke-width="1.3"/>
+  <text x="631" y="56" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#2C5282">Cường độ carbon</text>
+  <text x="631" y="84" text-anchor="middle" font-family="'Cambria', 'Times New Roman', Georgia, serif" font-size="19" font-weight="700" fill="#111827">CO₂ / <tspan font-style="italic">E</tspan></text>
+  <line x1="572" y1="98" x2="690" y2="98" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="631" y="120" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" fill="#2C5282">−4,2%</text>
+  <text x="631" y="138" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10" fill="#4B5563">Giảm nhờ điện tái tạo</text>
+
+  <text x="724" y="96" text-anchor="middle" font-family="'Cambria', 'Times New Roman', Georgia, serif" font-size="20" font-weight="700" fill="#111827">=</text>
+
+  <!-- Total CO2 -->
+  <rect x="740" y="34" width="162" height="118" rx="2" fill="#E9ECEF" stroke="#1F2937" stroke-width="1.6"/>
+  <text x="821" y="56" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#111827">Tổng phát thải</text>
+  <text x="821" y="84" text-anchor="middle" font-family="'Cambria', 'Times New Roman', Georgia, serif" font-size="20" font-weight="700" fill="#111827">CO₂</text>
+  <line x1="758" y1="98" x2="884" y2="98" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="821" y="120" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="700" fill="#111827">+129,4%</text>
+  <text x="821" y="138" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10" fill="#4B5563">141,0 → 323,4 Mt (2022)</text>
+
+  <!-- Under-braces grouping scale vs carbon intensity -->
+  <path d="M 24 162 L 24 172 L 520 172 L 520 162" fill="none" stroke="#1F2937" stroke-width="1"/>
+  <text x="272" y="192" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#111827">Nhóm hiệu ứng quy mô &amp; công nghiệp hóa (cùng chiều tăng)</text>
+
+  <path d="M 560 162 L 560 172 L 702 172 L 702 162" fill="none" stroke="#2C5282" stroke-width="1"/>
+  <text x="631" y="192" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#2C5282">Chưa đủ bù đắp</text>
+
+  <text x="460" y="220" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" font-style="italic" fill="#4B5563">Số liệu Việt Nam 2010–2022 (năm cuối đủ GDP); đến năm 2024 tổng CO₂ đạt 357,5 Mt (+153,6% so với 2010).</text>
+
+</svg>

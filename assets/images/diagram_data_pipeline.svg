@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 260" width="920" height="260" role="img" aria-label="Sơ đồ quy trình dữ liệu và kiểm định SGU26">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1F2937" />
+    </marker>
+    <marker id="arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#2C5282" />
+    </marker>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#2C5282" stroke-width="1.3" stroke-opacity="0.55"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="920" height="260" fill="#FFFFFF"/>
+  
+  <!-- Stage headers -->
+  <text x="106" y="24" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-weight="600" fill="#4B5563">(1) Nguồn dữ liệu</text>
+  <text x="336" y="24" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-weight="600" fill="#4B5563">(2) Xác thực &amp; Hợp nhất</text>
+  <text x="566" y="24" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-weight="600" fill="#4B5563">(3) Kiểm toán &amp; Nội suy</text>
+  <text x="804" y="24" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-weight="600" fill="#4B5563">(4) Ba tầng phân tích</text>
+
+  <!-- Col 1: Sources -->
+  <rect x="20" y="42" width="172" height="52" rx="2" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.2"/>
+  <text x="106" y="64" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="600" fill="#111827">OWID CO₂</text>
+  <text x="106" y="81" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#4B5563">56.269 dòng (1990–2025)</text>
+
+  <rect x="20" y="110" width="172" height="52" rx="2" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.2"/>
+  <text x="106" y="132" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="600" fill="#111827">OWID Energy</text>
+  <text x="106" y="149" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#4B5563">23.377 dòng (1990–2024)</text>
+
+  <rect x="20" y="178" width="172" height="52" rx="2" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.2"/>
+  <text x="106" y="200" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="600" fill="#111827">World Bank API</text>
+  <text x="106" y="217" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#4B5563">4 nhóm thu nhập (ISO-3)</text>
+
+  <!-- Connectors 1 -> 2 -->
+  <line x1="192" y1="68" x2="220" y2="68" stroke="#1F2937" stroke-width="1.1"/>
+  <line x1="192" y1="136" x2="246" y2="136" stroke="#1F2937" stroke-width="1.1" marker-end="url(#arr)"/>
+  <line x1="192" y1="204" x2="220" y2="204" stroke="#1F2937" stroke-width="1.1"/>
+  <line x1="220" y1="68" x2="220" y2="204" stroke="#1F2937" stroke-width="1.1"/>
+
+  <!-- Col 2: Verify & Merge -->
+  <rect x="248" y="54" width="176" height="164" rx="2" fill="#F5F6F7" stroke="#1F2937" stroke-width="1.2"/>
+  <text x="336" y="80" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="600" fill="#111827">Tiền xử lý chuẩn hóa</text>
+  <line x1="264" y1="90" x2="408" y2="90" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="262" y="112" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#111827">• Kiểm chứng SHA-256</text>
+  <text x="262" y="132" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#111827">• Khóa ghép (country, year)</text>
+  <text x="262" y="152" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#111827">• Lọc 218 mã ISO-3</text>
+  <text x="262" y="172" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#111827">• Tách chuỗi World</text>
+  <text x="262" y="196" font-family="'Segoe UI', Arial, sans-serif" font-size="10" fill="#4B5563">CO₂/Điện: 2024 · GDP: 2022</text>
+
+  <!-- Connector 2 -> 3 -->
+  <line x1="424" y1="136" x2="476" y2="136" stroke="#1F2937" stroke-width="1.1" marker-end="url(#arr)"/>
+
+  <!-- Col 3: Audit -->
+  <rect x="478" y="54" width="176" height="164" rx="2" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.2"/>
+  <text x="566" y="80" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="600" fill="#111827">Kiểm toán dữ liệu</text>
+  <line x1="494" y1="90" x2="638" y2="90" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="492" y="112" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#111827">• Ngoại lai Tukey 1,5×IQR</text>
+  <text x="492" y="132" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#111827">• Bản đồ khuyết (1950–2025)</text>
+  <text x="492" y="152" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#111827">• Nội suy nội bộ ≤ 2 năm</text>
+  <text x="492" y="172" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#111827">• Đối chứng KS mô tả</text>
+  <text x="492" y="196" font-family="'Segoe UI', Arial, sans-serif" font-size="10" fill="#4B5563">Gắn cờ riêng, không gán 0</text>
+
+  <!-- Connectors 3 -> 4 -->
+  <line x1="654" y1="136" x2="682" y2="136" stroke="#1F2937" stroke-width="1.1"/>
+  <line x1="682" y1="68" x2="682" y2="204" stroke="#1F2937" stroke-width="1.1"/>
+  <line x1="682" y1="68" x2="708" y2="68" stroke="#1F2937" stroke-width="1.1" marker-end="url(#arr)"/>
+  <line x1="682" y1="136" x2="708" y2="136" stroke="#1F2937" stroke-width="1.1" marker-end="url(#arr)"/>
+  <line x1="682" y1="204" x2="708" y2="204" stroke="#1F2937" stroke-width="1.1" marker-end="url(#arr)"/>
+
+  <!-- Col 4: Outputs -->
+  <rect x="710" y="42" width="188" height="52" rx="2" fill="#EDF2F7" stroke="#2C5282" stroke-width="1.2"/>
+  <text x="804" y="64" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#111827">Toàn cầu &amp; Việt Nam</text>
+  <text x="804" y="81" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#4B5563">Phát thải, ASEAN-6, cơ cấu điện</text>
+
+  <rect x="710" y="110" width="188" height="52" rx="2" fill="#EDF2F7" stroke="#2C5282" stroke-width="1.2"/>
+  <text x="804" y="132" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#111827">Động lực &amp; Đa biến</text>
+  <text x="804" y="149" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#4B5563">Kaya, tách rời, LOESS, Spearman</text>
+
+  <rect x="710" y="178" width="188" height="52" rx="2" fill="#EDF2F7" stroke="#2C5282" stroke-width="1.2"/>
+  <text x="804" y="200" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#111827">Suy luận &amp; Dự báo 2035</text>
+  <text x="804" y="217" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#4B5563">Kruskal–Wallis, Bootstrap, Backtest</text>
+
+</svg>

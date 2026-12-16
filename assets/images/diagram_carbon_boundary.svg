@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 235" width="900" height="235" role="img" aria-label="Sơ đồ ranh giới hạch toán carbon sản xuất và tiêu dùng">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 235" width="900" height="235" role="img" aria-label="Sơ đồ ranh giới tính CO2 sản xuất trong nước và hàng hóa sử dụng">
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1F2937" />
@@ -14,34 +14,34 @@
   <rect x="0" y="0" width="900" height="235" fill="#FFFFFF"/>
   
   <!-- Top equation -->
-  <rect x="70" y="16" width="760" height="36" rx="2" fill="#F5F6F7" stroke="#CBD5E1" stroke-width="1"/>
-  <text x="450" y="39" text-anchor="middle" font-family="'Cambria', 'Times New Roman', Georgia, serif" font-size="14" fill="#111827">
-    CO₂ (Tiêu dùng)  =  CO₂ (Sản xuất lãnh thổ)  +  CO₂ (Nhập khẩu ẩn)  −  CO₂ (Xuất khẩu ẩn)
+  <rect x="45" y="16" width="810" height="36" rx="2" fill="#F5F6F7" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="450" y="39" text-anchor="middle" font-family="'Cambria', 'Times New Roman', Georgia, serif" font-size="13.5" fill="#111827">
+    CO₂ (Hàng hóa sử dụng)  =  CO₂ (Sản xuất trong nước)  +  CO₂ tạo ra hàng nhập khẩu  −  CO₂ tạo ra hàng xuất khẩu
   </text>
 
-  <!-- Left box: Net exporter -->
-  <rect x="30" y="76" width="290" height="136" rx="2" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.2"/>
-  <rect x="30" y="76" width="290" height="28" fill="#E9ECEF" stroke="#1F2937" stroke-width="1.2"/>
-  <text x="175" y="95" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="600" fill="#111827">Nước xuất khẩu ròng Carbon</text>
+  <!-- Left box: Manufacturing / Exporting country -->
+  <rect x="30" y="76" width="295" height="136" rx="2" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.2"/>
+  <rect x="30" y="76" width="295" height="28" fill="#E9ECEF" stroke="#1F2937" stroke-width="1.2"/>
+  <text x="177" y="95" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#111827">Nước gia công / xuất khẩu hàng hóa</text>
   <text x="46" y="126" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#111827">VD: Trung Quốc, Việt Nam, Ấn Độ</text>
-  <text x="46" y="148" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#4B5563">• Sản xuất hàng hóa cho thị trường quốc tế</text>
-  <text x="46" y="168" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#4B5563">• CO₂ sản xuất &gt; CO₂ tiêu dùng nội địa</text>
-  <text x="46" y="194" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-style="italic" fill="#2C5282">→ Thước đo lãnh thổ cao hơn tiêu dùng</text>
+  <text x="46" y="148" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#4B5563">• Nhà máy trong nước gánh khí thải hàng xuất khẩu</text>
+  <text x="46" y="168" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#4B5563">• CO₂ sản xuất trong nước &gt; CO₂ hàng sử dụng</text>
+  <text x="46" y="194" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-style="italic" fill="#2C5282">→ Thước đo sản xuất cao hơn nhu cầu nội địa</text>
 
   <!-- Center arrows -->
-  <line x1="328" y1="126" x2="568" y2="126" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="448" y="116" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-weight="600" fill="#111827">Hàng hóa &amp; Carbon ẩn</text>
+  <line x1="332" y1="126" x2="564" y2="126" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="448" y="116" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-weight="600" fill="#111827">Hàng hóa kèm khí thải sản xuất</text>
 
-  <line x1="572" y1="172" x2="332" y2="172" stroke="#4B5563" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
-  <text x="452" y="190" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#4B5563">Nhu cầu tiêu dùng &amp; thanh toán</text>
+  <line x1="568" y1="172" x2="336" y2="172" stroke="#4B5563" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+  <text x="452" y="190" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#4B5563">Đơn hàng mua sắm từ nước nhập khẩu</text>
 
-  <!-- Right box: Net importer -->
-  <rect x="580" y="76" width="290" height="136" rx="2" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.2"/>
-  <rect x="580" y="76" width="290" height="28" fill="#EDF2F7" stroke="#1F2937" stroke-width="1.2"/>
-  <text x="725" y="95" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="600" fill="#111827">Nước nhập khẩu ròng Carbon</text>
-  <text x="596" y="126" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#111827">VD: Hoa Kỳ, Đức, Vương quốc Anh</text>
-  <text x="596" y="148" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#4B5563">• Nhập khẩu hàng công nghiệp phát thải cao</text>
-  <text x="596" y="168" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#4B5563">• CO₂ tiêu dùng &gt; CO₂ sản xuất lãnh thổ</text>
-  <text x="596" y="194" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-style="italic" fill="#2C5282">→ Cần đối chiếu cả hai chuẩn hạch toán</text>
+  <!-- Right box: Importing / Consuming country -->
+  <rect x="575" y="76" width="295" height="136" rx="2" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.2"/>
+  <rect x="575" y="76" width="295" height="28" fill="#EDF2F7" stroke="#1F2937" stroke-width="1.2"/>
+  <text x="722" y="95" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#111827">Nước nhập khẩu / sử dụng hàng hóa</text>
+  <text x="591" y="126" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#111827">VD: Hoa Kỳ, Đức, Vương quốc Anh</text>
+  <text x="591" y="148" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#4B5563">• Mua hàng công nghiệp sản xuất ở nước ngoài</text>
+  <text x="591" y="168" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#4B5563">• CO₂ hàng sử dụng &gt; CO₂ sản xuất trong nước</text>
+  <text x="591" y="194" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-style="italic" fill="#2C5282">→ Phải xét cả hai chuẩn mới thấy giảm thực</text>
 
 </svg>

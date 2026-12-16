@@ -111,44 +111,44 @@ def build_data_pipeline_svg() -> str:
   <text x="804" y="200" text-anchor="middle" font-family="{SANS}" font-size="11.5" font-weight="600" fill="{INK}">Suy luận &amp; Dự báo 2035</text>
   <text x="804" y="217" text-anchor="middle" font-family="{SANS}" font-size="10.5" fill="{MUTED}">Kruskal–Wallis, Bootstrap, Backtest</text>
 """
-    return svg_wrap(w, h, body, "Sơ đồ quy trình dữ liệu và kiểm định SGU26")
+    return svg_wrap(w, h, body, "Sơ đồ quy trình dữ liệu và kiểm định")
 
 
 def build_carbon_boundary_svg() -> str:
     w, h = 900, 235
     body = f"""
   <!-- Top equation -->
-  <rect x="70" y="16" width="760" height="36" rx="2" fill="{LIGHT}" stroke="{FAINT}" stroke-width="1"/>
-  <text x="450" y="39" text-anchor="middle" font-family="{FONT}" font-size="14" fill="{INK}">
-    CO₂ (Tiêu dùng)  =  CO₂ (Sản xuất lãnh thổ)  +  CO₂ (Nhập khẩu ẩn)  −  CO₂ (Xuất khẩu ẩn)
+  <rect x="45" y="16" width="810" height="36" rx="2" fill="{LIGHT}" stroke="{FAINT}" stroke-width="1"/>
+  <text x="450" y="39" text-anchor="middle" font-family="{FONT}" font-size="13.5" fill="{INK}">
+    CO₂ (Hàng hóa sử dụng)  =  CO₂ (Sản xuất trong nước)  +  CO₂ tạo ra hàng nhập khẩu  −  CO₂ tạo ra hàng xuất khẩu
   </text>
 
-  <!-- Left box: Net exporter -->
-  <rect x="30" y="76" width="290" height="136" rx="2" fill="{WHITE}" stroke="{LINE}" stroke-width="1.2"/>
-  <rect x="30" y="76" width="290" height="28" fill="{SHADE}" stroke="{LINE}" stroke-width="1.2"/>
-  <text x="175" y="95" text-anchor="middle" font-family="{SANS}" font-size="12" font-weight="600" fill="{INK}">Nước xuất khẩu ròng Carbon</text>
+  <!-- Left box: Manufacturing / Exporting country -->
+  <rect x="30" y="76" width="295" height="136" rx="2" fill="{WHITE}" stroke="{LINE}" stroke-width="1.2"/>
+  <rect x="30" y="76" width="295" height="28" fill="{SHADE}" stroke="{LINE}" stroke-width="1.2"/>
+  <text x="177" y="95" text-anchor="middle" font-family="{SANS}" font-size="11.5" font-weight="600" fill="{INK}">Nước gia công / xuất khẩu hàng hóa</text>
   <text x="46" y="126" font-family="{SANS}" font-size="11.5" font-weight="600" fill="{INK}">VD: Trung Quốc, Việt Nam, Ấn Độ</text>
-  <text x="46" y="148" font-family="{SANS}" font-size="11" fill="{MUTED}">• Sản xuất hàng hóa cho thị trường quốc tế</text>
-  <text x="46" y="168" font-family="{SANS}" font-size="11" fill="{MUTED}">• CO₂ sản xuất &gt; CO₂ tiêu dùng nội địa</text>
-  <text x="46" y="194" font-family="{SANS}" font-size="11" font-style="italic" fill="{ACCENT_LINE}">→ Thước đo lãnh thổ cao hơn tiêu dùng</text>
+  <text x="46" y="148" font-family="{SANS}" font-size="11" fill="{MUTED}">• Nhà máy trong nước gánh khí thải hàng xuất khẩu</text>
+  <text x="46" y="168" font-family="{SANS}" font-size="11" fill="{MUTED}">• CO₂ sản xuất trong nước &gt; CO₂ hàng sử dụng</text>
+  <text x="46" y="194" font-family="{SANS}" font-size="11" font-style="italic" fill="{ACCENT_LINE}">→ Thước đo sản xuất cao hơn nhu cầu nội địa</text>
 
   <!-- Center arrows -->
-  <line x1="328" y1="126" x2="568" y2="126" stroke="{LINE}" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="448" y="116" text-anchor="middle" font-family="{SANS}" font-size="11" font-weight="600" fill="{INK}">Hàng hóa &amp; Carbon ẩn</text>
+  <line x1="332" y1="126" x2="564" y2="126" stroke="{LINE}" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="448" y="116" text-anchor="middle" font-family="{SANS}" font-size="11" font-weight="600" fill="{INK}">Hàng hóa kèm khí thải sản xuất</text>
 
-  <line x1="572" y1="172" x2="332" y2="172" stroke="{MUTED}" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
-  <text x="452" y="190" text-anchor="middle" font-family="{SANS}" font-size="10.5" fill="{MUTED}">Nhu cầu tiêu dùng &amp; thanh toán</text>
+  <line x1="568" y1="172" x2="336" y2="172" stroke="{MUTED}" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+  <text x="452" y="190" text-anchor="middle" font-family="{SANS}" font-size="10.5" fill="{MUTED}">Đơn hàng mua sắm từ nước nhập khẩu</text>
 
-  <!-- Right box: Net importer -->
-  <rect x="580" y="76" width="290" height="136" rx="2" fill="{WHITE}" stroke="{LINE}" stroke-width="1.2"/>
-  <rect x="580" y="76" width="290" height="28" fill="{ACCENT_FILL}" stroke="{LINE}" stroke-width="1.2"/>
-  <text x="725" y="95" text-anchor="middle" font-family="{SANS}" font-size="12" font-weight="600" fill="{INK}">Nước nhập khẩu ròng Carbon</text>
-  <text x="596" y="126" font-family="{SANS}" font-size="11.5" font-weight="600" fill="{INK}">VD: Hoa Kỳ, Đức, Vương quốc Anh</text>
-  <text x="596" y="148" font-family="{SANS}" font-size="11" fill="{MUTED}">• Nhập khẩu hàng công nghiệp phát thải cao</text>
-  <text x="596" y="168" font-family="{SANS}" font-size="11" fill="{MUTED}">• CO₂ tiêu dùng &gt; CO₂ sản xuất lãnh thổ</text>
-  <text x="596" y="194" font-family="{SANS}" font-size="11" font-style="italic" fill="{ACCENT_LINE}">→ Cần đối chiếu cả hai chuẩn hạch toán</text>
+  <!-- Right box: Importing / Consuming country -->
+  <rect x="575" y="76" width="295" height="136" rx="2" fill="{WHITE}" stroke="{LINE}" stroke-width="1.2"/>
+  <rect x="575" y="76" width="295" height="28" fill="{ACCENT_FILL}" stroke="{LINE}" stroke-width="1.2"/>
+  <text x="722" y="95" text-anchor="middle" font-family="{SANS}" font-size="11.5" font-weight="600" fill="{INK}">Nước nhập khẩu / sử dụng hàng hóa</text>
+  <text x="591" y="126" font-family="{SANS}" font-size="11.5" font-weight="600" fill="{INK}">VD: Hoa Kỳ, Đức, Vương quốc Anh</text>
+  <text x="591" y="148" font-family="{SANS}" font-size="11" fill="{MUTED}">• Mua hàng công nghiệp sản xuất ở nước ngoài</text>
+  <text x="591" y="168" font-family="{SANS}" font-size="11" fill="{MUTED}">• CO₂ hàng sử dụng &gt; CO₂ sản xuất trong nước</text>
+  <text x="591" y="194" font-family="{SANS}" font-size="11" font-style="italic" fill="{ACCENT_LINE}">→ Phải xét cả hai chuẩn mới thấy giảm thực</text>
 """
-    return svg_wrap(w, h, body, "Sơ đồ ranh giới hạch toán carbon sản xuất và tiêu dùng")
+    return svg_wrap(w, h, body, "Sơ đồ ranh giới tính CO2 sản xuất trong nước và hàng hóa sử dụng")
 
 
 def build_kaya_vietnam_svg() -> str:

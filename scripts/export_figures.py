@@ -164,15 +164,21 @@ def export_all() -> None:
         "23": (fig_ci, 1050, 460),
         "24": (fig_ts, 1100, 500),
         "25": (fig_fc, 1100, 580),
-        "26": (build_vietnam_waterfall(m.evidence, "normal"), 1080, 460),
-        "27": (build_vietnam_indicators(m.evidence, "normal"), 1080, 440),
-        "28": (build_renewables_slopegraph(clean, start_year=2010, end_year=latest_elec, top_n=10, focus_country="Vietnam"), 1080, 500),
-        "29": (build_parallel_coordinates_multivariate(clean, year=latest_gdp), 1120, 480),
+        "26": (build_vietnam_waterfall(m.evidence, "normal"), 1080, 490),
+        "27": (build_vietnam_indicators(m.evidence, "normal"), 1080, 580),
+        "28": (build_renewables_slopegraph(clean, start_year=2010, end_year=latest_elec, top_n=10, focus_country="Vietnam"), 1080, 520),
+        "29": (build_parallel_coordinates_multivariate(clean, year=latest_gdp), 1120, 500),
     }
 
     for key, (fig, w, h) in figures.items():
+        cur_t = int(fig.layout.margin.t) if fig.layout.margin and fig.layout.margin.t is not None else 90
+        fig.update_layout(
+            paper_bgcolor="#FFFFFF",
+            title=dict(y=0.955, yanchor="top", x=0.02, xanchor="left", pad=dict(t=14, b=8)),
+            margin=dict(t=max(cur_t + 26, 118)),
+        )
         out = FIG_DIR / f"{key}.png"
-        fig.write_image(str(out), width=w, height=h, scale=2)
+        fig.write_image(str(out), width=w, height=h + 28, scale=2)
         print(f"Exported {out.name}")
 
     rasterize_svgs()

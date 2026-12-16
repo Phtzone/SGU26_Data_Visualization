@@ -30,7 +30,7 @@ def build_notebook(output: Path = NOTEBOOK_PATH) -> nbf.NotebookNode:
             r"""
 # Chuyển dịch Năng lượng và Phát thải CO₂ Toàn cầu (1990–2025): Nghiên cứu Trường hợp Nghịch lý Điện sạch tại Việt Nam
 
-**Học phần:** Trực quan hóa Dữ liệu (SGU26)  
+**Học phần:** Trực quan hóa Dữ liệu  
 **Nguồn dữ liệu thực nghiệm:** Our World in Data (CO₂ & Energy Datasets) và Ngân hàng Thế giới (World Bank Country API)  
 
 ---
@@ -244,7 +244,7 @@ Quy trình tiền xử lý được tự động hóa hoàn toàn trong `src/dat
 
 **Quy tắc xác định mốc năm đại diện:** Thay vì chọn năm tùy ý, nghiên cứu tự động xác định năm mới nhất thỏa mãn ngưỡng độ phủ tối thiểu: $\ge 150$ mã quốc gia có dữ liệu hợp lệ cho $\text{CO}_2$/người và tỷ trọng điện tái tạo, và $\ge 120$ mã cho GDP/người. Mọi phép so sánh giữa hai chỉ tiêu theo thời gian đều sử dụng chung cửa sổ năm mà cả hai chỉ tiêu đều đạt độ phủ.
 
-![Sơ đồ quy trình dữ liệu và kiểm định SGU26](../assets/images/diagram_data_pipeline.svg)
+![Sơ đồ quy trình dữ liệu và kiểm định](../assets/images/diagram_data_pipeline.svg)
 
 *Hình 2.1: Kiến trúc quy trình tích hợp, xác thực SHA-256, kiểm toán chất lượng và phân tích ba tầng của nghiên cứu.*
 """

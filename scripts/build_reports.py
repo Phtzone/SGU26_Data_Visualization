@@ -60,6 +60,30 @@ def configure_page(section) -> None:
     section.bottom_margin = Cm(2.5)
 
 
+def add_cover_border(section) -> None:
+    """Formal double-line cover border (standard Vietnamese university thesis cover)."""
+    sectPr = section._sectPr
+    for existing in sectPr.findall(qn("w:pgBorders")):
+        sectPr.remove(existing)
+    pgBorders = OxmlElement("w:pgBorders")
+    pgBorders.set(qn("w:offsetFrom"), "text")
+    for side in ("top", "left", "bottom", "right"):
+        el = OxmlElement(f"w:{side}")
+        el.set(qn("w:val"), "double")
+        el.set(qn("w:sz"), "12")
+        el.set(qn("w:space"), "18")
+        el.set(qn("w:color"), "000000")
+        pgBorders.append(el)
+    sectPr.append(pgBorders)
+
+
+def clear_page_border(section) -> None:
+    """Remove any inherited page borders from a non-cover section."""
+    sectPr = section._sectPr
+    for existing in sectPr.findall(qn("w:pgBorders")):
+        sectPr.remove(existing)
+
+
 def set_page_number_format(section, fmt: str = "decimal", start: int | None = None) -> None:
     sectPr = section._sectPr
     for existing in sectPr.findall(qn("w:pgNumType")):
@@ -401,7 +425,7 @@ class ReportBuilder:
         p4 = self.doc.add_paragraph()
         p4.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p4.paragraph_format.space_after = Pt(16)
-        set_run_font(p4.add_run("Học phần: Trực quan hóa Dữ liệu (SGU26)"), size=14, italic=True)
+        set_run_font(p4.add_run("Học phần: Trực quan hóa Dữ liệu"), size=14, italic=True)
 
         # Inverted trapezoid 16pt bold uppercase title (strict NLU rule)
         title_lines = [
@@ -418,20 +442,27 @@ class ReportBuilder:
             pt.paragraph_format.line_spacing = 1.25
             set_run_font(pt.add_run(line), size=16, bold=True)
 
-        # Team members table (white background, clean borders)
-        self.add_table(
-            code="",
-            caption="",
-            headers=["STT", "Họ và tên sinh viên", "MSSV"],
-            rows=[
-                ["1", "Phạm Hoàng Tiến", "3123580051"],
-                ["2", "Thạch Ngọc Thảo", "3123580046"],
-                ["3", "Nguyễn Thái Tú", "3123580058"],
-            ],
-            col_widths_cm=[1.8, 8.2, 4.5],
-            font_size=13,
-            record=False,
-        )
+        # Borderless team members block (clean formal cover layout)
+        pm_head = self.doc.add_paragraph()
+        pm_head.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        pm_head.paragraph_format.first_line_indent = Cm(0)
+        pm_head.paragraph_format.space_before = Pt(4)
+        pm_head.paragraph_format.space_after = Pt(6)
+        set_run_font(pm_head.add_run("Nhóm sinh viên thực hiện:"), size=13, bold=True)
+
+        for name, mssv in [
+            ("Phạm Hoàng Tiến", "3123580051"),
+            ("Thạch Ngọc Thảo", "3123580046"),
+            ("Nguyễn Thái Tú", "3123580058"),
+        ]:
+            pm = self.doc.add_paragraph()
+            pm.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            pm.paragraph_format.left_indent = Cm(3.2)
+            pm.paragraph_format.first_line_indent = Cm(0)
+            pm.paragraph_format.tab_stops.add_tab_stop(Cm(9.2))
+            pm.paragraph_format.space_before = Pt(0)
+            pm.paragraph_format.space_after = Pt(4)
+            set_run_font(pm.add_run(f"{name}\tMSSV: {mssv}"), size=13)
 
         pg = self.doc.add_paragraph()
         pg.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -445,16 +476,17 @@ class ReportBuilder:
         pd_loc.paragraph_format.space_before = Pt(18)
         set_run_font(pd_loc.add_run("TP. Hồ Chí Minh, tháng 12 năm 2026"), size=13, bold=True)
 
-    def add_reference(self, text: str) -> None:
-        """NLU Appendix 11 reference: 13pt, Left aligned, unnumbered, 1.27cm hanging indent."""
+    def add_reference(self, idx: int, text: str) -> None:
+        """Numbered Appendix 11 reference: 1., 2., ... with 1.0cm hanging indent and tab stop."""
         p = self.doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        p.paragraph_format.left_indent = Cm(1.27)
-        p.paragraph_format.first_line_indent = Cm(-1.27)
+        p.paragraph_format.left_indent = Cm(1.0)
+        p.paragraph_format.first_line_indent = Cm(-1.0)
+        p.paragraph_format.tab_stops.add_tab_stop(Cm(1.0))
         p.paragraph_format.space_before = Pt(0)
         p.paragraph_format.space_after = Pt(6)
         p.paragraph_format.line_spacing = 1.3
-        set_run_font(p.add_run(text), size=13)
+        set_run_font(p.add_run(f"{idx}.\t{text}"), size=13)
 
 
 def build_final_report() -> Path:
@@ -501,24 +533,38 @@ def build_final_report() -> Path:
     rb = ReportBuilder()
     doc = rb.doc
 
-    # ===================== SECTION 1: FRONT MATTER (ROMAN) =====================
-    sec1 = doc.sections[0]
-    configure_page(sec1)
-    sec1.different_first_page_header_footer = True
-    set_page_number_format(sec1, fmt="lowerRoman", start=1)
-    add_page_number_footer(sec1)
+    # ===================== SECTION 0: COVERS ONLY (DOUBLE BORDER, NO PAGE NUM) =====================
+    sec0 = doc.sections[0]
+    configure_page(sec0)
+    add_cover_border(sec0)
 
     # 1. Cover outer + 2. Cover inner
     rb.add_cover(inner=False)
     rb.add_cover(inner=True)
 
-    # 3. Nhận xét giảng viên & Phân công nhiệm vụ
-    add_major_title(doc, "NHẬN XÉT VÀ CHẤM ĐIỂM CỦA GIẢNG VIÊN", page_break=True, as_heading=False)
+    # ===================== SECTION 1: FRONT MATTER (ROMAN, NO BORDER) =====================
+    sec1 = doc.add_section(WD_SECTION.NEW_PAGE)
+    configure_page(sec1)
+    clear_page_border(sec1)
+    sec1.different_first_page_header_footer = False
+    set_page_number_format(sec1, fmt="lowerRoman", start=1)
+    add_page_number_footer(sec1)
+
+    # 3. Nhận xét giảng viên (tờ riêng)
+    add_major_title(doc, "NHẬN XÉT VÀ CHẤM ĐIỂM CỦA GIẢNG VIÊN", page_break=False, as_heading=False)
     add_body(doc, "TS. Vũ Ngọc Thanh Sang", indent=False, bold_prefix="Họ và tên giảng viên hướng dẫn: ")
     add_body(doc, "Nội dung nhận xét:", indent=False, bold_prefix="")
-    for _ in range(5):
-        add_body(doc, "." * 95, indent=False, space_after=8)
-    add_body(doc, "Bằng số: ....................................     Bằng chữ: ............................................................", indent=False, bold_prefix="Điểm đánh giá: ", space_after=14)
+    for _ in range(10):
+        add_body(doc, "." * 95, indent=False, space_after=10)
+    add_body(doc, "Bằng số: ....................     Bằng chữ: ..................................................", indent=False, bold_prefix="Điểm đánh giá: ", space_after=18)
+    p_gv = doc.add_paragraph()
+    p_gv.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    p_gv.paragraph_format.space_before = Pt(14)
+    set_run_font(p_gv.add_run("TP. Hồ Chí Minh, ngày ...... tháng ...... năm 2026\nGiảng viên hướng dẫn\n(Ký và ghi rõ họ tên)"), size=13, italic=True)
+
+    # 3b. Danh sách thành viên nhóm & Phân công nhiệm vụ (tờ riêng)
+    add_major_title(doc, "DANH SÁCH THÀNH VIÊN NHÓM VÀ PHÂN CÔNG NHIỆM VỤ", page_break=True, as_heading=False)
+    add_body(doc, "Bảng dưới đây tổng hợp danh sách thành viên nhóm thực hiện đồ án học phần Trực quan hóa Dữ liệu cùng nhiệm vụ phụ trách chính và mức độ đóng góp đã được thống nhất giữa các thành viên.", indent=False, space_after=10)
     rb.add_table(
         code="",
         caption="",
@@ -535,7 +581,7 @@ def build_final_report() -> Path:
 
     # 4. Lời cam đoan
     add_major_title(doc, "LỜI CAM ĐOAN", page_break=True, as_heading=False)
-    add_body(doc, "Nhóm chúng em xin cam đoan báo cáo đồ án cuối kỳ với đề tài \"Phân tích chuyển dịch năng lượng và phát thải CO₂ toàn cầu (1990–2025): Nghiên cứu trường hợp nghịch lý điện sạch tại Việt Nam\" là công trình nghiên cứu và thực hành trung thực của nhóm trong học phần Trực quan hóa Dữ liệu (SGU26) tại Khoa Toán – Ứng dụng, Trường Đại học Sài Gòn.")
+    add_body(doc, "Nhóm chúng em xin cam đoan báo cáo đồ án cuối kỳ với đề tài \"Phân tích chuyển dịch năng lượng và phát thải CO₂ toàn cầu (1990–2025): Nghiên cứu trường hợp nghịch lý điện sạch tại Việt Nam\" là công trình nghiên cứu và thực hành trung thực của nhóm trong học phần Trực quan hóa Dữ liệu tại Khoa Toán – Ứng dụng, Trường Đại học Sài Gòn.")
     add_body(doc, "Toàn bộ số liệu định lượng, bảng kiểm định thống kê, mô hình dự báo và hệ thống biểu đồ trong báo cáo đều được tính toán tái lập trực tiếp từ bản lưu dữ liệu nguồn mở Our World in Data và World Bank API (xác thực toàn vẹn bằng hàm băm SHA-256). Mọi nguồn tham khảo và hình ảnh tư liệu mở đều được trích dẫn đầy đủ, minh bạch theo quy chuẩn học thuật.")
     p_sig = doc.add_paragraph()
     p_sig.alignment = WD_ALIGN_PARAGRAPH.RIGHT
@@ -553,7 +599,7 @@ def build_final_report() -> Path:
     add_body(doc, "Đồ án được thực hiện trong học kỳ 1 năm học 2026–2027 tại Khoa Toán – Ứng dụng, Trường Đại học Sài Gòn, tập trung khảo sát mối quan hệ giữa chuyển dịch điện sạch và biến động phát thải CO₂ toàn cầu giai đoạn 1990–2025, với trọng tâm thực nghiệm tại Việt Nam và năm nước ASEAN so sánh (Thái Lan, Indonesia, Malaysia, Philippines, Singapore) giai đoạn 2010–2024.")
     add_body(doc, "Xuất phát từ một nghịch lý dễ gây ngộ nhận trong thực tế — tỷ trọng điện tái tạo của Việt Nam tăng rất nhanh nhưng tổng phát thải CO₂ vẫn đi lên mạnh — nhóm đặt mục tiêu xây dựng quy trình phân tích dữ liệu minh bạch và hệ thống trực quan hóa phục vụ đồng thời hai nhóm người dùng: nhà hoạch định chính sách và chuyên viên phân tích dữ liệu.")
     add_body(doc, "Về phương pháp, nhóm tích hợp 56.269 quan sát CO₂ và 23.377 quan sát năng lượng từ Our World in Data cùng bảng phân nhóm thu nhập cố định từ World Bank API (kiểm chứng toàn vẹn bằng SHA-256). Dữ liệu được kiểm toán khuyết thiếu, nội suy nội bộ có giới hạn (<= 2 năm) và nhận diện ngoại lai bằng quy tắc Tukey 1,5×IQR. Các biểu đồ tuân thủ nguyên lý Gestalt, tỷ lệ dữ liệu–mực in, hệ màu HSL và có đối chiếu độ tương phản của bảng màu với WCAG 2.2. Phần phân tích định lượng kết hợp đồng nhất thức Kaya, kiểm định phi tham số (Kruskal–Wallis, Mann–Whitney U hiệu chỉnh Bonferroni, Bootstrap 2.000 lần) và kiểm định cuốn chiếu cho mô hình dự báo đến năm 2035.")
-    add_body(doc, "Từ 2010 đến 2024, tỷ trọng điện tái tạo của Việt Nam tăng 11,08 điểm phần trăm (31,20% lên 42,28%). Trong cùng kỳ, điện hóa thạch tăng 112,12 TWh. Tổng phát thải CO₂ lãnh thổ tăng 153,55% (140,98 lên 357,45 triệu tấn). Mức tăng CO₂ từ than trên toàn nền kinh tế tương đương 75,3% mức tăng ròng. Để đánh giá chuyển dịch năng lượng, cần theo dõi đồng thời tỷ trọng, sản lượng và phát thải tuyệt đối.")
+    add_body(doc, "Từ 2010 đến 2024, tỷ trọng điện tái tạo của Việt Nam tăng 11,08 điểm phần trăm (31,20% lên 42,28%). Trong cùng kỳ, sản lượng điện hóa thạch vẫn tăng 112,12 TWh và tổng phát thải CO₂ sản xuất trong nước tăng 153,55% (140,98 lên 357,45 triệu tấn). Mức tăng CO₂ từ than đá trên toàn nền kinh tế tương đương 75,3% mức tăng ròng. Để đánh giá chuyển dịch năng lượng chính xác, cần theo dõi đồng thời tỷ trọng điện sạch, sản lượng điện hóa thạch và tổng phát thải thực tế.")
 
     # 7. Mục lục (automatic Word TOC field)
     add_major_title(doc, "MỤC LỤC", page_break=True, as_heading=False)
@@ -605,6 +651,7 @@ def build_final_report() -> Path:
     # ===================== SECTION 2: MAIN BODY (ARABIC 1, 2, 3...) =====================
     sec2 = doc.add_section(WD_SECTION.NEW_PAGE)
     configure_page(sec2)
+    clear_page_border(sec2)
     sec2.different_first_page_header_footer = False
     set_page_number_format(sec2, fmt="decimal", start=1)
     add_page_number_footer(sec2)
@@ -613,7 +660,7 @@ def build_final_report() -> Path:
     add_major_title(doc, "CHƯƠNG 1. ĐẶT VẤN ĐỀ", page_break=False, as_heading=True)
     add_h2(doc, "1.1. Bối cảnh thực tiễn và nghịch lý chuyển dịch điện sạch")
     add_body(doc, "Khi đọc các báo cáo về năng lượng tái tạo ở Việt Nam vài năm gần đây, phản xạ khá tự nhiên của nhiều người là tin rằng hệ thống năng lượng của chúng ta đang ngày càng sạch hơn và lượng khí thải CO₂ hẳn phải chững lại. Cảm giác này hoàn toàn có cơ sở bề nổi: cánh đồng điện mặt trời phủ kín Nam Trung Bộ, những hàng tuabin gió vươn ra biển ở Bạc Liêu, và tỷ trọng điện tái tạo trên lưới điện quốc gia đã vượt mốc 42% vào năm 2024.")
-    add_body(doc, "Thế nhưng, khi ta đặt con số tỷ trọng điện sạch đó ngay cạnh tổng lượng phát thải CO₂ của cả nước trong cùng giai đoạn 2010–2024, bức tranh lại rẽ sang hướng hoàn toàn khác. Tỷ trọng điện tái tạo tăng thêm 11,08 điểm phần trăm (từ 31,20% lên 42,28%), nhưng tổng phát thải CO₂ theo ranh giới lãnh thổ không những không giảm mà còn tăng 153,55%, từ 140,98 triệu tấn lên 357,45 triệu tấn. Tại sao lại có nghịch lý này? Câu trả lời ngắn gọn nằm ở một cái bẫy rất quen thuộc khi đọc số liệu: tỷ trọng (%) chỉ phản ánh phần trăm trong một chiếc bánh, còn khi cả chiếc bánh nhu cầu năng lượng phình to quá nhanh theo đà công nghiệp hóa, phần năng lượng hóa thạch tính theo giá trị tuyệt đối vẫn có thể tăng mạnh dù tỷ trọng của nó giảm xuống.")
+    add_body(doc, "Thế nhưng, khi ta đặt con số tỷ trọng điện sạch đó ngay cạnh tổng lượng phát thải CO₂ của cả nước trong cùng giai đoạn 2010–2024, bức tranh lại rẽ sang hướng hoàn toàn khác. Tỷ trọng điện tái tạo tăng thêm 11,08 điểm phần trăm (từ 31,20% lên 42,28%), nhưng tổng phát thải CO₂ sản xuất trong nước không những không giảm mà còn tăng 153,55%, từ 140,98 triệu tấn lên 357,45 triệu tấn. Tại sao lại có nghịch lý này? Câu trả lời ngắn gọn nằm ở một cái bẫy rất quen thuộc khi đọc số liệu: tỷ trọng (%) chỉ phản ánh phần trăm trong một chiếc bánh, còn khi cả chiếc bánh nhu cầu năng lượng phình to quá nhanh theo đà công nghiệp hóa, phần năng lượng hóa thạch tính theo giá trị tuyệt đối vẫn có thể tăng mạnh dù tỷ trọng của nó giảm xuống.")
     add_body(doc, "Hai hình ảnh tư liệu thực tế dưới đây (Hình 1.1 và Hình 1.2) cho thấy rõ hai nửa đang cùng tồn tại song song trong hệ thống điện Việt Nam hôm nay: một bên là tốc độ đầu tư mạnh mẽ vào năng lượng gió – mặt trời, bên kia là các tổ máy nhiệt điện than công suất lớn vẫn phải vận hành liên tục để gánh phụ tải nền.")
 
     rb.add_figure("Hình 1.1", "Điện gió ngoài khơi Bạc Liêu — đại diện cho tốc độ mở rộng năng lượng tái tạo tại Việt Nam (Nguồn: Wikimedia Commons, CC BY-SA 3.0)", IMG_DIR / "vietnam_wind_baclieu.jpg", max_width_cm=13.5, max_height_cm=7.8)
@@ -626,11 +673,11 @@ def build_final_report() -> Path:
         caption="Hệ thống năm câu hỏi nghiên cứu trọng tâm (Q1–Q5)",
         headers=["Ký hiệu", "Câu hỏi nghiên cứu", "Biến số, đơn vị và phạm vi đối chiếu"],
         rows=[
-            ["Q1", "Quốc gia dẫn đầu phát thải thường niên có đồng thời dẫn đầu trách nhiệm tích lũy lịch sử không?", "Tổng CO₂ lãnh thổ năm 2025 (Mt) và tích lũy lịch sử đến 2025 (Gt); thứ hạng Top 10 (1990–2025)."],
-            ["Q2", "Vị thế điện tái tạo Việt Nam trong ASEAN-6 ra sao và vì sao điện sạch tăng nhưng tổng CO₂ vẫn tăng mạnh?", "Sáu nền kinh tế ASEAN, sản lượng điện (TWh), phân rã nguồn CO₂ (Mt) và cường độ điện (g CO₂e/kWh) giai đoạn 2010–2024."],
-            ["Q3", "Tăng trưởng GDP thực có thể đi kèm giảm tổng CO₂ trên cả hai chuẩn lãnh thổ và tiêu dùng không?", "Đồng nhất thức Kaya, biến động tổng GDP thực, CO₂ lãnh thổ và CO₂ tiêu dùng giai đoạn 1990–2022 trên 6 nền kinh tế chuẩn."],
-            ["Q4", "Phân phối CO₂ bình quân đầu người khác biệt ở mức độ nào giữa bốn nhóm thu nhập của Ngân hàng Thế giới?", "Phân phối mật độ, trung vị, khoảng tin cậy 95% (t-CI và Bootstrap) và kiểm định Kruskal–Wallis kèm hậu kiểm Bonferroni năm 2025."],
-            ["Q5", "Dự báo phát thải CO₂ toàn cầu đến năm 2035 ổn định đến đâu khi đánh giá ngoài mẫu và đổi cửa sổ huấn luyện?", "Kiểm định cuốn chiếu kỳ hạn 1, 3, 6 năm (MAE, RMSE, MAPE), khoảng dự báo 95% PI và độ nhạy mốc huấn luyện 1995/2000/2005."],
+            ["Q1", "Quốc gia thải nhiều CO₂ nhất năm 2025 có đồng thời là nước gây phát thải nhiều nhất lịch sử không?", "Tổng CO₂ sản xuất trong nước năm 2025 (triệu tấn) và tổng cộng dồn lịch sử đến 2025 (tỷ tấn); thứ hạng Top 10 (1990–2025)."],
+            ["Q2", "Việt Nam đang ở đâu về điện sạch trong ASEAN-6, và vì sao điện sạch tăng mạnh nhưng tổng CO₂ vẫn tăng hơn gấp đôi?", "Sáu nền kinh tế ASEAN, sản lượng điện (TWh), phân rã nguồn CO₂ (triệu tấn) và lượng CO₂ trên mỗi kWh điện giai đoạn 2010–2024."],
+            ["Q3", "Một quốc gia có thể vừa tăng trưởng kinh tế (GDP) vừa giảm thực sự lượng CO₂ (kể cả hàng hóa nhập khẩu) hay không?", "Đồng nhất thức Kaya, biến động tổng GDP thực, CO₂ sản xuất trong nước và CO₂ theo hàng hóa sử dụng giai đoạn 1990–2022 trên 6 nền kinh tế chuẩn."],
+            ["Q4", "Mức phát thải CO₂ bình quân đầu người năm 2025 chênh lệch ra sao giữa các nhóm nước giàu và nghèo?", "Phân phối mật độ, trung vị, khoảng tin cậy 95% (t-CI và Bootstrap) và kiểm định Kruskal–Wallis kèm hậu kiểm Bonferroni năm 2025."],
+            ["Q5", "Dự báo phát thải CO₂ toàn cầu đến năm 2035 có chắc chắn giảm không và thay đổi ra sao khi đổi mốc dữ liệu?", "So sánh 3 mô hình bằng kiểm định cuốn chiếu kỳ hạn 1, 3, 6 năm (MAE, RMSE, MAPE), khoảng dự báo 95% PI và độ nhạy mốc năm 1995/2000/2005."],
         ],
         col_widths_cm=[1.7, 6.8, 7.0],
         font_size=11.0,
@@ -647,7 +694,7 @@ def build_final_report() -> Path:
         caption="Tổng hợp các nguồn dữ liệu thực nghiệm đầu vào (bản lưu 14/12/2026)",
         headers=["Nguồn dữ liệu", "Chuỗi gốc", "Quy mô thô", "Vai trò trong nghiên cứu"],
         rows=[
-            ["Our World in Data — CO₂ Dataset", "1750–2025", "56.269 dòng", "Phát thải lãnh thổ, phát thải tiêu dùng, phân rã theo nhiên liệu, GDP, dân số và tổng tích lũy."],
+            ["Our World in Data — CO₂ Dataset", "1750–2025", "56.269 dòng", "CO₂ sản xuất trong nước, CO₂ theo hàng hóa sử dụng, phân rã theo nhiên liệu, GDP, dân số và tổng cộng dồn lịch sử."],
             ["Our World in Data — Energy Dataset", "1900–2025", "23.377 dòng", "Sản lượng điện theo nguồn (TWh), tỷ trọng điện tái tạo/hóa thạch (%) và cường độ carbon điện."],
             ["World Bank Country API", "14/12/2026", "296 thực thể", "Ánh xạ mã ISO-3 sang 4 nhóm thu nhập cố định (High, Upper-middle, Lower-middle, Low)."],
         ],
@@ -716,7 +763,7 @@ def build_final_report() -> Path:
     )
 
     add_h2(doc, "3.3. Cấu trúc dữ liệu khuyết và kiểm chứng nội suy nội bộ")
-    add_body(doc, "Dữ liệu khuyết không phân bố ngẫu nhiên mà tập trung dày ở các thập kỷ trước 1990 (Hình 3.3) và ở nhóm quốc gia thu nhập thấp (Hình 3.4). Đặc biệt, chỉ tiêu CO₂ theo tiêu dùng và năng lượng tái tạo trong năng lượng sơ cấp có tỷ lệ thiếu cao hơn nhiều so với tổng CO₂ lãnh thổ.")
+    add_body(doc, "Dữ liệu khuyết không phân bố ngẫu nhiên mà tập trung dày ở các thập kỷ trước 1990 (Hình 3.3) và ở nhóm quốc gia thu nhập thấp (Hình 3.4). Đặc biệt, chỉ tiêu CO₂ theo hàng hóa sử dụng (consumption-based) và năng lượng tái tạo trong năng lượng sơ cấp có tỷ lệ thiếu cao hơn nhiều so với tổng CO₂ sản xuất trong nước.")
     rb.add_figure("Hình 3.3", "Bản đồ nhiệt tỷ lệ dữ liệu khuyết theo thập kỷ (1950–2025) trên các biến phân tích chính", FIG_DIR / "02.png")
     rb.add_figure("Hình 3.4", "So sánh tỷ lệ dữ liệu khuyết theo bốn nhóm thu nhập của Ngân hàng Thế giới (1990–2025)", FIG_DIR / "03.png")
 
@@ -803,7 +850,7 @@ def build_final_report() -> Path:
     # -------------------- CHƯƠNG 5 --------------------
     add_major_title(doc, "CHƯƠNG 5. PHÁT THẢI TOÀN CẦU VÀ NGHIÊN CỨU TRƯỜNG HỢP VIỆT NAM – ASEAN", page_break=True, as_heading=True)
     add_h2(doc, "5.1. Trả lời Q1: Phát thải thường niên và trách nhiệm tích lũy lịch sử")
-    add_body(doc, "Trong các cuộc tranh luận về biến đổi khí hậu, người ta thường đưa ra hai con số tưởng chừng mâu thuẫn: một bên khẳng định Trung Quốc là nước phát thải lớn nhất thế giới, bên kia lại nhấn mạnh Hoa Kỳ mới là quốc gia chịu trách nhiệm lớn nhất. Quan sát Hình 5.1, ta thấy cả hai nhận định đều đúng — vấn đề chỉ nằm ở chỗ họ đang dùng hai khung thời gian khác nhau. Xét riêng năm 2025, Trung Quốc đứng đầu với khoảng 12.417,5 Mt CO₂, vượt xa Hoa Kỳ (5.035,6 Mt) và Ấn Độ (3.203,4 Mt). Thế nhưng khi cộng dồn toàn bộ lượng CO₂ tích lũy trong khí quyển suốt lịch sử công nghiệp hóa đến năm 2025, Hoa Kỳ vẫn đứng số một với 439,34 Gt, bỏ khá xa Trung Quốc (298,48 Gt). Biểu đồ dịch chuyển thứ hạng ở Hình 5.2 giúp ta nhìn rõ hơn bước ngoặt xảy ra vào giữa thập niên 2000 khi Trung Quốc vượt lên dẫn đầu phát thải hằng năm.")
+    add_body(doc, "Trong các cuộc tranh luận về biến đổi khí hậu, người ta thường đưa ra hai con số tưởng chừng mâu thuẫn: một bên khẳng định Trung Quốc là nước phát thải lớn nhất thế giới, bên kia lại nhấn mạnh Hoa Kỳ mới là quốc gia chịu trách nhiệm lớn nhất. Quan sát Hình 5.1, ta thấy cả hai nhận định đều đúng — vấn đề chỉ nằm ở chỗ họ đang dùng hai khung thời gian khác nhau. Xét riêng năm 2025, Trung Quốc đứng đầu với khoảng 12,42 tỷ tấn CO₂ (12.417,5 triệu tấn), gấp gần 2,5 lần Hoa Kỳ (5,04 tỷ tấn) và vượt xa Ấn Độ (3,20 tỷ tấn), do trở thành công xưởng sản xuất của thế giới sau năm 2000 với quy mô công nghiệp và tiêu thụ than vượt trội. Thế nhưng khi cộng dồn toàn bộ lượng CO₂ tích tụ trong khí quyển suốt lịch sử đến năm 2025, Hoa Kỳ vẫn đứng số một với 439,34 tỷ tấn, bỏ xa Trung Quốc (298,48 tỷ tấn), bởi Hoa Kỳ công nghiệp hóa sớm hơn cả thế kỷ bằng than đá và dầu mỏ. Biểu đồ dịch chuyển thứ hạng ở Hình 5.2 giúp ta nhìn rõ hơn bước ngoặt xảy ra vào giữa thập niên 2000 khi Trung Quốc vượt lên dẫn đầu phát thải hằng năm.")
     rb.add_figure("Hình 5.1", f"Đối chiếu Top 10 phát thải CO₂ thường niên năm {latest_co2} (trái) và tổng phát thải tích lũy lịch sử (phải)", FIG_DIR / "07.png")
     rb.add_figure("Hình 5.2", f"Dịch chuyển thứ hạng Top 10 quốc gia phát thải CO₂ lớn nhất thế giới giai đoạn 1990–{latest_co2}", FIG_DIR / "08.png")
 
@@ -812,12 +859,12 @@ def build_final_report() -> Path:
     rb.add_figure("Hình 5.3", f"Bản đồ phân bố phát thải CO₂ bình quân đầu người toàn cầu năm {latest_co2} (chặn bão hòa P95)", FIG_DIR / "09.png")
     rb.add_figure("Hình 5.4", f"Bản đồ phân bố tỷ trọng điện tái tạo trong tổng sản lượng điện toàn cầu năm {latest_elec}", FIG_DIR / "10.png")
 
-    add_body(doc, "Tuy nhiên, nếu dừng ở phát thải lãnh thổ thì ta vẫn bỏ sót một mảnh ghép rất lớn của kinh tế toàn cầu hiện đại: thương mại quốc tế. Khi một nước công nghiệp phát triển đóng cửa nhà máy trong nước nhưng lại nhập khẩu hàng hóa sản xuất từ châu Á, lượng CO₂ thải ra tại nơi sản xuất thực chất đang phục vụ nhu cầu tiêu dùng của nước nhập khẩu. Hình 5.5 minh họa ranh giới giữa hai cách tính này, còn Hình 5.6 cho thấy tác động thực tế của nó lên số liệu: giai đoạn 1990–2022, Hoa Kỳ giảm 1,25% CO₂ theo lãnh thổ nhưng lại tăng 10,31% nếu tính theo tiêu dùng. Ngược lại, các công xưởng xuất khẩu như Trung Quốc và Việt Nam có phát thải lãnh thổ cao hơn lượng tiêu dùng nội địa.")
-    rb.add_figure("Hình 5.5", "Sơ đồ cơ chế phân biệt ranh giới hạch toán CO₂ theo sản xuất lãnh thổ và theo tiêu dùng qua thương mại quốc tế", IMG_DIR / "diagram_carbon_boundary.png", max_width_cm=15.0, max_height_cm=6.0)
-    rb.add_figure("Hình 5.6", "So sánh quỹ đạo CO₂ sản xuất lãnh thổ (nét liền) và CO₂ theo tiêu dùng (nét đứt) giai đoạn 1990–2022", FIG_DIR / "11.png")
+    add_body(doc, "Tuy nhiên, nếu chỉ đo lượng CO₂ thải ra từ các nhà máy nằm trong nước (phát thải sản xuất trong nước) thì ta vẫn bỏ sót một mảnh ghép lớn của kinh tế toàn cầu: thương mại hàng hóa. Chẳng hạn, khi một lô hàng công nghiệp được sản xuất tại Trung Quốc hay Việt Nam rồi xuất sang Hoa Kỳ, nhà máy tại châu Á sẽ gánh phần CO₂ sản xuất, còn nước mua và sử dụng hàng hóa lại là Hoa Kỳ. Để đo công bằng hơn, cách tính CO₂ theo hàng hóa sử dụng (consumption-based CO₂) sẽ cộng thêm lượng CO₂ tạo ra hàng nhập khẩu và trừ đi lượng CO₂ tạo ra hàng xuất khẩu. Hình 5.5 minh họa cơ chế này, còn Hình 5.6 cho thấy tác động thực tế trên 4 nền kinh tế giai đoạn 1990–2022: Vương quốc Anh giảm thực trên cả hai cách tính nhờ đóng cửa gần hết nhiệt điện than, chuyển mạnh sang điện gió và kinh tế dịch vụ; ngược lại, Hoa Kỳ giảm 1,25% theo sản xuất trong nước nhưng lại tăng tới 10,31% khi tính theo hàng hóa sử dụng vì dịch chuyển nhiều nhà máy ra nước ngoài rồi nhập hàng về dùng; trong khi Trung Quốc và Việt Nam có đường sản xuất nằm cao hơn do gánh phần khí thải sản xuất hàng hóa xuất khẩu.")
+    rb.add_figure("Hình 5.5", "Sơ đồ phân biệt cách tính CO₂ sản xuất trong nước và CO₂ gắn với hàng hóa sử dụng qua thương mại quốc tế", IMG_DIR / "diagram_carbon_boundary.png", max_width_cm=15.0, max_height_cm=6.0)
+    rb.add_figure("Hình 5.6", "So sánh quỹ đạo CO₂ sản xuất trong nước (nét liền) và CO₂ theo hàng hóa sử dụng (nét đứt) giai đoạn 1990–2022", FIG_DIR / "11.png")
 
     add_h2(doc, "5.3. Trả lời Q2: Nghịch lý điện sạch tại Việt Nam và đối chiếu ASEAN-6 (2010–2024)")
-    add_body(doc, "Từ bức tranh toàn cầu, bây giờ chúng ta quay về câu chuyện trọng tâm của đồ án: điều gì thực sự đã diễn ra tại Việt Nam trong 14 năm qua? Quan sát Hình 5.7, hai đường biểu diễn đi song song lên dốc tạo nên một sự tương phản rất mạnh: tỷ trọng điện tái tạo của Việt Nam tăng từ 31,20% lên 42,28% (+11,08 điểm phần trăm, cao nhất nhóm ASEAN-6 ở thời điểm cuối kỳ), nhưng tổng phát thải CO₂ lãnh thổ cũng leo thẳng từ 140,98 lên 357,45 Mt (+153,55%) và CO₂ bình quân đầu người tăng hơn gấp đôi từ 1,612 lên 3,540 tấn/người (Hình 5.8). Đặt cạnh năm nước láng giềng ASEAN trên cùng một thang đo (Hình 5.9), ta còn thấy thêm một điểm thú vị: Việt Nam dẫn đầu về mức tỷ trọng cuối kỳ, nhưng Malaysia mới là nước có tốc độ tăng điểm phần trăm nhanh hơn (+14,27 điểm phần trăm).")
+    add_body(doc, "Từ bức tranh toàn cầu, bây giờ chúng ta quay về câu chuyện trọng tâm của đồ án: điều gì thực sự đã diễn ra tại Việt Nam trong 14 năm qua? Quan sát Hình 5.7, hai đường biểu diễn đi song song lên dốc tạo nên một sự tương phản rất mạnh: tỷ trọng điện tái tạo của Việt Nam tăng từ 31,20% lên 42,28% (+11,08 điểm phần trăm, cao nhất nhóm ASEAN-6 ở thời điểm cuối kỳ), nhưng tổng phát thải CO₂ sản xuất trong nước cũng leo thẳng từ 140,98 lên 357,45 triệu tấn (+153,55%) và CO₂ bình quân đầu người tăng hơn gấp đôi từ 1,612 lên 3,540 tấn/người (Hình 5.8). Đặt cạnh năm nước láng giềng ASEAN trên cùng một thang đo (Hình 5.9), ta còn thấy thêm một điểm đáng chú ý: Việt Nam dẫn đầu về mức tỷ trọng cuối kỳ nhờ có sẵn nền thủy điện lớn cộng làn sóng điện mặt trời sau 2019, nhưng tốc độ tăng CO₂/người lại dốc nhất nhóm do công nghiệp hóa và nhu cầu điện tăng nhanh hơn hẳn các nước láng giềng.")
     rb.add_figure("Hình 5.7", "Nghịch lý Việt Nam 2010–2024: tỷ trọng điện tái tạo và tổng phát thải CO₂ cùng tăng mạnh", FIG_DIR / "12.png")
     rb.add_figure("Hình 5.8", "So sánh quỹ đạo phát thải CO₂ bình quân đầu người của Việt Nam và năm nước ASEAN (2010–2024)", FIG_DIR / "14.png")
     rb.add_figure("Hình 5.9", "So sánh tỷ trọng điện tái tạo (%) của Việt Nam và năm nước ASEAN trên cùng thang đo (2010–2024)", FIG_DIR / "15.png")
@@ -854,8 +901,8 @@ def build_final_report() -> Path:
     if (FIG_DIR / "28.png").exists():
         rb.add_figure("Hình 5.10", "Biểu đồ độ dốc (Slopegraph) so sánh bước nhảy tỷ trọng điện tái tạo giai đoạn 2010–2024 giữa các quốc gia tiêu biểu", FIG_DIR / "28.png")
 
-    add_body(doc, "Từ 2010 đến 2024, tổng sản lượng điện Việt Nam tăng 211,86 TWh. Sản lượng điện tái tạo tăng từ 28,62 lên 128,36 TWh, đạt gấp 4,48 lần mức năm 2010. Điện hóa thạch tăng từ 63,10 lên 175,22 TWh. Như vậy, điện hóa thạch chiếm 112,12 TWh, tương đương 52,92% phần sản lượng tăng thêm, dù tỷ trọng của nguồn này trong cơ cấu điện giảm (Hình 5.11–5.13).")
-    add_body(doc, "Trên toàn nền kinh tế, CO₂ từ than tăng 162,916 triệu tấn, tương đương 75,3% mức tăng ròng 216,473 triệu tấn CO₂. Số liệu này bao gồm cả than dùng ngoài ngành điện. Cường độ phát thải vòng đời của điện năm 2024 đạt 484,32 g CO₂e/kWh, thấp hơn mức 553,89 năm 2019 nhưng vẫn cao hơn mức 450,72 năm 2010.")
+    add_body(doc, "Từ 2010 đến 2024, tổng sản lượng điện Việt Nam tăng gấp 3,3 lần (+211,86 TWh, từ 91,72 lên 303,58 TWh) do làn sóng nhà máy FDI, công nghiệp hóa và nhu cầu sinh hoạt đô thị bùng nổ. Dù sản lượng điện tái tạo tăng gấp 4,48 lần (từ 28,62 lên 128,36 TWh, thêm +99,74 TWh), tốc độ này vẫn không đủ phủ hết phần cầu điện mới. Hơn nữa, điện mặt trời chỉ phát vào ban ngày nên nhiệt điện than và khí vẫn phải chạy nền suốt 24/7 để giữ ổn định lưới điện. Hệ quả tất yếu là sản lượng điện hóa thạch vẫn phải tăng thêm 112,12 TWh (từ 63,10 lên 175,22 TWh, chiếm 52,92% phần điện tăng mới) dù tỷ trọng của nó giảm từ 68,8% xuống 57,7% (Hình 5.11–5.13).")
+    add_body(doc, "Trên toàn nền kinh tế, than đá là nguồn có chi phí rẻ và dễ mở rộng công suất nhanh nên được sử dụng làm nguồn năng lượng chính cho cả nhà máy điện lẫn các lò luyện thép, sản xuất xi măng. Riêng CO₂ từ than đá tăng thêm 162,92 triệu tấn, tương đương 75,3% tổng mức tăng ròng 216,47 triệu tấn CO₂ của cả nước. Nhờ làn sóng điện mặt trời, lượng CO₂ trên mỗi kWh điện năm 2024 đã giảm về mức 484,32 g CO₂e/kWh so với đỉnh năm 2019 (553,89 g), nhưng vẫn cao hơn năm 2010 (450,72 g) do quy mô nhiệt điện than xây mới trong thập kỷ qua quá lớn.")
     rb.add_figure("Hình 5.11", "Cơ cấu nguồn phát điện và cơ cấu phát thải theo nhiên liệu của Việt Nam (2010–2024)", FIG_DIR / "13.png")
     rb.add_figure("Hình 5.12", "Phân rã đóng góp của các nguồn nhiên liệu vào mức tăng ròng phát thải CO₂ Việt Nam (2010–2024)", FIG_DIR / "26.png")
     rb.add_figure("Hình 5.13", "Biến động cường độ phát thải carbon ngành điện Việt Nam (g CO₂e/kWh) theo hai mốc đối chiếu 2010 và 2019", FIG_DIR / "27.png")
@@ -866,12 +913,12 @@ def build_final_report() -> Path:
     add_body(doc, "Ở Chương 5, chúng ta đã thấy rõ dấu vết của nghịch lý điện sạch ngay trong ngành điện Việt Nam. Nhưng bước tiếp theo tự nhiên sẽ là: ngoài ngành điện, những động lực vĩ mô nào của cả nền kinh tế đang kéo tổng CO₂ đi lên? Để không phải phỏng đoán cảm tính, các nhà kinh tế năng lượng dùng một công cụ kế toán rất gọn gọi là đồng nhất thức Kaya, tách tổng CO₂ thành tích của đúng bốn nhân tố — và khi lấy logarit tự nhiên, phép nhân đó trở thành phép cộng trực quan của bốn tốc độ tăng trưởng:")
     add_formula(doc, "CO₂ = P × (GDP / P) × (E / GDP) × (CO₂ / E)", "6.1")
     add_formula(doc, "Δln(CO₂) = Δln(P) + Δln(GDP / P) + Δln(E / GDP) + Δln(CO₂ / E)", "6.2")
-    add_body(doc, "Trong đồng nhất thức Kaya, P là dân số, GDP/P là thu nhập thực bình quân, E/GDP là cường độ năng lượng và CO₂/E là cường độ carbon. Tại Việt Nam giai đoạn 2010–2022, ba đại lượng đầu tăng lần lượt 14,0%, 76,8% và 18,8%, trong khi CO₂/E giảm 4,2%. Tích các hệ số thay đổi tương ứng với mức tăng CO₂ khoảng 129,4% (Hình 6.1). Phép phân rã không xác định tác động riêng của từng chính sách.")
+    add_body(doc, "Trong đồng nhất thức Kaya, P là dân số, GDP/P là thu nhập thực bình quân đầu người, E/GDP là mức tiêu thụ năng lượng trên mỗi USD GDP (cường độ năng lượng) và CO₂/E là lượng phát thải trên mỗi đơn vị năng lượng (cường độ carbon). Tại Việt Nam giai đoạn 2010–2022, có tới ba lực đẩy cùng kéo CO₂ đi lên mạnh mẽ — dân số (+14,0%), thu nhập/người (+76,8%) và mức dùng năng lượng trên mỗi USD GDP (+18,8%) — trong khi cải thiện công nghệ năng lượng sạch mới chỉ kéo CO₂/E giảm 4,2%, khiến tổng phát thải vẫn tăng 129,4% (Hình 6.1). Nguyên nhân thực tế đằng sau sự lấn át này gồm ba điểm: thứ nhất, cơ cấu kinh tế Việt Nam mở rộng mạnh các ngành công nghiệp nặng và gia công xuất khẩu (thép, xi măng, vật liệu xây dựng, lắp ráp FDI) vốn tiêu tốn nhiều năng lượng trên mỗi USD tạo ra — trái ngược với Đức và Mỹ thiên về dịch vụ và công nghệ cao (Hình 6.2); thứ hai, đô thị hóa và mức sống nâng cao kéo nhu cầu điện sinh hoạt, xây dựng và giao thông bùng nổ; thứ ba, điện tái tạo mới giảm được một phần phát thải ngành điện chứ chưa thể thay thế ngay than đá và dầu mỏ ở phụ tải nền, công nghiệp nặng và vận tải.")
     rb.add_figure("Hình 6.1", "Phân rã định lượng bốn nhân tố đồng nhất thức Kaya đối với Việt Nam giai đoạn 2010–2022", IMG_DIR / "diagram_kaya_vietnam.png", max_width_cm=15.4, max_height_cm=6.2)
     rb.add_figure("Hình 6.2", f"Biến động tương đối bốn nhân tố Kaya (chỉ số 1995 = 100) tại bốn nền kinh tế đại diện (1995–{latest_gdp})", FIG_DIR / "16.png")
 
-    add_h2(doc, "6.2. Trả lời Q3: Kiểm định tách rời tuyệt đối và phân tích đa biến")
-    add_body(doc, "Bảng 6.1 kiểm chứng tính chính xác kế toán của đồng nhất thức Kaya (sai số tái tạo lớn nhất dưới 0,1%) đồng thời tổng hợp mức biến động tổng GDP thực, CO₂ lãnh thổ và CO₂ tiêu dùng giai đoạn 1990–2022 trên sáu nền kinh tế chuẩn. Đức và Vương quốc Anh đạt tách rời tuyệt đối trên cả hai chuẩn hạch toán; Hoa Kỳ chỉ giảm theo ranh giới lãnh thổ (−1,25%) nhưng tăng theo tiêu dùng (+10,31%); trong khi Việt Nam, Trung Quốc và Ấn Độ vẫn ở giai đoạn tăng trưởng gắn liền với mở rộng phát thải (Hình 6.3).")
+    add_h2(doc, "6.2. Trả lời Q3: Khả năng vừa tăng trưởng kinh tế vừa giảm CO₂ và phân tích đa biến")
+    add_body(doc, "Bảng 6.1 kiểm chứng tính chính xác kế toán của đồng nhất thức Kaya (sai số tái tạo lớn nhất dưới 0,1%) đồng thời tổng hợp mức biến động tổng GDP thực, CO₂ sản xuất trong nước và CO₂ theo hàng hóa sử dụng giai đoạn 1990–2022 trên sáu nền kinh tế chuẩn. Đức và Vương quốc Anh là hai nước giảm thực sự lượng CO₂ trên cả hai cách tính trong khi GDP vẫn tăng trưởng; Hoa Kỳ chỉ giảm theo sản xuất trong nước (−1,25%) nhưng lại tăng khi tính theo hàng hóa sử dụng (+10,31%); trong khi Việt Nam, Trung Quốc và Ấn Độ vẫn ở giai đoạn công nghiệp hóa nên tăng trưởng kinh tế đi kèm mở rộng phát thải (Hình 6.3).")
 
     kaya_rows = []
     for country in delta_df.index:
@@ -886,8 +933,8 @@ def build_final_report() -> Path:
         ])
     rb.add_table(
         code="Bảng 6.1",
-        caption=f"Biến động tổng GDP, CO₂ lãnh thổ, CO₂ tiêu dùng (1990–{latest_gdp}) và sai số tái tạo Kaya",
-        headers=["Quốc gia", "Thay đổi GDP (%)", "CO₂ lãnh thổ (%)", "CO₂ tiêu dùng (%)", "Sai số Kaya max"],
+        caption=f"Biến động tổng GDP, CO₂ sản xuất trong nước, CO₂ theo hàng hóa sử dụng (1990–{latest_gdp}) và sai số tái tạo Kaya",
+        headers=["Quốc gia", "Thay đổi GDP (%)", "CO₂ sản xuất (%)", "CO₂ hàng hóa SD (%)", "Sai số Kaya max"],
         rows=kaya_rows,
         col_widths_cm=[3.5, 3.0, 3.0, 3.2, 2.8],
         font_size=10.5,
@@ -911,7 +958,7 @@ def build_final_report() -> Path:
 
     add_body(doc, f"Do giả định phân phối chuẩn bị vi phạm rõ rệt, nghiên cứu sử dụng kiểm định phi tham số Kruskal–Wallis một nhân tố dựa trên thứ hạng tổng thể (với tổng số mẫu N = 204 quốc gia và k = 4 nhóm thu nhập), kèm quy mô ảnh hưởng epsilon bình phương và so sánh hậu kiểm từng cặp Mann–Whitney U hiệu chỉnh mức ý nghĩa Bonferroni (α' = α / m, với m = 6 cặp so sánh):")
     add_formula(doc, "H = [12 / (N(N + 1))] × Σ (Rᵢ² / nᵢ) − 3(N + 1);    ε² = H / (N − 1)", "7.1")
-    add_body(doc, f"Trong đó nᵢ và Rᵢ lần lượt là cỡ mẫu và tổng thứ hạng của nhóm thu nhập thứ i. Song song đó, để đánh giá độ ổn định của ước lượng trung bình và trung vị mà không phụ thuộc giả định chuẩn, nghiên cứu thực hiện lấy mẫu lại có hoàn lại Bootstrap B = 2.000 lần trong từng nhóm để trích xuất phân vị 2,5% và 97,5% (Bảng 7.1). Kết quả kiểm định Kruskal–Wallis năm {latest_co2} đạt H = {vi(kw_res['kruskal_h'], 2)}, p = {kw_res['kruskal_p']:.2e} và ε² = {vi(kw_res['epsilon_squared'], 3)}, bác bỏ mạnh mẽ giả thuyết đồng nhất giữa bốn nhóm thu nhập. Kết quả hậu kiểm từng cặp (Bảng 7.2) xác nhận sự phân tầng có ý nghĩa thống kê rất rõ rệt giữa tất cả các cặp nhóm thu nhập.")
+    add_body(doc, f"Trong đó nᵢ và Rᵢ lần lượt là cỡ mẫu và tổng thứ hạng của nhóm thu nhập thứ i. Song song đó, để đánh giá độ ổn định của ước lượng trung bình và trung vị mà không phụ thuộc giả định chuẩn, nghiên cứu thực hiện lấy mẫu lại có hoàn lại Bootstrap B = 2.000 lần trong từng nhóm để trích xuất phân vị 2,5% và 97,5% (Bảng 7.1). Kết quả kiểm định Kruskal–Wallis năm {latest_co2} đạt H = {vi(kw_res['kruskal_h'], 2)}, p = {kw_res['kruskal_p']:.2e} và ε² = {vi(kw_res['epsilon_squared'], 3)}, bác bỏ mạnh mẽ giả thuyết đồng nhất giữa bốn nhóm thu nhập. Kết quả hậu kiểm từng cặp (Bảng 7.2) xác nhận khoảng cách giàu – nghèo rất lớn: trung vị nhóm nước thu nhập cao đạt 5,94 tấn/người, gấp hơn 32 lần nhóm thu nhập thấp (0,18 tấn/người). Nguyên nhân thực tế nằm ở sự chênh lệch lớn về mức tiêu dùng hàng hóa, phương tiện đi lại (ô tô cá nhân, hàng không), nhu cầu sưởi ấm và sử dụng điện bình quân đầu người giữa hai nhóm quốc gia. Riêng Việt Nam (3,54 tấn/người) đang tăng nhanh nhưng vẫn thấp hơn mức trung bình của thế giới (4,74 tấn/người).")
     boot_rows = []
     for _, r in boot_df.iterrows():
         boot_rows.append([
@@ -954,7 +1001,7 @@ def build_final_report() -> Path:
     add_body(doc, "Một điểm dễ gây nhầm lẫn khác khi đọc biểu đồ dự báo là dải mờ xung quanh đường ngoại suy. Ở đây cần phân biệt rạch ròi giữa Khoảng tin cậy (95% CI — chỉ đo độ bất định của đường trung bình) và Khoảng dự báo (95% PI — cộng thêm phương sai nhiễu mới σ² của tương lai, nên luôn rộng hơn CI và loe rộng dần khi đi xa về phía năm 2035), như minh họa trực quan tại Hình 7.4.")
     rb.add_figure("Hình 7.4", "Thiết kế kiểm định cuốn chiếu mở rộng (Expanding-Window Backtesting) và phân biệt Khoảng tin cậy (CI) với Khoảng dự báo (PI)", IMG_DIR / "diagram_expanding_backtest.png", max_width_cm=15.4, max_height_cm=6.2)
 
-    add_body(doc, "Hình 7.5 trình bày quỹ đạo dự báo CO₂ toàn cầu đến năm 2035 kèm đường khớp giai đoạn 2000–2025 nối liền mạch qua ranh giới dự báo 2025, dải bất định 95% PI và chẩn đoán phần dư. Với cửa sổ huấn luyện từ năm 2000, mô hình OLS Bậc hai đạt MAE trung bình thấp nhất (Bảng 7.3), cho ngoại suy trung tâm năm 2035 khoảng 36,83 Gt (PI 95%: 33,79–39,88 Gt). Tuy nhiên, phân tích độ nhạy cửa sổ huấn luyện (Bảng 7.4) cho thấy khi đổi mốc bắt đầu sang 1995 hoặc 2005, mô hình Giữ nguyên (Naive) lại được chọn với mức 39,00 Gt (chênh lệch ~2,16 Gt), kèm tự tương quan phần dư bậc một ACF(1) dương (~0,378). Do đó, mọi dự báo dài hạn đến 2035 phải được trình bày kèm khoảng dự báo và kịch bản, không diễn giải như cam kết chắc chắn.")
+    add_body(doc, "Hình 7.5 trình bày quỹ đạo dự báo CO₂ toàn cầu đến năm 2035 kèm đường khớp giai đoạn 2000–2025 nối liền mạch qua ranh giới dự báo 2025, dải bất định 95% PI và chẩn đoán phần dư. Khi so sánh ba mô hình (đường thẳng tuyến tính, đường cong bậc 2 và giữ nguyên mức hiện tại) bằng kiểm định cuốn chiếu kỳ hạn 1, 3 và 6 năm trên dữ liệu từ năm 2000, mô hình đường cong bậc 2 đạt sai số MAE trung bình thấp nhất (Bảng 7.3), cho mức dự báo chính năm 2035 khoảng 36,83 tỷ tấn (khoảng dao động 95%: 33,79–39,88 tỷ tấn, xu hướng giảm nhẹ). Tuy nhiên, khi kiểm tra độ nhạy bằng cách đổi mốc dữ liệu lịch sử sang năm 1995 hoặc 2005 (Bảng 7.4), mô hình giữ nguyên mức 2025 lại có sai số thấp hơn với kết quả đi ngang ở 39,00 tỷ tấn (chênh lệch ~2,16 tỷ tấn), kèm tự tương quan phần dư bậc một ACF(1) dương (~0,378). Điều này khẳng định phát thải CO₂ toàn cầu không thể tự giảm theo quán tính mà phụ thuộc trực tiếp vào chính sách cắt giảm than thực tế; mọi dự báo đến năm 2035 cần luôn trình bày kèm khoảng dao động 95% và lưu ý độ nhạy theo mốc thời gian.")
     rb.add_figure("Hình 7.5", "So sánh quỹ đạo dự báo CO₂ toàn cầu 2026–2035 (nối liền đường khớp 2000–2025, 95% PI) và chẩn đoán phần dư", FIG_DIR / "25.png", max_height_cm=10.5)
 
     rb.add_table(
@@ -993,14 +1040,14 @@ def build_final_report() -> Path:
     )
 
     add_h2(doc, "8.2. Kết luận tổng hợp theo năm câu hỏi nghiên cứu")
-    add_bullet(doc, "Về Q1 (Trách nhiệm hiện tại và lịch sử): ", "Trung Quốc dẫn đầu phát thải thường niên năm 2025 (~12,42 Gt) nhưng Hoa Kỳ dẫn đầu tổng tích lũy lịch sử (~439,34 Gt); mọi so sánh trách nhiệm đều cần chỉ rõ khung thời gian.")
-    add_bullet(doc, "Về Q2 (Nghịch lý điện sạch tại Việt Nam): ", "Tỷ trọng điện tái tạo Việt Nam tăng lên 42,28% (cao nhất ASEAN-6), nhưng sản lượng điện hóa thạch vẫn tăng 112,12 TWh. Mức tăng CO₂ từ than trên toàn nền kinh tế đóng góp tương đương 75,3% mức tăng ròng CO₂.")
-    add_bullet(doc, "Về Q3 (Tách rời tăng trưởng): ", "Đức và Vương quốc Anh đạt tách rời tuyệt đối trên cả chuẩn lãnh thổ và tiêu dùng (1990–2022); kết luận về Hoa Kỳ đảo chiều khi xét thêm carbon ẩn trong thương mại.")
-    add_bullet(doc, "Về Q4 (Phân tầng nhóm thu nhập): ", "Bốn nhóm thu nhập khác biệt rất có ý nghĩa thống kê về phân phối CO₂/người (H = 143,62; ε² = 0,708), với trung vị nhóm cao (5,94 tấn) gấp hơn 32 lần nhóm thấp (0,18 tấn).")
-    add_bullet(doc, "Về Q5 (Độ ổn định dự báo 2035): ", "Kết quả ngoại suy nhạy với mốc huấn luyện (36,83 Gt so với 39,00 Gt) và tồn tại tự tương quan phần dư; cần luôn báo cáo kèm 95% PI và phân tích độ nhạy.")
+    add_bullet(doc, "Về Q1 (Hiện tại và lịch sử): ", "Trung Quốc phát thải nhiều nhất năm 2025 (~12,42 tỷ tấn) do quy mô sản xuất công nghiệp sau năm 2000, nhưng Hoa Kỳ vẫn đứng đầu tổng cộng dồn lịch sử (~439,34 tỷ tấn) vì công nghiệp hóa sớm hơn cả thế kỷ; mọi so sánh trách nhiệm khí hậu đều cần chỉ rõ khung thời gian.")
+    add_bullet(doc, "Về Q2 (Nghịch lý điện sạch tại Việt Nam): ", "Tỷ trọng điện tái tạo Việt Nam tăng lên 42,28% (cao nhất ASEAN-6), nhưng tổng cầu điện tăng gấp 3,3 lần (+211,86 TWh) khiến sản lượng điện hóa thạch vẫn phải tăng thêm 112,12 TWh để chạy nền 24/7. Than đá trên toàn nền kinh tế (điện than, thép, xi măng) đóng góp 75,3% mức tăng ròng CO₂.")
+    add_bullet(doc, "Về Q3 (Tăng trưởng kinh tế và giảm CO₂): ", "Đức và Vương quốc Anh chứng minh có thể vừa tăng trưởng GDP vừa giảm thực CO₂ trên cả hai cách tính sản xuất trong nước và hàng hóa sử dụng (1990–2022); ngược lại, kết luận về Hoa Kỳ đảo chiều (+10,31%) khi tính thêm khí thải từ hàng hóa nhập khẩu, còn Việt Nam vẫn bị chi phối bởi tăng trưởng thu nhập (+76,8%) và công nghiệp nặng dùng nhiều năng lượng (+18,8%).")
+    add_bullet(doc, "Về Q4 (Khoảng cách giàu – nghèo): ", "Bốn nhóm thu nhập khác biệt rất rõ về phân phối CO₂/người (H = 143,62; ε² = 0,708), với trung vị nhóm thu nhập cao (5,94 tấn) gấp hơn 32 lần nhóm thu nhập thấp (0,18 tấn) do chênh lệch lớn về mức tiêu dùng, đi lại và sử dụng điện bình quân.")
+    add_bullet(doc, "Về Q5 (Triển vọng toàn cầu 2035): ", "So sánh 3 mô hình bằng kiểm định cuốn chiếu cho dự báo chính năm 2035 đạt 36,83 tỷ tấn (khoảng dao động 95%: 33,8–39,9 tỷ tấn), nhưng chỉ cần đổi mốc dữ liệu sang 1995/2005 là kết quả chuyển sang đi ngang ở 39,00 tỷ tấn — khẳng định phát thải không thể tự giảm nếu thiếu chính sách cắt giảm than quyết liệt.")
 
     add_h2(doc, "8.3. Kiến nghị chính sách và giới hạn nghiên cứu")
-    add_body(doc, "Hình 8.1 cho thấy tiềm năng điện mặt trời khác nhau giữa các vùng. Để đánh giá khả năng đưa sản lượng này vào sử dụng, nhóm đề xuất đối chiếu phụ tải theo giờ, giới hạn truyền tải và dung lượng lưu trữ. Bản đồ tiềm năng chưa cho biết công suất thực tế bị cắt giảm hay mức huy động điện than.")
+    add_body(doc, "Hình 8.1 cho thấy sự lệch pha địa lý rất rõ của năng lượng tái tạo tại Việt Nam: bức xạ mặt trời tốt nhất tập trung tại Nam Trung Bộ và Tây Nguyên, trong khi nhu cầu tiêu thụ điện công nghiệp lại tập trung lớn ở khu vực miền Bắc. Để đưa sản lượng điện sạch vào thay thế thực sự cho nhiệt điện than vào giờ tối, giải pháp trọng tâm là đầu tư đồng bộ lưới truyền tải 500 kV và hệ thống pin lưu trữ năng lượng (BESS), đồng thời giám sát phụ tải theo giờ và tỷ lệ cắt giảm công suất thực tế.")
     rb.add_figure("Hình 8.1", "Bản đồ tiềm năng quang điện Việt Nam (PVOUT, 2007–2018) (Nguồn: Global Solar Atlas 2.0 / World Bank Group – ESMAP – Solargis, CC BY 4.0)", IMG_DIR / "vietnam_solar_potential_solargis.png", max_width_cm=10.5, max_height_cm=9.3)
 
     rb.add_table(
@@ -1008,10 +1055,10 @@ def build_final_report() -> Path:
         caption="Khuyến nghị bộ chỉ tiêu giám sát chuyển dịch năng lượng song hành cho Việt Nam",
         headers=["Trọng tâm giám sát", "Bộ chỉ tiêu cần theo dõi đồng thời", "Dấu hiệu cảnh báo cần can thiệp"],
         rows=[
-            ["Cơ cấu & quy mô điện", "Tỷ trọng tái tạo (%), sản lượng từng nguồn (TWh) và cường độ điện (g CO₂e/kWh) theo cả mốc 2010 và 2019.", "Tỷ trọng tái tạo tăng nhưng sản lượng điện than không giảm."],
-            ["Phát thải than phân ngành", "Tách riêng tiêu thụ than giữa phát điện, luyện kim, xi măng và công nghiệp nặng.", "Than đá tiếp tục chiếm tỷ trọng áp đảo trong mức tăng ròng CO₂."],
-            ["Hạ tầng truyền tải & BESS", "Tỷ lệ cắt giảm công suất tái tạo (curtailment) khu vực Nam Trung Bộ – Tây Nguyên và năng lực trục 500 kV.", "Công suất tái tạo bị cắt giảm vào giờ nắng đỉnh trong khi miền Bắc thiếu phụ tải nền."],
-            ["Ranh giới thương mại carbon", "Theo dõi song song CO₂ lãnh thổ và CO₂ tiêu dùng cùng cường độ năng lượng (E/GDP).", "Hai chuỗi phân kỳ mạnh, gia tăng rủi ro trước cơ chế điều chỉnh biên giới carbon (CBAM)."],
+            ["Cơ cấu & quy mô điện", "Tỷ trọng tái tạo (%), sản lượng từng nguồn (TWh) và lượng CO₂ trên mỗi kWh điện theo cả mốc 2010 và 2019.", "Tỷ trọng tái tạo tăng nhưng sản lượng điện than không giảm."],
+            ["Phát thải than phân ngành", "Tách riêng tiêu thụ than giữa nhà máy điện, luyện thép, xi măng và công nghiệp nặng.", "Than đá tiếp tục chiếm tỷ trọng áp đảo trong mức tăng ròng CO₂."],
+            ["Hạ tầng truyền tải & BESS", "Tỷ lệ cắt giảm công suất tái tạo khu vực Nam Trung Bộ – Tây Nguyên và năng lực trục 500 kV.", "Công suất tái tạo bị cắt giảm vào giờ nắng đỉnh trong khi miền Bắc thiếu nguồn chạy nền."],
+            ["Ranh giới thương mại carbon", "Theo dõi song song CO₂ sản xuất trong nước và CO₂ theo hàng hóa sử dụng cùng mức năng lượng/GDP.", "Hai chuỗi phân kỳ mạnh, gia tăng rủi ro trước thuế biên giới carbon (CBAM) khi xuất khẩu."],
         ],
         col_widths_cm=[3.6, 6.2, 5.7],
         font_size=10.5,
@@ -1033,23 +1080,8 @@ def build_final_report() -> Path:
         "World Bank Group, ESMAP and Solargis, 2019. Global Solar Atlas 2.0 — Vietnam Photovoltaic Power Potential (PVOUT) Map. The World Bank Group, Washington, DC, USA. <URL:https://globalsolaratlas.info>",
         "World Wide Web Consortium (W3C), 2023. Web Content Accessibility Guidelines (WCAG) 2.2. W3C Recommendation, Oct. 2023. <URL:https://www.w3.org/TR/WCAG22/>",
     ]
-    for ref in refs_nlu:
-        rb.add_reference(ref)
-
-    # -------------------- PHỤ LỤC --------------------
-    add_major_title(doc, "PHỤ LỤC", page_break=True, as_heading=True)
-    add_h2(doc, "Phụ lục A. Hướng dẫn tái lập kết quả và kiểm thử hệ thống")
-    add_body(doc, "Toàn bộ số liệu, bảng kiểm định và biểu đồ trong báo cáo được tái lập hoàn toàn tự động từ mã nguồn mở của dự án SGU26:")
-    add_bullet(doc, "Kiểm chứng toàn vẹn và chạy bộ kiểm thử tự động: ", "python -m unittest discover -s tests -v")
-    add_bullet(doc, "Khởi chạy Dashboard tương tác Streamlit: ", "python -m streamlit run app.py")
-    add_bullet(doc, "Tái xuất Notebook học thuật (66 cells, 30 biểu đồ Plotly): ", "python scripts/build_notebook.py && jupyter nbconvert --to notebook --execute --inplace notebooks/SGU26_Global_Energy_CO2_Visualization.ipynb")
-    add_bullet(doc, "Tái xuất hình tĩnh và báo cáo Word chuẩn NLU: ", "python scripts/export_figures.py && python scripts/build_reports.py")
-
-    add_h2(doc, "Phụ lục B. Nguồn ảnh và bản quyền Creative Commons")
-    add_bullet(doc, "Hình 1.1 (vietnam_wind_baclieu.jpg): ", "File:Bạc Liêu windpower farm.jpg — Wikimedia Commons, giấy phép CC BY-SA 3.0.")
-    add_bullet(doc, "Hình 1.2 (vietnam_coal_mongduong.png): ", "File:Nhà máy nhiệt điện Mông Dương.png — Wikimedia Commons, giấy phép CC BY-SA 4.0.")
-    add_bullet(doc, "Hình 8.1 (vietnam_solar_potential_solargis.png): ", "Global Solar Atlas 2.0 / World Bank Group – ESMAP – Solargis, giấy phép CC BY 4.0.")
-    add_bullet(doc, "Hình 2.1, 5.5, 6.1, 7.4 (diagram_*.png): ", "Sơ đồ học thuật tối giản do nhóm tác giả tự biên soạn từ mã nguồn scripts/generate_diagrams.py.")
+    for idx, ref in enumerate(refs_nlu, start=1):
+        rb.add_reference(idx, ref)
 
     # Populate Danh sách các hình & Danh sách các bảng at their Front Matter anchors
     lof_anchor.text = ""
